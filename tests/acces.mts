@@ -2,8 +2,10 @@
  * Vérifie, pour chaque compte de test, le menu affiché et le code HTTP de chaque page.
  * Usage : BASE_URL=http://localhost:3001 npm run test:acces   (serveur démarré)
  */
+import { createHmac } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { createServerClient } from "@supabase/ssr"
+import { createClient } from "@supabase/supabase-js"
 
 import * as M from "../src/lib/permissions"
 import type { AppRole, Permission } from "../src/lib/permissions"
@@ -63,12 +65,41 @@ const PAGES: [string, Regle, boolean][] = [
   ["/admin/roles", ["admin.users"], true],
   ["/admin/parametres", ["admin.settings"], true],
   ["/admin/audit", ["audit.read"], true],
+  ["/admin/erreurs", ["admin.settings"], true],
   ["/profil", "tous", false],
   ["/portail", "client", true],
 ]
 const MENU_SERVICES = (p: Permission[]) => aUne(p, "services.manage")
 
-async function cookie(email: string) {
+// Mot de passe des comptes de test de la recette (jamais celui de la production)
+const MOT_DE_PASSE = process.env.TEST_PASSWORD ?? "AtlasTest2026!"
+const ROLES_2FA: AppRole[] = ["gerant", "daf", "admin_systeme"]
+
+/** Code TOTP (RFC 6238, SHA-1, 6 chiffres, 30 s) à partir d'une clé base32. */
+function totp(secret: string) {
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+  let bits = ""
+  for (const c of secret.replace(/=+$/, "").toUpperCase()) bits += alpha.indexOf(c).toString(2).padStart(5, "0")
+  const cle = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))
+  const compteur = Buffer.alloc(8)
+  compteur.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)))
+  const h = createHmac("sha1", cle).update(compteur).digest()
+  const o = h[h.length - 1] & 0xf
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0")
+}
+
+/** Comptes soumis à la 2FA : facteurs réinitialisés (API admin), nouveau facteur vérifié → session aal2. */
+async function doubleAuthentification(sb: ReturnType<typeof createServerClient>, userId: string) {
+  const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+  const { data: existants } = await admin.auth.admin.mfa.listFactors({ userId })
+  for (const f of existants?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId })
+  const ins = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Recette" })
+  if (ins.error) throw new Error(`2FA : ${ins.error.message}`)
+  const v = await sb.auth.mfa.challengeAndVerify({ factorId: ins.data.id, code: totp(ins.data.totp.secret) })
+  if (v.error) throw new Error(`2FA : ${v.error.message}`)
+}
+
+async function cookie(email: string, roles2fa = false) {
   const jar = new Map<string, string>()
   const sb = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     cookies: {
@@ -76,8 +107,9 @@ async function cookie(email: string) {
       setAll: (l) => l.forEach(({ name, value }) => jar.set(name, value)),
     },
   })
-  const { error } = await sb.auth.signInWithPassword({ email, password: "AtlasTest2026!" })
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: MOT_DE_PASSE })
   if (error) throw new Error(`${email} : ${error.message}`)
+  if (roles2fa) await doubleAuthentification(sb, data.user.id)
   jar.set("atlas_org", ORG)
   return [...jar].map(([n, v]) => `${n}=${v}`).join("; ")
 }
@@ -88,7 +120,7 @@ for (const [compte, roles] of COMPTES) {
   const general = perms.some((p) => !["dossiers.read_assigned", "missions.read_assigned", "missions.report"].includes(p))
   const autorise = (r: Regle) =>
     r === "tous" ? true : r === "general" ? general : r === "client" ? roles.includes("client") : aUne(perms, ...r)
-  const c = await cookie(`${compte}@atlas-erp.test`)
+  const c = await cookie(`${compte}@atlas-erp.test`, roles.some((r) => ROLES_2FA.includes(r)))
 
   // Compte client seul : espace interne refusé, portail uniquement
   const interne = roles.some((r) => r !== "client")

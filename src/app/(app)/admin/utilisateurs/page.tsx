@@ -15,14 +15,14 @@ export default async function PageUtilisateurs() {
   const [{ data: roles }, { data: departements }] = await Promise.all([
     ctx.supabase
       .from("user_roles")
-      .select("user_id, role, departments(code), profiles(id, nom_complet, email, fonction, telephone)")
+      .select("user_id, role, departments(code), profiles(id, nom_complet, email, fonction, telephone, desactive_le)")
       .eq("organization_id", ctx.organisation.id),
     ctx.supabase.from("departments").select("id, code, nom").eq("organization_id", ctx.organisation.id).order("code"),
   ])
 
   const parId = new Map<
     string,
-    { id: string; nom: string; email: string; fonction: string | null; telephone: string | null; roles: string[] }
+    { id: string; nom: string; email: string; fonction: string | null; telephone: string | null; desactive: boolean; roles: string[] }
   >()
   for (const r of roles ?? []) {
     if (!r.profiles) continue
@@ -32,6 +32,7 @@ export default async function PageUtilisateurs() {
       email: r.profiles.email ?? "",
       fonction: r.profiles.fonction,
       telephone: r.profiles.telephone,
+      desactive: !!r.profiles.desactive_le,
       roles: [],
     }
     u.roles.push(r.departments ? `${t(r.role)} (${r.departments.code})` : t(r.role))

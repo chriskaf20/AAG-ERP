@@ -1,0 +1,65 @@
+# Guide utilisateur — ERP Atlas
+
+Adresse : https://aag-erp.vercel.app (bientôt https://erp.atlasafricagroup.com).
+Connexion par email et mot de passe. Le gérant, la DAF et l'administrateur saisissent en plus un
+**code à 6 chiffres** (application Google Authenticator, Microsoft Authenticator ou Authy) : à la
+première connexion, scannez le QR code affiché. Après 5 essais manqués, la connexion est bloquée 15 minutes.
+
+Chacun ne voit que ce que son rôle autorise : un menu absent n'est pas une panne.
+
+## Circuit d'un dossier
+
+Nouveau → En vérification → (Complément requis) → Accepté → Devis envoyé → En lancement → En cours →
+Livré → (Réserves) → Réceptionné à facturer → Clôturé. Sorties avec motif : Refusé, Classé sans suite.
+Les étapes sont bloquées tant que les conditions ne sont pas remplies (signature, acompte, PV…) :
+le message affiché indique ce qui manque.
+
+## Gérant
+
+- **Tableau de bord** : indicateurs, alertes, devis et bons de commande à valider.
+- **Dossiers** : valider la décision de vérification (F-02) pour passer un dossier en « Accepté ».
+- **Validation** : devis et bons de commande au-delà du seuil (Paramètres) attendent votre accord.
+- **Administration** : inviter un utilisateur, attribuer les rôles, désactiver un employé parti,
+  paramètres de l'entreprise (RCCM, NIF, Id. Nat., logo, TVA, seuil, acompte, garantie, taux CDF,
+  délai de réception tacite), journal d'audit, erreurs serveur.
+- Activer l'envoi réel des relances et des points d'avancement (Paramètres, mode « simulation » par défaut).
+
+## Directeur commercial
+
+- **Clients** : fiche, contacts, documents légaux (RCCM, NIF, Id. Nat.).
+- **Nouveau dossier** (F-01) : client, besoin, pièces reçues.
+- **Devis** : lignes depuis le catalogue de services, acompte, validité ; soumission au gérant si le
+  seuil est dépassé ; envoi au client avec **lien de signature à distance** (copiable, renouvelable).
+- **Rapports** : chiffre d'affaires, marges, devis en attente.
+
+## DAF
+
+- **Factures** : l'acompte se crée depuis le devis signé ; le solde est calculé automatiquement
+  (contrat − factures émises). Avant d'émettre, le montant affiché est confirmé ; « Actualiser le
+  montant » recalcule un brouillon devenu ancien.
+- **Normalisation DGI** : saisir le numéro FN et le code DEF après émission.
+- **Paiements** : enregistrer chaque encaissement (banque, caisse, mobile money) ; le reçu PDF est généré.
+- **Avoirs** : nature obligatoire — *geste commercial* (non refacturé) ou *correction* (le montant
+  revient dans le reste à facturer).
+- Un dossier ne se clôture que si tout est facturé et payé, avec l'avis client saisi.
+
+## Responsable de dossier
+
+- **Vérification** (F-02) puis demande de compléments si nécessaire.
+- **Lancement** : devis signé, acompte encaissé, PV de lancement signé.
+- **Missions** : créer la mission (terrain ou interne), affecter les agents, suivre les rapports.
+- **Points d'avancement** hebdomadaires et **incidents** (un incident grave ouvert bloque « Livré »).
+- **Réception** : PV F-05/F-06 signé par le client, réserves avec date de levée et justificatif ;
+  sans réponse du client, réception tacite après le délai paramétré.
+
+## Agent terrain (téléphone)
+
+- **Mes missions** : seulement les missions où vous êtes affecté, celles du jour en premier.
+- **Rapport d'intervention** : travaux réalisés, photos (compressées, renvoyées automatiquement si
+  le réseau coupe), position GPS facultative, signature du client au doigt.
+- Une fois signé, le rapport ne se modifie plus ; le PDF est disponible dans la mission.
+
+## Client (signature à distance)
+
+Le client reçoit un lien, lit le document, saisit son nom, coche son accord et signe au doigt ou à
+la souris. Le document signé est figé et archivé en PDF.

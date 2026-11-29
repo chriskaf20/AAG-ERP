@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { PencilIcon, SearchIcon } from "lucide-react"
+import { PencilIcon, SearchIcon, UserCheckIcon, UserXIcon } from "lucide-react"
 
 import { colonnes, DataTable } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useFormAction } from "@/hooks/use-form-action"
-import { modifierProfil } from "../actions"
+import { changerAcces, modifierProfil } from "../actions"
 
 type Utilisateur = {
   id: string
@@ -19,6 +19,7 @@ type Utilisateur = {
   email: string
   fonction: string | null
   telephone: string | null
+  desactive: boolean
   roles: string[]
 }
 
@@ -27,6 +28,13 @@ const col = colonnes<Utilisateur>()
 export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[] }) {
   const [recherche, setRecherche] = React.useState("")
   const [edition, setEdition] = React.useState<Utilisateur | null>(null)
+  const basculer = React.useCallback(async (u: Utilisateur) => {
+    const actif = u.desactive
+    if (!actif && !window.confirm(`Désactiver ${u.nom} ? La connexion sera bloquée ; l’historique est conservé.`)) return
+    const r = await changerAcces(u.id, actif)
+    if (r?.ok) toast.success(r.message)
+    else if (r?.message) toast.error(r.message)
+  }, [])
 
   const columns = React.useMemo(
     () =>
@@ -35,7 +43,10 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
           header: "Nom",
           cell: ({ row }) => (
             <div>
-              <p className="font-medium">{row.original.nom}</p>
+              <p className="font-medium">
+                {row.original.nom}
+                {row.original.desactive && <Badge variant="destructive" className="ml-2">Désactivé</Badge>}
+              </p>
               <p className="text-xs text-muted-foreground">{row.original.email}</p>
             </div>
           ),
@@ -58,14 +69,20 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
           id: "actions",
           header: () => <span className="sr-only">Actions</span>,
           cell: ({ row }) => (
-            <Button variant="ghost" size="icon-sm" onClick={() => setEdition(row.original)}>
-              <PencilIcon />
-              <span className="sr-only">Modifier {row.original.nom}</span>
-            </Button>
+            <div className="flex justify-end gap-1">
+              <Button variant="ghost" size="icon-sm" onClick={() => setEdition(row.original)}>
+                <PencilIcon />
+                <span className="sr-only">Modifier {row.original.nom}</span>
+              </Button>
+              <Button variant="ghost" size="icon-sm" onClick={() => basculer(row.original)}>
+                {row.original.desactive ? <UserCheckIcon /> : <UserXIcon />}
+                <span className="sr-only">{row.original.desactive ? "Réactiver" : "Désactiver"} {row.original.nom}</span>
+              </Button>
+            </div>
           ),
         }),
       ]),
-    []
+    [basculer]
   )
 
   const filtres = utilisateurs.filter((u) => {

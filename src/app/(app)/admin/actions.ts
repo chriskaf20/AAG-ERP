@@ -214,3 +214,29 @@ export async function deposerLogo(fd: FormData): Promise<EtatAction> {
   revalidatePath("/admin/parametres")
   return { ok: true, message: "Logo enregistré : il figure désormais sur les PDF." }
 }
+
+/** Désactive (employé parti) ou réactive un compte : connexion bloquée, rôles et historique conservés. */
+export async function changerAcces(userId: string, actif: boolean): Promise<EtatAction> {
+  const { ctx, refus } = await autoriser("admin.users")
+  if (refus) return refus
+  if (!z.uuid().safeParse(userId).success || typeof actif !== "boolean") return { message: "Demande invalide" }
+  if (userId === ctx.userId) return { message: "Vous ne pouvez pas désactiver votre propre compte" }
+  const { data: membre } = await ctx.supabase
+    .from("user_roles").select("role").eq("organization_id", ctx.organisation.id).eq("user_id", userId)
+  if (!membre?.length) return { message: "Utilisateur introuvable dans cette organisation" }
+  if (membre.some((r) => r.role === "admin_systeme") && !ctx.roles.includes("admin_systeme")) {
+    return { message: "Seul un administrateur système peut désactiver ce compte" }
+  }
+  const { error, count } = await ctx.supabase
+    .from("profiles")
+    .update({ desactive_le: actif ? null : new Date().toISOString() }, { count: "exact" })
+    .eq("id", userId)
+  if (error) return { message: messageErreur(error) }
+  if (!count) return { message: "Action non autorisée pour votre rôle" }
+  const { error: ban } = await createAdminClient().auth.admin.updateUserById(userId, {
+    ban_duration: actif ? "none" : "876000h",
+  })
+  if (ban) return { message: messageErreur(ban) }
+  revalidatePath("/admin/utilisateurs")
+  return { ok: true, message: actif ? "Compte réactivé" : "Compte désactivé : la connexion est bloquée" }
+}
