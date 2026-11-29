@@ -7,7 +7,8 @@ import { PageBody, Section } from "@/components/page-body"
 import { SiteHeader } from "@/components/site-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { getContexte } from "@/lib/contexte"
+import { exiger } from "@/lib/contexte"
+import { LECTURE_DOSSIERS } from "@/lib/permissions"
 import type { Tables } from "@/lib/database.types"
 import { CHAMPS_F03, type ContenuF03 } from "@/lib/f03"
 import { formatDate, formatDateHeure, FUSEAU_HORAIRE } from "@/lib/format"
@@ -48,7 +49,7 @@ function VersionF03({ fiche }: { fiche: Tables<"f03_versions"> }) {
 export default async function FicheF03({ params }: PageProps<"/f03/[id]">) {
   const { id } = await params
   if (!z.uuid().safeParse(id).success) notFound()
-  const { supabase, organisation } = await getContexte()
+  const { supabase, organisation } = await exiger(...LECTURE_DOSSIERS)
   const [dossiers, versions] = await Promise.all([
     supabase.rpc("dossiers_f03", { p_org: organisation.id, p_dossier: id }),
     supabase.from("f03_versions").select("*").eq("organization_id", organisation.id).eq("dossier_id", id)

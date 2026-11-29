@@ -90,8 +90,10 @@ for (const [compte, roles] of COMPTES) {
     r === "tous" ? true : r === "general" ? general : r === "client" ? roles.includes("client") : aUne(perms, ...r)
   const c = await cookie(`${compte}@atlas-erp.test`)
 
-  const attendusMenu = PAGES.filter(([, r, menu]) => menu && autorise(r)).map(([u]) => u)
-  if (MENU_SERVICES(perms)) attendusMenu.push("/services")
+  // Compte client seul : espace interne refusé, portail uniquement
+  const interne = roles.some((r) => r !== "client")
+  const attendusMenu = interne ? PAGES.filter(([, r, menu]) => menu && autorise(r)).map(([u]) => u) : []
+  if (interne && MENU_SERVICES(perms)) attendusMenu.push("/services")
   const html = await (await fetch(`${BASE}/profil`, { headers: { cookie: c } })).text()
   const menu = [...html.matchAll(/data-sidebar="menu-button"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*data-sidebar="menu-button"/g)].map(
     (m) => m[1] ?? m[2]
@@ -102,7 +104,7 @@ for (const [compte, roles] of COMPTES) {
   const lignes: string[] = []
   for (const [url, regle] of PAGES) {
     const res = await fetch(`${BASE}${url}`, { headers: { cookie: c }, redirect: "manual" })
-    const attendu = url === "/tableau-de-bord" && !general ? 307 : autorise(regle) ? 200 : 403
+    const attendu = !interne ? (url === "/portail" ? 200 : 403) : url === "/tableau-de-bord" && !general ? 307 : autorise(regle) ? 200 : 403
     const ok = res.status === attendu
     if (!ok) echecs++
     lignes.push(`${ok ? "  ok " : "  KO "} ${url.padEnd(20)} ${res.status}${ok ? "" : ` (attendu ${attendu})`}`)
