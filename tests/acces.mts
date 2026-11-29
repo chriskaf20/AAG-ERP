@@ -35,15 +35,18 @@ const COMPTES: [string, AppRole[]][] = [
   ["agent", ["agent_terrain"]],
   ["multi", ["responsable_dossier", "acheteur"]],
   ["multi.direction", ["gerant", "admin_systeme"]],
+  ["resp.sup", ["responsable_departement"]],
+  ["client", ["client"]],
 ]
 
-type Regle = Permission[] | "tous" | "general"
+type Regle = Permission[] | "tous" | "general" | "client"
 const PAGES: [string, Regle, boolean][] = [
   // [url, permissions (une suffit), présent dans le menu]
   ["/tableau-de-bord", "general", true],
   ["/missions", ["missions.read_assigned", "dossiers.read_assigned"], true],
   ["/planning", LECTURE_MISSIONS, true],
   ["/dossiers", LECTURE_DOSSIERS, true],
+  ["/f03", LECTURE_DOSSIERS, true],
   ["/dossiers/nouveau", ["dossiers.create"], true],
   ["/clients", ["clients.read"], true],
   ["/clients/nouveau", ["clients.write"], false],
@@ -61,7 +64,7 @@ const PAGES: [string, Regle, boolean][] = [
   ["/admin/parametres", ["admin.settings"], true],
   ["/admin/audit", ["audit.read"], true],
   ["/profil", "tous", false],
-  ["/portail", [], false],
+  ["/portail", "client", true],
 ]
 const MENU_SERVICES = (p: Permission[]) => aUne(p, "services.manage")
 
@@ -83,7 +86,8 @@ let echecs = 0
 for (const [compte, roles] of COMPTES) {
   const perms = permissionsDe(roles)
   const general = perms.some((p) => !["dossiers.read_assigned", "missions.read_assigned", "missions.report"].includes(p))
-  const autorise = (r: Regle) => (r === "tous" ? true : r === "general" ? general : aUne(perms, ...r))
+  const autorise = (r: Regle) =>
+    r === "tous" ? true : r === "general" ? general : r === "client" ? roles.includes("client") : aUne(perms, ...r)
   const c = await cookie(`${compte}@atlas-erp.test`)
 
   const attendusMenu = PAGES.filter(([, r, menu]) => menu && autorise(r)).map(([u]) => u)

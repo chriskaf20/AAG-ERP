@@ -2582,6 +2582,7 @@ export type Database = {
           receptionne_le: string | null
           reception_tacite: boolean
           garantie_fin: string | null
+          devis_reference_id: string | null
           accuse_reception_envoye: boolean
           annee: number
           besoin: string
@@ -2611,6 +2612,7 @@ export type Database = {
           receptionne_le?: string | null
           type_site_web?: string | null
           reception_tacite?: boolean
+          devis_reference_id?: string | null
           garantie_fin?: string | null
           accuse_reception_envoye?: boolean
           annee?: number
@@ -2641,6 +2643,7 @@ export type Database = {
           receptionne_le?: string | null
           type_site_web?: string | null
           reception_tacite?: boolean
+          devis_reference_id?: string | null
           garantie_fin?: string | null
           accuse_reception_envoye?: boolean
           annee?: number
@@ -3762,6 +3765,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      actualiser_facture_solde: {
+        Args: { p_facture: string }
+        Returns: Database["public"]["Tables"]["factures"]["Row"] | null
+      }
       dossiers_f03: {
         Args: { p_org: string; p_dossier?: string }
         Returns: { id: string; numero: string; service: string; type_site_web: string; client: string; peut_rediger: boolean; peut_valider: boolean }[]
@@ -4007,7 +4014,7 @@ export type Database = {
         }
       }
       emettre_facture: {
-        Args: { p_facture: string }
+        Args: { p_facture: string; p_montant_confirme?: number }
         Returns: {
           code_authentification_def: string | null
           created_at: string

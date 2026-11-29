@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  actualiserSolde,
   creerFactureDepuisDevis,
   creerFactureMensuelle,
   emettreAvoir,
@@ -204,10 +205,16 @@ export function OngletFactures({
                   Supprimer
                 </Button>
               )}
+              {f.statut === "brouillon" && f.type === "solde" && (
+                <ActionProtegee autorise={droits.factures_write} raison={RAISON_FINANCE} variant="outline" disabled={enCours}
+                  onClick={() => run(() => actualiserSolde(f.id, dossierId))}>
+                  Actualiser le montant
+                </ActionProtegee>
+              )}
               {f.statut === "brouillon" && (
                 <ActionProtegee autorise={droits.factures_write} raison={RAISON_FINANCE} disabled={enCours || f.total_ttc <= 0}
-                  onClick={() => window.confirm("Émettre la facture ? Elle recevra un numéro FAC définitif et ne sera plus modifiable.") &&
-                    run(() => emettreFacture(f.id, dossierId))}>
+                  onClick={() => window.confirm(`Émettre la facture de ${formatMontant(f.total_ttc, f.devise)} TTC ? Elle recevra un numéro FAC définitif et ne sera plus modifiable.`) &&
+                    run(() => emettreFacture(f.id, dossierId, f.total_ttc))}>
                   Émettre
                 </ActionProtegee>
               )}

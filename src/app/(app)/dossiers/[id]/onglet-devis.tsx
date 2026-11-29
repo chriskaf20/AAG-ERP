@@ -355,7 +355,7 @@ function EnteteDevis({ d, dossierId }: { d: DevisVue; dossierId: string }) {
         <Input
           id={`acompte-${d.id}`}
           type="number"
-          min={0}
+          min={1}
           max={100}
           value={v.acompte_pct}
           onChange={(e) => setV({ ...v, acompte_pct: Number(e.target.value) })}

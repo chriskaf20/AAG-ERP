@@ -9,6 +9,7 @@ import { StatutBadge } from "@/components/statut-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { exiger } from "@/lib/contexte"
+import { toutesLesLignes } from "@/lib/pagination"
 import { formatDate } from "@/lib/format"
 import { a } from "@/lib/permissions"
 import { modifierClient } from "../actions"
@@ -26,19 +27,20 @@ export default async function FicheClient({ params }: PageProps<"/clients/[id]">
     await Promise.all([
       supabase.from("clients").select("*").eq("id", id).eq("organization_id", organisation.id).maybeSingle(),
       supabase.from("contacts").select("*").eq("client_id", id).order("nom"),
-      supabase
+      toutesLesLignes((de, a) => supabase
         .from("documents")
         .select("id, type, libelle, nom_fichier, version, taille, created_at, est_signe")
         .eq("client_id", id)
-        .is("dossier_id", null),
+        .is("dossier_id", null)
+        .order("id").range(de, a)),
       supabase
         .from("dossiers")
         .select("id, numero, service, statut, date_reception")
         .eq("client_id", id)
         .order("date_reception", { ascending: false }),
       roles.includes("gerant") ? supabase.rpc("portail_comptes_gerant", { p_org: organisation.id }) : null,
-      roles.includes("gerant") ? supabase.from("portail_partages").select("document_id")
-        .eq("organization_id", organisation.id).eq("client_id", id) : null,
+      roles.includes("gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
+        .eq("organization_id", organisation.id).eq("client_id", id).order("id").range(de, a)) : null,
     ])
   if (comptesPortail?.error) throw comptesPortail.error
   if (partagesPortail?.error) throw partagesPortail.error

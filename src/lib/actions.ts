@@ -12,7 +12,8 @@ export function messageErreur(e: ErreurPostgrest): string {
   if (e.message.includes("row-level security")) {
     return "Action non autorisée pour votre rôle"
   }
-  if (e.code === "23505") return "Cet élément existe déjà"
+  // Contrainte d'unicité brute → message générique ; message métier levé par un déclencheur → conservé
+  if (e.code === "23505") return e.message.startsWith("duplicate key") ? "Cet élément existe déjà" : e.message
   if (e.code === "23503") return "Élément lié introuvable ou encore utilisé"
   return e.message
 }

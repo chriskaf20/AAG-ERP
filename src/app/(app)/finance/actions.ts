@@ -7,6 +7,7 @@ import { z } from "zod"
 import { messageErreur, type EtatAction } from "@/lib/actions"
 import { autoriser, getContexte } from "@/lib/contexte"
 import { archiverDevisSigne } from "@/lib/documents-figes"
+import { formatMontant } from "@/lib/format"
 import type { Enums } from "@/lib/database.types"
 import type { DroitsDossier } from "@/lib/permissions"
 
@@ -80,7 +81,7 @@ const enteteDevis = z.object({
   objet: z.string().trim().max(300).nullable(),
   devise: z.enum(["USD", "CDF"]),
   taux_cdf: z.coerce.number().positive(),
-  acompte_pct: z.coerce.number().min(0).max(100),
+  acompte_pct: z.coerce.number().gt(0, "L’acompte doit être supérieur à 0 %").max(100),
   conditions_paiement: z.string().trim().max(1000).nullable(),
   date_devis: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
@@ -381,11 +382,36 @@ export async function supprimerFactureBrouillon(factureId: string, dossierId: st
   return { ok: true, message: "Brouillon supprimé" }
 }
 
-export async function emettreFacture(factureId: string, dossierId: string) {
+/** Émet la facture au montant affiché : la base refuse si ce montant ou le solde exigible a changé. */
+export async function emettreFacture(factureId: string, dossierId: string, montantConfirme: number) {
   const garde = await autoriser("factures.write")
   if (garde.refus) return garde.refus
-  const r = await rpc<{ numero: string }>("emettre_facture", { p_facture: uuid.parse(factureId) }, dossierId)
+  if (!Number.isFinite(montantConfirme)) return { message: "Montant à confirmer invalide." }
+  const r = await rpc<{ numero: string }>(
+    "emettre_facture",
+    { p_facture: uuid.parse(factureId), p_montant_confirme: montantConfirme },
+    dossierId
+  )
   return r.ok ? { ...r, message: `Facture ${r.data?.numero} émise` } : r
+}
+
+/** Recalcule un brouillon de solde (avenants, avoirs ou factures intervenus depuis sa génération). */
+export async function actualiserSolde(factureId: string, dossierId: string) {
+  const garde = await autoriser("factures.write")
+  if (garde.refus) return garde.refus
+  const r = await rpc<{ total_ttc: number; devise: "USD" | "CDF" } | null>(
+    "actualiser_facture_solde",
+    { p_facture: uuid.parse(factureId) },
+    dossierId
+  )
+  if (!r.ok) return r
+  const f = r.data
+  return {
+    ok: true,
+    message: f?.total_ttc
+      ? `Solde actualisé : ${formatMontant(f.total_ttc, f.devise)}. Vérifiez le montant avant d’émettre.`
+      : "Plus rien ne reste à facturer : le brouillon de solde a été supprimé.",
+  }
 }
 
 export async function normaliserFacture(

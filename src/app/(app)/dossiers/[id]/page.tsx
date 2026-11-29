@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { exiger } from "@/lib/contexte"
+import { toutesLesLignes } from "@/lib/pagination"
 import { formatDate, formatDateHeure, formatMontant } from "@/lib/format"
 import { membresOrganisation } from "@/lib/membres"
 import { LECTURE_DOSSIERS, transitionsManuelles, type DroitsDossier } from "@/lib/permissions"
@@ -61,15 +62,17 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
     partagesPortail,
   ] = await Promise.all([
     supabase.from("verifications").select("*").eq("dossier_id", id).order("created_at", { ascending: false }),
-    supabase
+    toutesLesLignes((de, a) => supabase
       .from("documents")
       .select("id, type, libelle, nom_fichier, version, taille, created_at, est_signe")
-      .eq("dossier_id", id),
-    supabase
+      .eq("dossier_id", id)
+      .order("id").range(de, a)),
+    toutesLesLignes((de, a) => supabase
       .from("documents")
       .select("id, type, libelle, nom_fichier, version, taille, created_at, est_signe")
       .eq("client_id", d.client_id)
-      .is("dossier_id", null),
+      .is("dossier_id", null)
+      .order("id").range(de, a)),
     supabase
       .from("dossier_status_history")
       .select("id, ancien_statut, nouveau_statut, motif, created_at, created_by")
@@ -77,8 +80,8 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
       .order("created_at", { ascending: false }),
     supabase.from("dossier_affectations").select("id, user_id").eq("dossier_id", id),
     membresOrganisation(ctx),
-    ctx.roles.includes("gerant") ? supabase.from("portail_partages").select("document_id")
-      .eq("organization_id", organisation.id).eq("client_id", d.client_id) : null,
+    ctx.roles.includes("gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
+      .eq("organization_id", organisation.id).eq("client_id", d.client_id).order("id").range(de, a)) : null,
   ])
   if (partagesPortail?.error) throw partagesPortail.error
 
