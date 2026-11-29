@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-import { messageErreur, texte } from "@/lib/actions"
+import { messageErreur, nul, texte } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 
 export async function ajouterArticle(fd: FormData) {
@@ -61,7 +61,7 @@ export async function mouvementStock(type: "sortie" | "ajustement", operation: s
   }
   const { error } = await ctx.supabase.rpc("stock_mouvement", {
     p_org: ctx.organisation.id, p_operation: v.data.operation, p_article: v.data.article, p_emplacement: v.data.emplacement,
-    p_type: v.data.type, p_quantite: type === "sortie" ? -v.data.quantite : v.data.quantite, p_motif: v.data.motif,
+    p_type: v.data.type, p_quantite: type === "sortie" ? -v.data.quantite : v.data.quantite, p_motif: nul(v.data.motif),
   })
   if (error) return { message: messageErreur(error) }
   revalidatePath("/stock")

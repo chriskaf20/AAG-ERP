@@ -30,6 +30,10 @@ select public.signer_par_lien((select val from _ctx where cle = 'devis_token'), 
                               'data:image/png;base64,iVBORw0KGgo=', null, 'pgtap');
 
 reset role;
+-- Indépendant des autres devis signés du dossier (données de scénario) : ce devis sert de référence
+select set_config('atlas.changement_statut', 'on', true);
+update public.dossiers set devis_reference_id = 'dd000000-0000-4000-8000-000000000010' where id = 'f0000000-0000-4000-8000-000000000009';
+select set_config('atlas.changement_statut', 'off', true);
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 insert into _ctx select 'acompte', public.creer_facture_depuis_devis('dd000000-0000-4000-8000-000000000010', 'acompte')::text;

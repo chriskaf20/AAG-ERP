@@ -14,1427 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      avis_clients: {
-        Row: {
-          commentaire: string | null
-          created_at: string
-          created_by: string | null
-          dossier_id: string
-          id: string
-          note: number
-          organization_id: string
-          saisi_par: string | null
-          updated_at: string
-        }
-        Insert: {
-          commentaire?: string | null
-          created_at?: string
-          created_by?: string | null
-          dossier_id: string
-          id?: string
-          note: number
-          organization_id: string
-          saisi_par?: string | null
-          updated_at?: string
-        }
-        Update: {
-          commentaire?: string | null
-          created_at?: string
-          created_by?: string | null
-          dossier_id?: string
-          id?: string
-          note?: number
-          organization_id?: string
-          saisi_par?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "avis_clients_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: true
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "avis_clients_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "avis_clients_saisi_par_fkey"
-            columns: ["saisi_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      incidents: {
-        Row: {
-          action_corrective: string | null
-          created_at: string
-          created_by: string | null
-          date_cloture: string | null
-          description: string
-          dossier_id: string
-          gravite: Database["public"]["Enums"]["incident_gravite"]
-          id: string
-          mission_id: string | null
-          organization_id: string
-          responsable_id: string | null
-          statut: Database["public"]["Enums"]["incident_statut"]
-          updated_at: string
-        }
-        Insert: {
-          action_corrective?: string | null
-          created_at?: string
-          created_by?: string | null
-          date_cloture?: string | null
-          description: string
-          dossier_id: string
-          gravite?: Database["public"]["Enums"]["incident_gravite"]
-          id?: string
-          mission_id?: string | null
-          organization_id: string
-          responsable_id?: string | null
-          statut?: Database["public"]["Enums"]["incident_statut"]
-          updated_at?: string
-        }
-        Update: {
-          action_corrective?: string | null
-          created_at?: string
-          created_by?: string | null
-          date_cloture?: string | null
-          description?: string
-          dossier_id?: string
-          gravite?: Database["public"]["Enums"]["incident_gravite"]
-          id?: string
-          mission_id?: string | null
-          organization_id?: string
-          responsable_id?: string | null
-          statut?: Database["public"]["Enums"]["incident_statut"]
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "incidents_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "incidents_mission_id_fkey"
-            columns: ["mission_id"]
-            isOneToOne: false
-            referencedRelation: "missions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "incidents_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "incidents_responsable_id_fkey"
-            columns: ["responsable_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      fournisseurs: {
-        Row: {
-          actif: boolean
-          categorie: string | null
-          contact: string | null
-          created_at: string
-          created_by: string | null
-          email: string | null
-          evaluation: number | null
-          id: string
-          nif: string | null
-          nom: string
-          organization_id: string
-          rccm: string | null
-          telephone: string | null
-          updated_at: string
-        }
-        Insert: {
-          actif?: boolean
-          categorie?: string | null
-          contact?: string | null
-          created_at?: string
-          created_by?: string | null
-          email?: string | null
-          evaluation?: number | null
-          id?: string
-          nif?: string | null
-          nom: string
-          organization_id: string
-          rccm?: string | null
-          telephone?: string | null
-          updated_at?: string
-        }
-        Update: {
-          actif?: boolean
-          categorie?: string | null
-          contact?: string | null
-          created_at?: string
-          created_by?: string | null
-          email?: string | null
-          evaluation?: number | null
-          id?: string
-          nif?: string | null
-          nom?: string
-          organization_id?: string
-          rccm?: string | null
-          telephone?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "fournisseurs_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      bons_commande: {
-        Row: {
-          bon_origine_id: string | null
-          created_at: string
-          created_by: string | null
-          department_id: string
-          devise: Database["public"]["Enums"]["devise"]
-          dossier_id: string | null
-          emis_le: string | null
-          fournisseur_id: string
-          id: string
-          mentions_emission: Json | null
-          motif_annulation: string | null
-          numero: string | null
-          objet: string
-          organization_id: string
-          reliquat_annule_le: string | null
-          statut: string
-          taux_cdf: number
-          taxes: Json
-          total_ht: number
-          total_ttc: number
-          updated_at: string
-          valide_le: string | null
-          valide_par: string | null
-        }
-        Insert: {
-          bon_origine_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          department_id: string
-          devise: Database["public"]["Enums"]["devise"]
-          dossier_id?: string | null
-          emis_le?: string | null
-          fournisseur_id: string
-          id?: string
-          mentions_emission?: Json | null
-          motif_annulation?: string | null
-          numero?: string | null
-          objet: string
-          organization_id: string
-          reliquat_annule_le?: string | null
-          statut?: string
-          taux_cdf: number
-          taxes: Json
-          total_ht: number
-          total_ttc: number
-          updated_at?: string
-          valide_le?: string | null
-          valide_par?: string | null
-        }
-        Update: {
-          bon_origine_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          department_id?: string
-          devise?: Database["public"]["Enums"]["devise"]
-          dossier_id?: string | null
-          emis_le?: string | null
-          fournisseur_id?: string
-          id?: string
-          mentions_emission?: Json | null
-          motif_annulation?: string | null
-          numero?: string | null
-          objet?: string
-          organization_id?: string
-          reliquat_annule_le?: string | null
-          statut?: string
-          taux_cdf?: number
-          taxes?: Json
-          total_ht?: number
-          total_ttc?: number
-          updated_at?: string
-          valide_le?: string | null
-          valide_par?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "bons_commande_department_id_fkey"
-            columns: ["department_id"]
-            isOneToOne: false
-            referencedRelation: "departments"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bons_commande_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bons_commande_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bons_commande_organization_id_fournisseur_id_fkey"
-            columns: ["organization_id", "fournisseur_id"]
-            isOneToOne: false
-            referencedRelation: "fournisseurs"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "bons_commande_origine_fk"
-            columns: ["organization_id", "bon_origine_id"]
-            isOneToOne: false
-            referencedRelation: "bons_commande"
-            referencedColumns: ["organization_id", "id"]
-          },
-        ]
-      }
-      bon_commande_lignes: {
-        Row: {
-          article_id: string | null
-          bon_id: string
-          created_at: string
-          created_by: string | null
-          description: string
-          id: string
-          ordre: number
-          organization_id: string
-          prix_unitaire: number
-          quantite: number
-          updated_at: string
-        }
-        Insert: {
-          article_id?: string | null
-          bon_id: string
-          created_at?: string
-          created_by?: string | null
-          description: string
-          id?: string
-          ordre: number
-          organization_id: string
-          prix_unitaire: number
-          quantite: number
-          updated_at?: string
-        }
-        Update: {
-          article_id?: string | null
-          bon_id?: string
-          created_at?: string
-          created_by?: string | null
-          description?: string
-          id?: string
-          ordre?: number
-          organization_id?: string
-          prix_unitaire?: number
-          quantite?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "bon_commande_lignes_article_fk"
-            columns: ["organization_id", "article_id"]
-            isOneToOne: false
-            referencedRelation: "stock_articles"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "bon_commande_lignes_organization_id_bon_id_fkey"
-            columns: ["organization_id", "bon_id"]
-            isOneToOne: false
-            referencedRelation: "bons_commande"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "bon_commande_lignes_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      receptions_achat: {
-        Row: {
-          bon_id: string
-          created_at: string
-          created_by: string | null
-          date_reception: string
-          emplacement_id: string | null
-          id: string
-          observations: string | null
-          organization_id: string
-          reference: string | null
-          updated_at: string
-        }
-        Insert: {
-          bon_id: string
-          created_at?: string
-          created_by?: string | null
-          date_reception: string
-          emplacement_id?: string | null
-          id: string
-          observations?: string | null
-          organization_id: string
-          reference?: string | null
-          updated_at?: string
-        }
-        Update: {
-          bon_id?: string
-          created_at?: string
-          created_by?: string | null
-          date_reception?: string
-          emplacement_id?: string | null
-          id?: string
-          observations?: string | null
-          organization_id?: string
-          reference?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "receptions_achat_emplacement_fk"
-            columns: ["organization_id", "emplacement_id"]
-            isOneToOne: false
-            referencedRelation: "stock_emplacements"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "receptions_achat_organization_id_bon_id_fkey"
-            columns: ["organization_id", "bon_id"]
-            isOneToOne: false
-            referencedRelation: "bons_commande"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "receptions_achat_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      reception_achat_lignes: {
-        Row: {
-          bon_id: string
-          created_at: string
-          created_by: string | null
-          id: string
-          ligne_id: string
-          organization_id: string
-          quantite: number
-          reception_id: string
-          updated_at: string
-        }
-        Insert: {
-          bon_id: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          ligne_id: string
-          organization_id: string
-          quantite: number
-          reception_id: string
-          updated_at?: string
-        }
-        Update: {
-          bon_id?: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          ligne_id?: string
-          organization_id?: string
-          quantite?: number
-          reception_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reception_achat_lignes_organization_id_bon_id_ligne_id_fkey"
-            columns: ["organization_id", "bon_id", "ligne_id"]
-            isOneToOne: false
-            referencedRelation: "bon_commande_lignes"
-            referencedColumns: ["organization_id", "bon_id", "id"]
-          },
-          {
-            foreignKeyName: "reception_achat_lignes_organization_id_bon_id_reception_id_fkey"
-            columns: ["organization_id", "bon_id", "reception_id"]
-            isOneToOne: false
-            referencedRelation: "receptions_achat"
-            referencedColumns: ["organization_id", "bon_id", "id"]
-          },
-          {
-            foreignKeyName: "reception_achat_lignes_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      stock_articles: {
-        Row: {
-          code: string
-          created_at: string
-          created_by: string | null
-          id: string
-          nom: string
-          organization_id: string
-          unite: string
-          updated_at: string
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          nom: string
-          organization_id: string
-          unite: string
-          updated_at?: string
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          nom?: string
-          organization_id?: string
-          unite?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "stock_articles_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      stock_emplacements: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          nom: string
-          organization_id: string
-          par_defaut: boolean
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          nom: string
-          organization_id: string
-          par_defaut?: boolean
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          nom?: string
-          organization_id?: string
-          par_defaut?: boolean
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "stock_emplacements_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      stock_mouvements: {
-        Row: {
-          article_id: string
-          created_at: string
-          created_by: string | null
-          emplacement_id: string
-          id: string
-          motif: string | null
-          organization_id: string
-          quantite: number
-          reception_ligne_id: string | null
-          type: string
-          updated_at: string
-        }
-        Insert: {
-          article_id: string
-          created_at?: string
-          created_by?: string | null
-          emplacement_id: string
-          id?: string
-          motif?: string | null
-          organization_id: string
-          quantite: number
-          reception_ligne_id?: string | null
-          type: string
-          updated_at?: string
-        }
-        Update: {
-          article_id?: string
-          created_at?: string
-          created_by?: string | null
-          emplacement_id?: string
-          id?: string
-          motif?: string | null
-          organization_id?: string
-          quantite?: number
-          reception_ligne_id?: string | null
-          type?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "stock_mouvements_organization_id_article_id_fkey"
-            columns: ["organization_id", "article_id"]
-            isOneToOne: false
-            referencedRelation: "stock_articles"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "stock_mouvements_organization_id_emplacement_id_fkey"
-            columns: ["organization_id", "emplacement_id"]
-            isOneToOne: false
-            referencedRelation: "stock_emplacements"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "stock_mouvements_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "stock_mouvements_reception_ligne_id_fkey"
-            columns: ["reception_ligne_id"]
-            isOneToOne: false
-            referencedRelation: "reception_achat_lignes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      stock_quantites: {
-        Row: {
-          article_id: string
-          created_at: string
-          created_by: string | null
-          emplacement_id: string
-          id: string
-          organization_id: string
-          quantite: number
-          updated_at: string
-        }
-        Insert: {
-          article_id: string
-          created_at?: string
-          created_by?: string | null
-          emplacement_id: string
-          id?: string
-          organization_id: string
-          quantite?: number
-          updated_at?: string
-        }
-        Update: {
-          article_id?: string
-          created_at?: string
-          created_by?: string | null
-          emplacement_id?: string
-          id?: string
-          organization_id?: string
-          quantite?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "stock_quantites_organization_id_article_id_fkey"
-            columns: ["organization_id", "article_id"]
-            isOneToOne: false
-            referencedRelation: "stock_articles"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "stock_quantites_organization_id_emplacement_id_fkey"
-            columns: ["organization_id", "emplacement_id"]
-            isOneToOne: false
-            referencedRelation: "stock_emplacements"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "stock_quantites_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      portail_partages: {
-        Row: {
-          client_id: string
-          created_at: string
-          created_by: string | null
-          document_id: string
-          id: string
-          organization_id: string
-          updated_at: string
-        }
-        Insert: {
-          client_id: string
-          created_at?: string
-          created_by?: string | null
-          document_id: string
-          id?: string
-          organization_id: string
-          updated_at?: string
-        }
-        Update: {
-          client_id?: string
-          created_at?: string
-          created_by?: string | null
-          document_id?: string
-          id?: string
-          organization_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "portail_partages_organization_id_client_id_fkey"
-            columns: ["organization_id", "client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "portail_partages_organization_id_document_id_fkey"
-            columns: ["organization_id", "document_id"]
-            isOneToOne: false
-            referencedRelation: "documents"
-            referencedColumns: ["organization_id", "id"]
-          },
-          {
-            foreignKeyName: "portail_partages_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      livrables: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          description: string | null
-          document_id: string | null
-          dossier_id: string
-          echeance: string | null
-          id: string
-          libelle: string
-          organization_id: string
-          remis_le: string | null
-          remis_par: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          document_id?: string | null
-          dossier_id: string
-          echeance?: string | null
-          id?: string
-          libelle: string
-          organization_id: string
-          remis_le?: string | null
-          remis_par?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          document_id?: string | null
-          dossier_id?: string
-          echeance?: string | null
-          id?: string
-          libelle?: string
-          organization_id?: string
-          remis_le?: string | null
-          remis_par?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "livrables_document_id_fkey"
-            columns: ["document_id"]
-            isOneToOne: false
-            referencedRelation: "documents"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "livrables_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "livrables_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "livrables_remis_par_fkey"
-            columns: ["remis_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      mission_agents: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          mission_id: string
-          organization_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          mission_id: string
-          organization_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          mission_id?: string
-          organization_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mission_agents_mission_id_fkey"
-            columns: ["mission_id"]
-            isOneToOne: false
-            referencedRelation: "missions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mission_agents_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mission_agents_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      missions: {
-        Row: {
-          consignes: string | null
-          created_at: string
-          created_by: string | null
-          debut: string
-          dossier_id: string
-          fin: string | null
-          id: string
-          lieu: string | null
-          motif_annulation: string | null
-          organization_id: string
-          statut: Database["public"]["Enums"]["mission_statut"]
-          titre: string
-          type: Database["public"]["Enums"]["mission_type"]
-          updated_at: string
-        }
-        Insert: {
-          consignes?: string | null
-          created_at?: string
-          created_by?: string | null
-          debut: string
-          dossier_id: string
-          fin?: string | null
-          id?: string
-          lieu?: string | null
-          motif_annulation?: string | null
-          organization_id: string
-          statut?: Database["public"]["Enums"]["mission_statut"]
-          titre: string
-          type: Database["public"]["Enums"]["mission_type"]
-          updated_at?: string
-        }
-        Update: {
-          consignes?: string | null
-          created_at?: string
-          created_by?: string | null
-          debut?: string
-          dossier_id?: string
-          fin?: string | null
-          id?: string
-          lieu?: string | null
-          motif_annulation?: string | null
-          organization_id?: string
-          statut?: Database["public"]["Enums"]["mission_statut"]
-          titre?: string
-          type?: Database["public"]["Enums"]["mission_type"]
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "missions_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "missions_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      points_avancement: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          date_point: string
-          dossier_id: string
-          email_destinataire: string | null
-          email_erreur: string | null
-          email_le: string | null
-          email_statut: string
-          envoye_par: string | null
-          id: string
-          organization_id: string
-          texte: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          date_point?: string
-          dossier_id: string
-          email_destinataire?: string | null
-          email_erreur?: string | null
-          email_le?: string | null
-          email_statut?: string
-          envoye_par?: string | null
-          id?: string
-          organization_id: string
-          texte: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          date_point?: string
-          dossier_id?: string
-          email_destinataire?: string | null
-          email_erreur?: string | null
-          email_le?: string | null
-          email_statut?: string
-          envoye_par?: string | null
-          id?: string
-          organization_id?: string
-          texte?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "points_avancement_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "points_avancement_envoye_par_fkey"
-            columns: ["envoye_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "points_avancement_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      pv_reception: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          date_limite_reserves: string | null
-          date_reception: string
-          decision: string | null
-          dossier_id: string
-          id: string
-          lieu: string | null
-          motif_refus: string | null
-          observations: string | null
-          organization_id: string
-          refuse_le: string | null
-          satisfaction: number | null
-          signature_atlas_id: string | null
-          signature_client_id: string | null
-          signe_le: string | null
-          type: string
-          updated_at: string
-          version: number
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          date_limite_reserves?: string | null
-          date_reception?: string
-          decision?: string | null
-          dossier_id: string
-          id?: string
-          lieu?: string | null
-          motif_refus?: string | null
-          observations?: string | null
-          organization_id: string
-          refuse_le?: string | null
-          satisfaction?: number | null
-          signature_atlas_id?: string | null
-          signature_client_id?: string | null
-          signe_le?: string | null
-          type: string
-          updated_at?: string
-          version?: number
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          date_limite_reserves?: string | null
-          date_reception?: string
-          decision?: string | null
-          dossier_id?: string
-          id?: string
-          lieu?: string | null
-          motif_refus?: string | null
-          observations?: string | null
-          organization_id?: string
-          refuse_le?: string | null
-          satisfaction?: number | null
-          signature_atlas_id?: string | null
-          signature_client_id?: string | null
-          signe_le?: string | null
-          type?: string
-          updated_at?: string
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pv_reception_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pv_reception_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pv_reception_signature_atlas_id_fkey"
-            columns: ["signature_atlas_id"]
-            isOneToOne: false
-            referencedRelation: "signatures"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pv_reception_signature_client_id_fkey"
-            columns: ["signature_client_id"]
-            isOneToOne: false
-            referencedRelation: "signatures"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      pv_reception_lignes: {
-        Row: {
-          code: string | null
-          created_at: string
-          created_by: string | null
-          id: string
-          libelle: string
-          observation: string | null
-          ordre: number
-          organization_id: string
-          pv_id: string
-          resultat: string | null
-          updated_at: string
-        }
-        Insert: {
-          code?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          libelle: string
-          observation?: string | null
-          ordre?: number
-          organization_id: string
-          pv_id: string
-          resultat?: string | null
-          updated_at?: string
-        }
-        Update: {
-          code?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          libelle?: string
-          observation?: string | null
-          ordre?: number
-          organization_id?: string
-          pv_id?: string
-          resultat?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pv_reception_lignes_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pv_reception_lignes_pv_id_fkey"
-            columns: ["pv_id"]
-            isOneToOne: false
-            referencedRelation: "pv_reception"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      rapport_photos: {
-        Row: {
-          chemin: string
-          created_at: string
-          created_by: string | null
-          hauteur: number | null
-          id: string
-          largeur: number | null
-          legende: string | null
-          organization_id: string
-          rapport_id: string
-          taille: number | null
-          updated_at: string
-        }
-        Insert: {
-          chemin: string
-          created_at?: string
-          created_by?: string | null
-          hauteur?: number | null
-          id?: string
-          largeur?: number | null
-          legende?: string | null
-          organization_id: string
-          rapport_id: string
-          taille?: number | null
-          updated_at?: string
-        }
-        Update: {
-          chemin?: string
-          created_at?: string
-          created_by?: string | null
-          hauteur?: number | null
-          id?: string
-          largeur?: number | null
-          legende?: string | null
-          organization_id?: string
-          rapport_id?: string
-          taille?: number | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rapport_photos_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapport_photos_rapport_id_fkey"
-            columns: ["rapport_id"]
-            isOneToOne: false
-            referencedRelation: "rapports_intervention"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      rapports_intervention: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          dossier_id: string
-          id: string
-          latitude: number | null
-          longitude: number | null
-          mission_id: string
-          observations: string | null
-          organization_id: string
-          precision_m: number | null
-          redige_par: string | null
-          remplace_id: string | null
-          signature_client_id: string | null
-          signe_le: string | null
-          travaux: string
-          updated_at: string
-          valide_le: string | null
-          valide_par: string | null
-          version: number
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          dossier_id: string
-          id?: string
-          latitude?: number | null
-          longitude?: number | null
-          mission_id: string
-          observations?: string | null
-          organization_id: string
-          precision_m?: number | null
-          redige_par?: string | null
-          remplace_id?: string | null
-          signature_client_id?: string | null
-          signe_le?: string | null
-          travaux: string
-          updated_at?: string
-          valide_le?: string | null
-          valide_par?: string | null
-          version?: number
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          dossier_id?: string
-          id?: string
-          latitude?: number | null
-          longitude?: number | null
-          mission_id?: string
-          observations?: string | null
-          organization_id?: string
-          precision_m?: number | null
-          redige_par?: string | null
-          remplace_id?: string | null
-          signature_client_id?: string | null
-          signe_le?: string | null
-          travaux?: string
-          updated_at?: string
-          valide_le?: string | null
-          valide_par?: string | null
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rapports_intervention_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapports_intervention_mission_id_fkey"
-            columns: ["mission_id"]
-            isOneToOne: false
-            referencedRelation: "missions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapports_intervention_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapports_intervention_redige_par_fkey"
-            columns: ["redige_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapports_intervention_remplace_id_fkey"
-            columns: ["remplace_id"]
-            isOneToOne: false
-            referencedRelation: "rapports_intervention"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapports_intervention_signature_client_id_fkey"
-            columns: ["signature_client_id"]
-            isOneToOne: false
-            referencedRelation: "signatures"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rapports_intervention_valide_par_fkey"
-            columns: ["valide_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      reserves: {
-        Row: {
-          commentaire_levee: string | null
-          created_at: string
-          created_by: string | null
-          date_limite: string | null
-          description: string
-          dossier_id: string
-          gravite: Database["public"]["Enums"]["incident_gravite"]
-          justificatif_chemin: string | null
-          justificatif_nom: string | null
-          id: string
-          levee_le: string | null
-          levee_par: string | null
-          organization_id: string
-          pv_id: string
-          statut: string
-          updated_at: string
-        }
-        Insert: {
-          commentaire_levee?: string | null
-          created_at?: string
-          created_by?: string | null
-          date_limite?: string | null
-          description: string
-          dossier_id: string
-          gravite?: Database["public"]["Enums"]["incident_gravite"]
-          justificatif_chemin?: string | null
-          justificatif_nom?: string | null
-          id?: string
-          levee_le?: string | null
-          levee_par?: string | null
-          organization_id: string
-          pv_id: string
-          statut?: string
-          updated_at?: string
-        }
-        Update: {
-          commentaire_levee?: string | null
-          created_at?: string
-          created_by?: string | null
-          date_limite?: string | null
-          description?: string
-          dossier_id?: string
-          gravite?: Database["public"]["Enums"]["incident_gravite"]
-          justificatif_chemin?: string | null
-          justificatif_nom?: string | null
-          id?: string
-          levee_le?: string | null
-          levee_par?: string | null
-          organization_id?: string
-          pv_id?: string
-          statut?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reserves_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reserves_levee_par_fkey"
-            columns: ["levee_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reserves_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reserves_pv_id_fkey"
-            columns: ["pv_id"]
-            isOneToOne: false
-            referencedRelation: "pv_reception"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       audit_log: {
         Row: {
           action: string
@@ -1558,9 +137,66 @@ export type Database = {
           },
         ]
       }
+      avis_clients: {
+        Row: {
+          commentaire: string | null
+          created_at: string
+          created_by: string | null
+          dossier_id: string
+          id: string
+          note: number
+          organization_id: string
+          saisi_par: string | null
+          updated_at: string
+        }
+        Insert: {
+          commentaire?: string | null
+          created_at?: string
+          created_by?: string | null
+          dossier_id: string
+          id?: string
+          note: number
+          organization_id: string
+          saisi_par?: string | null
+          updated_at?: string
+        }
+        Update: {
+          commentaire?: string | null
+          created_at?: string
+          created_by?: string | null
+          dossier_id?: string
+          id?: string
+          note?: number
+          organization_id?: string
+          saisi_par?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avis_clients_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: true
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avis_clients_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avis_clients_saisi_par_fkey"
+            columns: ["saisi_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       avoirs: {
         Row: {
-          nature: Database["public"]["Enums"]["avoir_nature"]
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -1570,13 +206,13 @@ export type Database = {
           id: string
           montant_ttc: number
           motif: string
+          nature: Database["public"]["Enums"]["avoir_nature"]
           numero: string
           numero_avoir_normalise: string | null
           organization_id: string
           updated_at: string
         }
         Insert: {
-          nature: Database["public"]["Enums"]["avoir_nature"]
           code_authentification_def?: string | null
           created_at?: string
           created_by?: string | null
@@ -1586,13 +222,13 @@ export type Database = {
           id?: string
           montant_ttc: number
           motif: string
+          nature: Database["public"]["Enums"]["avoir_nature"]
           numero: string
           numero_avoir_normalise?: string | null
           organization_id: string
           updated_at?: string
         }
         Update: {
-          nature?: Database["public"]["Enums"]["avoir_nature"]
           code_authentification_def?: string | null
           created_at?: string
           created_by?: string | null
@@ -1602,6 +238,7 @@ export type Database = {
           id?: string
           montant_ttc?: number
           motif?: string
+          nature?: Database["public"]["Enums"]["avoir_nature"]
           numero?: string
           numero_avoir_normalise?: string | null
           organization_id?: string
@@ -1628,6 +265,184 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      bon_commande_lignes: {
+        Row: {
+          article_id: string | null
+          bon_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          ordre: number
+          organization_id: string
+          prix_unitaire: number
+          quantite: number
+          updated_at: string
+        }
+        Insert: {
+          article_id?: string | null
+          bon_id: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          id?: string
+          ordre: number
+          organization_id: string
+          prix_unitaire: number
+          quantite: number
+          updated_at?: string
+        }
+        Update: {
+          article_id?: string | null
+          bon_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          ordre?: number
+          organization_id?: string
+          prix_unitaire?: number
+          quantite?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bon_commande_lignes_article_fk"
+            columns: ["organization_id", "article_id"]
+            isOneToOne: false
+            referencedRelation: "stock_articles"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bon_commande_lignes_organization_id_bon_id_fkey"
+            columns: ["organization_id", "bon_id"]
+            isOneToOne: false
+            referencedRelation: "bons_commande"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bon_commande_lignes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bons_commande: {
+        Row: {
+          bon_origine_id: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string
+          devise: Database["public"]["Enums"]["devise"]
+          dossier_id: string | null
+          emis_le: string | null
+          fournisseur_id: string
+          id: string
+          mentions_emission: Json | null
+          motif_annulation: string | null
+          numero: string | null
+          objet: string
+          organization_id: string
+          reliquat_annule_le: string | null
+          statut: string
+          taux_cdf: number
+          taxes: Json
+          total_ht: number
+          total_ttc: number
+          updated_at: string
+          valide_le: string | null
+          valide_par: string | null
+        }
+        Insert: {
+          bon_origine_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id: string
+          devise: Database["public"]["Enums"]["devise"]
+          dossier_id?: string | null
+          emis_le?: string | null
+          fournisseur_id: string
+          id?: string
+          mentions_emission?: Json | null
+          motif_annulation?: string | null
+          numero?: string | null
+          objet: string
+          organization_id: string
+          reliquat_annule_le?: string | null
+          statut?: string
+          taux_cdf: number
+          taxes: Json
+          total_ht: number
+          total_ttc: number
+          updated_at?: string
+          valide_le?: string | null
+          valide_par?: string | null
+        }
+        Update: {
+          bon_origine_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string
+          devise?: Database["public"]["Enums"]["devise"]
+          dossier_id?: string | null
+          emis_le?: string | null
+          fournisseur_id?: string
+          id?: string
+          mentions_emission?: Json | null
+          motif_annulation?: string | null
+          numero?: string | null
+          objet?: string
+          organization_id?: string
+          reliquat_annule_le?: string | null
+          statut?: string
+          taux_cdf?: number
+          taxes?: Json
+          total_ht?: number
+          total_ttc?: number
+          updated_at?: string
+          valide_le?: string | null
+          valide_par?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bons_commande_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bons_commande_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bons_commande_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bons_commande_organization_id_fournisseur_id_fkey"
+            columns: ["organization_id", "fournisseur_id"]
+            isOneToOne: false
+            referencedRelation: "fournisseurs"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bons_commande_origine_fk"
+            columns: ["organization_id", "bon_origine_id"]
+            isOneToOne: true
+            referencedRelation: "bons_commande"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -1790,7 +605,6 @@ export type Database = {
       }
       contrats: {
         Row: {
-          reception_tacite: boolean
           created_at: string
           created_by: string | null
           date_debut: string | null
@@ -1804,12 +618,12 @@ export type Database = {
           numero: string
           objet: string
           organization_id: string
+          reception_tacite: boolean
           signe_le: string | null
           statut: Database["public"]["Enums"]["contrat_statut"]
           updated_at: string
         }
         Insert: {
-          reception_tacite?: boolean
           created_at?: string
           created_by?: string | null
           date_debut?: string | null
@@ -1823,12 +637,12 @@ export type Database = {
           numero?: string
           objet: string
           organization_id: string
+          reception_tacite?: boolean
           signe_le?: string | null
           statut?: Database["public"]["Enums"]["contrat_statut"]
           updated_at?: string
         }
         Update: {
-          reception_tacite?: boolean
           created_at?: string
           created_by?: string | null
           date_debut?: string | null
@@ -1842,6 +656,7 @@ export type Database = {
           numero?: string
           objet?: string
           organization_id?: string
+          reception_tacite?: boolean
           signe_le?: string | null
           statut?: Database["public"]["Enums"]["contrat_statut"]
           updated_at?: string
@@ -2239,12 +1054,12 @@ export type Database = {
       }
       documents: {
         Row: {
-          devis_archive_id: string | null
           bucket: string
           chemin: string
           client_id: string | null
           created_at: string
           created_by: string | null
+          devis_archive_id: string | null
           dossier_id: string | null
           est_signe: boolean
           id: string
@@ -2261,12 +1076,12 @@ export type Database = {
           version_precedente_id: string | null
         }
         Insert: {
-          devis_archive_id?: string | null
           bucket: string
           chemin: string
           client_id?: string | null
           created_at?: string
           created_by?: string | null
+          devis_archive_id?: string | null
           dossier_id?: string | null
           est_signe?: boolean
           id?: string
@@ -2283,12 +1098,12 @@ export type Database = {
           version_precedente_id?: string | null
         }
         Update: {
-          devis_archive_id?: string | null
           bucket?: string
           chemin?: string
           client_id?: string | null
           created_at?: string
           created_by?: string | null
+          devis_archive_id?: string | null
           dossier_id?: string | null
           est_signe?: boolean
           id?: string
@@ -2487,105 +1302,8 @@ export type Database = {
           },
         ]
       }
-      f03_versions: {
-        Row: {
-          id: string
-          organization_id: string
-          dossier_id: string
-          version: number
-          contenu: Json
-          devis_reference: string | null
-          etat: string
-          soumis_le: string | null
-          decision_le: string | null
-          decision_par: string | null
-          motif: string | null
-          accord_date: string | null
-          accord_reference: string | null
-          accord_enregistre_le: string | null
-          accord_par: string | null
-          created_at: string
-          created_by: string | null
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          organization_id: string
-          dossier_id: string
-          version: number
-          contenu: Json
-          devis_reference?: string | null
-          etat?: string
-          soumis_le?: string | null
-          decision_le?: string | null
-          decision_par?: string | null
-          motif?: string | null
-          accord_date?: string | null
-          accord_reference?: string | null
-          accord_enregistre_le?: string | null
-          accord_par?: string | null
-          created_at?: string
-          created_by?: string | null
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          organization_id?: string
-          dossier_id?: string
-          version?: number
-          contenu?: Json
-          devis_reference?: string | null
-          etat?: string
-          soumis_le?: string | null
-          decision_le?: string | null
-          decision_par?: string | null
-          motif?: string | null
-          accord_date?: string | null
-          accord_reference?: string | null
-          accord_enregistre_le?: string | null
-          accord_par?: string | null
-          created_at?: string
-          created_by?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "f03_versions_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "f03_versions_dossier_id_fkey"
-            columns: ["dossier_id"]
-            isOneToOne: false
-            referencedRelation: "dossiers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "f03_versions_decision_par_fkey"
-            columns: ["decision_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "f03_versions_accord_par_fkey"
-            columns: ["accord_par"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
       dossiers: {
         Row: {
-          type_site_web: string | null
-          receptionne_le: string | null
-          reception_tacite: boolean
-          garantie_fin: string | null
-          devis_reference_id: string | null
           accuse_reception_envoye: boolean
           annee: number
           besoin: string
@@ -2599,24 +1317,24 @@ export type Database = {
           date_reception: string
           delai_souhaite: string | null
           department_id: string
+          devis_reference_id: string | null
+          garantie_fin: string | null
           id: string
           numero: string
           organization_id: string
           pieces_autres: string | null
           pieces_recues: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite: boolean
+          receptionne_le: string | null
           responsable_id: string | null
           service: string
           statut: Database["public"]["Enums"]["dossier_statut"]
           statut_change_le: string | null
           statut_motif: string | null
+          type_site_web: string | null
           updated_at: string
         }
         Insert: {
-          receptionne_le?: string | null
-          type_site_web?: string | null
-          reception_tacite?: boolean
-          devis_reference_id?: string | null
-          garantie_fin?: string | null
           accuse_reception_envoye?: boolean
           annee?: number
           besoin: string
@@ -2630,24 +1348,24 @@ export type Database = {
           date_reception?: string
           delai_souhaite?: string | null
           department_id: string
+          devis_reference_id?: string | null
+          garantie_fin?: string | null
           id?: string
           numero?: string
           organization_id: string
           pieces_autres?: string | null
           pieces_recues?: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite?: boolean
+          receptionne_le?: string | null
           responsable_id?: string | null
           service: string
           statut?: Database["public"]["Enums"]["dossier_statut"]
           statut_change_le?: string | null
           statut_motif?: string | null
+          type_site_web?: string | null
           updated_at?: string
         }
         Update: {
-          receptionne_le?: string | null
-          type_site_web?: string | null
-          reception_tacite?: boolean
-          devis_reference_id?: string | null
-          garantie_fin?: string | null
           accuse_reception_envoye?: boolean
           annee?: number
           besoin?: string
@@ -2661,16 +1379,21 @@ export type Database = {
           date_reception?: string
           delai_souhaite?: string | null
           department_id?: string
+          devis_reference_id?: string | null
+          garantie_fin?: string | null
           id?: string
           numero?: string
           organization_id?: string
           pieces_autres?: string | null
           pieces_recues?: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite?: boolean
+          receptionne_le?: string | null
           responsable_id?: string | null
           service?: string
           statut?: Database["public"]["Enums"]["dossier_statut"]
           statut_change_le?: string | null
           statut_motif?: string | null
+          type_site_web?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2696,6 +1419,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "dossiers_devis_reference_id_fkey"
+            columns: ["devis_reference_id"]
+            isOneToOne: false
+            referencedRelation: "devis"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "dossiers_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
@@ -2707,6 +1437,98 @@ export type Database = {
             columns: ["responsable_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      f03_versions: {
+        Row: {
+          accord_date: string | null
+          accord_enregistre_le: string | null
+          accord_par: string | null
+          accord_reference: string | null
+          contenu: Json
+          created_at: string
+          created_by: string | null
+          decision_le: string | null
+          decision_par: string | null
+          devis_reference: string | null
+          dossier_id: string
+          etat: string
+          id: string
+          motif: string | null
+          organization_id: string
+          soumis_le: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          accord_date?: string | null
+          accord_enregistre_le?: string | null
+          accord_par?: string | null
+          accord_reference?: string | null
+          contenu: Json
+          created_at?: string
+          created_by?: string | null
+          decision_le?: string | null
+          decision_par?: string | null
+          devis_reference?: string | null
+          dossier_id: string
+          etat?: string
+          id?: string
+          motif?: string | null
+          organization_id: string
+          soumis_le?: string | null
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          accord_date?: string | null
+          accord_enregistre_le?: string | null
+          accord_par?: string | null
+          accord_reference?: string | null
+          contenu?: Json
+          created_at?: string
+          created_by?: string | null
+          decision_le?: string | null
+          decision_par?: string | null
+          devis_reference?: string | null
+          dossier_id?: string
+          etat?: string
+          id?: string
+          motif?: string | null
+          organization_id?: string
+          soumis_le?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "f03_versions_accord_par_fkey"
+            columns: ["accord_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "f03_versions_decision_par_fkey"
+            columns: ["decision_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "f03_versions_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "f03_versions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -2950,6 +1772,142 @@ export type Database = {
           },
         ]
       }
+      fournisseurs: {
+        Row: {
+          actif: boolean
+          categorie: string | null
+          contact: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          evaluation: number | null
+          id: string
+          nif: string | null
+          nom: string
+          organization_id: string
+          rccm: string | null
+          telephone: string | null
+          updated_at: string
+        }
+        Insert: {
+          actif?: boolean
+          categorie?: string | null
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          evaluation?: number | null
+          id?: string
+          nif?: string | null
+          nom: string
+          organization_id: string
+          rccm?: string | null
+          telephone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          actif?: boolean
+          categorie?: string | null
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          evaluation?: number | null
+          id?: string
+          nif?: string | null
+          nom?: string
+          organization_id?: string
+          rccm?: string | null
+          telephone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fournisseurs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incidents: {
+        Row: {
+          action_corrective: string | null
+          created_at: string
+          created_by: string | null
+          date_cloture: string | null
+          description: string
+          dossier_id: string
+          gravite: Database["public"]["Enums"]["incident_gravite"]
+          id: string
+          mission_id: string | null
+          organization_id: string
+          responsable_id: string | null
+          statut: Database["public"]["Enums"]["incident_statut"]
+          updated_at: string
+        }
+        Insert: {
+          action_corrective?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_cloture?: string | null
+          description: string
+          dossier_id: string
+          gravite?: Database["public"]["Enums"]["incident_gravite"]
+          id?: string
+          mission_id?: string | null
+          organization_id: string
+          responsable_id?: string | null
+          statut?: Database["public"]["Enums"]["incident_statut"]
+          updated_at?: string
+        }
+        Update: {
+          action_corrective?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_cloture?: string | null
+          description?: string
+          dossier_id?: string
+          gravite?: Database["public"]["Enums"]["incident_gravite"]
+          id?: string
+          mission_id?: string | null
+          organization_id?: string
+          responsable_id?: string | null
+          statut?: Database["public"]["Enums"]["incident_statut"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidents_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_responsable_id_fkey"
+            columns: ["responsable_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       liens_signature: {
         Row: {
           created_at: string
@@ -3003,6 +1961,198 @@ export type Database = {
           },
           {
             foreignKeyName: "liens_signature_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livrables: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          document_id: string | null
+          dossier_id: string
+          echeance: string | null
+          id: string
+          libelle: string
+          organization_id: string
+          remis_le: string | null
+          remis_par: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          document_id?: string | null
+          dossier_id: string
+          echeance?: string | null
+          id?: string
+          libelle: string
+          organization_id: string
+          remis_le?: string | null
+          remis_par?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          document_id?: string | null
+          dossier_id?: string
+          echeance?: string | null
+          id?: string
+          libelle?: string
+          organization_id?: string
+          remis_le?: string | null
+          remis_par?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livrables_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livrables_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livrables_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livrables_remis_par_fkey"
+            columns: ["remis_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mission_agents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          mission_id: string
+          organization_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id: string
+          organization_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mission_id?: string
+          organization_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mission_agents_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_agents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_agents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      missions: {
+        Row: {
+          consignes: string | null
+          created_at: string
+          created_by: string | null
+          debut: string
+          dossier_id: string
+          fin: string | null
+          id: string
+          lieu: string | null
+          motif_annulation: string | null
+          organization_id: string
+          statut: Database["public"]["Enums"]["mission_statut"]
+          titre: string
+          type: Database["public"]["Enums"]["mission_type"]
+          updated_at: string
+        }
+        Insert: {
+          consignes?: string | null
+          created_at?: string
+          created_by?: string | null
+          debut: string
+          dossier_id: string
+          fin?: string | null
+          id?: string
+          lieu?: string | null
+          motif_annulation?: string | null
+          organization_id: string
+          statut?: Database["public"]["Enums"]["mission_statut"]
+          titre: string
+          type: Database["public"]["Enums"]["mission_type"]
+          updated_at?: string
+        }
+        Update: {
+          consignes?: string | null
+          created_at?: string
+          created_by?: string | null
+          debut?: string
+          dossier_id?: string
+          fin?: string | null
+          id?: string
+          lieu?: string | null
+          motif_annulation?: string | null
+          organization_id?: string
+          statut?: Database["public"]["Enums"]["mission_statut"]
+          titre?: string
+          type?: Database["public"]["Enums"]["mission_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missions_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "missions_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -3194,6 +2344,173 @@ export type Database = {
           },
         ]
       }
+      points_avancement: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date_point: string
+          dossier_id: string
+          email_destinataire: string | null
+          email_erreur: string | null
+          email_le: string | null
+          email_statut: string
+          envoye_par: string | null
+          id: string
+          organization_id: string
+          texte: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date_point?: string
+          dossier_id: string
+          email_destinataire?: string | null
+          email_erreur?: string | null
+          email_le?: string | null
+          email_statut?: string
+          envoye_par?: string | null
+          id?: string
+          organization_id: string
+          texte: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date_point?: string
+          dossier_id?: string
+          email_destinataire?: string | null
+          email_erreur?: string | null
+          email_le?: string | null
+          email_statut?: string
+          envoye_par?: string | null
+          id?: string
+          organization_id?: string
+          texte?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "points_avancement_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_avancement_envoye_par_fkey"
+            columns: ["envoye_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_avancement_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portail_comptes: {
+        Row: {
+          client_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portail_comptes_organization_id_client_id_fkey"
+            columns: ["organization_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "portail_comptes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portail_partages: {
+        Row: {
+          client_id: string
+          created_at: string
+          created_by: string | null
+          document_id: string
+          id: string
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          document_id: string
+          id?: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          document_id?: string
+          id?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portail_partages_organization_id_client_id_fkey"
+            columns: ["organization_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "portail_partages_organization_id_document_id_fkey"
+            columns: ["organization_id", "document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "portail_partages_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -3340,6 +2657,450 @@ export type Database = {
           },
         ]
       }
+      pv_reception: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date_limite_reserves: string | null
+          date_reception: string
+          decision: string | null
+          dossier_id: string
+          id: string
+          lieu: string | null
+          motif_refus: string | null
+          observations: string | null
+          organization_id: string
+          refuse_le: string | null
+          satisfaction: number | null
+          signature_atlas_id: string | null
+          signature_client_id: string | null
+          signe_le: string | null
+          type: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date_limite_reserves?: string | null
+          date_reception?: string
+          decision?: string | null
+          dossier_id: string
+          id?: string
+          lieu?: string | null
+          motif_refus?: string | null
+          observations?: string | null
+          organization_id: string
+          refuse_le?: string | null
+          satisfaction?: number | null
+          signature_atlas_id?: string | null
+          signature_client_id?: string | null
+          signe_le?: string | null
+          type: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date_limite_reserves?: string | null
+          date_reception?: string
+          decision?: string | null
+          dossier_id?: string
+          id?: string
+          lieu?: string | null
+          motif_refus?: string | null
+          observations?: string | null
+          organization_id?: string
+          refuse_le?: string | null
+          satisfaction?: number | null
+          signature_atlas_id?: string | null
+          signature_client_id?: string | null
+          signe_le?: string | null
+          type?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pv_reception_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pv_reception_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pv_reception_signature_atlas_id_fkey"
+            columns: ["signature_atlas_id"]
+            isOneToOne: false
+            referencedRelation: "signatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pv_reception_signature_client_id_fkey"
+            columns: ["signature_client_id"]
+            isOneToOne: false
+            referencedRelation: "signatures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pv_reception_lignes: {
+        Row: {
+          code: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          libelle: string
+          observation: string | null
+          ordre: number
+          organization_id: string
+          pv_id: string
+          resultat: string | null
+          updated_at: string
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          libelle: string
+          observation?: string | null
+          ordre?: number
+          organization_id: string
+          pv_id: string
+          resultat?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          libelle?: string
+          observation?: string | null
+          ordre?: number
+          organization_id?: string
+          pv_id?: string
+          resultat?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pv_reception_lignes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pv_reception_lignes_pv_id_fkey"
+            columns: ["pv_id"]
+            isOneToOne: false
+            referencedRelation: "pv_reception"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rapport_photos: {
+        Row: {
+          chemin: string
+          created_at: string
+          created_by: string | null
+          hauteur: number | null
+          id: string
+          largeur: number | null
+          legende: string | null
+          organization_id: string
+          rapport_id: string
+          taille: number | null
+          updated_at: string
+        }
+        Insert: {
+          chemin: string
+          created_at?: string
+          created_by?: string | null
+          hauteur?: number | null
+          id?: string
+          largeur?: number | null
+          legende?: string | null
+          organization_id: string
+          rapport_id: string
+          taille?: number | null
+          updated_at?: string
+        }
+        Update: {
+          chemin?: string
+          created_at?: string
+          created_by?: string | null
+          hauteur?: number | null
+          id?: string
+          largeur?: number | null
+          legende?: string | null
+          organization_id?: string
+          rapport_id?: string
+          taille?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rapport_photos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapport_photos_rapport_id_fkey"
+            columns: ["rapport_id"]
+            isOneToOne: false
+            referencedRelation: "rapports_intervention"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rapports_intervention: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dossier_id: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          mission_id: string
+          observations: string | null
+          organization_id: string
+          precision_m: number | null
+          redige_par: string | null
+          remplace_id: string | null
+          signature_client_id: string | null
+          signe_le: string | null
+          travaux: string
+          updated_at: string
+          valide_le: string | null
+          valide_par: string | null
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dossier_id: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          mission_id: string
+          observations?: string | null
+          organization_id: string
+          precision_m?: number | null
+          redige_par?: string | null
+          remplace_id?: string | null
+          signature_client_id?: string | null
+          signe_le?: string | null
+          travaux: string
+          updated_at?: string
+          valide_le?: string | null
+          valide_par?: string | null
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dossier_id?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          mission_id?: string
+          observations?: string | null
+          organization_id?: string
+          precision_m?: number | null
+          redige_par?: string | null
+          remplace_id?: string | null
+          signature_client_id?: string | null
+          signe_le?: string | null
+          travaux?: string
+          updated_at?: string
+          valide_le?: string | null
+          valide_par?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rapports_intervention_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapports_intervention_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapports_intervention_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapports_intervention_redige_par_fkey"
+            columns: ["redige_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapports_intervention_remplace_id_fkey"
+            columns: ["remplace_id"]
+            isOneToOne: false
+            referencedRelation: "rapports_intervention"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapports_intervention_signature_client_id_fkey"
+            columns: ["signature_client_id"]
+            isOneToOne: false
+            referencedRelation: "signatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapports_intervention_valide_par_fkey"
+            columns: ["valide_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reception_achat_lignes: {
+        Row: {
+          bon_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          ligne_id: string
+          organization_id: string
+          quantite: number
+          reception_id: string
+          updated_at: string
+        }
+        Insert: {
+          bon_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ligne_id: string
+          organization_id: string
+          quantite: number
+          reception_id: string
+          updated_at?: string
+        }
+        Update: {
+          bon_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ligne_id?: string
+          organization_id?: string
+          quantite?: number
+          reception_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reception_achat_lignes_organization_id_bon_id_ligne_id_fkey"
+            columns: ["organization_id", "bon_id", "ligne_id"]
+            isOneToOne: false
+            referencedRelation: "bon_commande_lignes"
+            referencedColumns: ["organization_id", "bon_id", "id"]
+          },
+          {
+            foreignKeyName: "reception_achat_lignes_organization_id_bon_id_reception_id_fkey"
+            columns: ["organization_id", "bon_id", "reception_id"]
+            isOneToOne: false
+            referencedRelation: "receptions_achat"
+            referencedColumns: ["organization_id", "bon_id", "id"]
+          },
+          {
+            foreignKeyName: "reception_achat_lignes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receptions_achat: {
+        Row: {
+          bon_id: string
+          created_at: string
+          created_by: string | null
+          date_reception: string
+          emplacement_id: string | null
+          id: string
+          observations: string | null
+          organization_id: string
+          reference: string | null
+          updated_at: string
+        }
+        Insert: {
+          bon_id: string
+          created_at?: string
+          created_by?: string | null
+          date_reception: string
+          emplacement_id?: string | null
+          id: string
+          observations?: string | null
+          organization_id: string
+          reference?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bon_id?: string
+          created_at?: string
+          created_by?: string | null
+          date_reception?: string
+          emplacement_id?: string | null
+          id?: string
+          observations?: string | null
+          organization_id?: string
+          reference?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receptions_achat_emplacement_fk"
+            columns: ["organization_id", "emplacement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_emplacements"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "receptions_achat_organization_id_bon_id_fkey"
+            columns: ["organization_id", "bon_id"]
+            isOneToOne: false
+            referencedRelation: "bons_commande"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "receptions_achat_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       relances: {
         Row: {
           canal: string
@@ -3402,6 +3163,92 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reserves: {
+        Row: {
+          commentaire_levee: string | null
+          created_at: string
+          created_by: string | null
+          date_limite: string | null
+          description: string
+          dossier_id: string
+          gravite: Database["public"]["Enums"]["incident_gravite"]
+          id: string
+          justificatif_chemin: string | null
+          justificatif_nom: string | null
+          levee_le: string | null
+          levee_par: string | null
+          organization_id: string
+          pv_id: string
+          statut: string
+          updated_at: string
+        }
+        Insert: {
+          commentaire_levee?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_limite?: string | null
+          description: string
+          dossier_id: string
+          gravite?: Database["public"]["Enums"]["incident_gravite"]
+          id?: string
+          justificatif_chemin?: string | null
+          justificatif_nom?: string | null
+          levee_le?: string | null
+          levee_par?: string | null
+          organization_id: string
+          pv_id: string
+          statut?: string
+          updated_at?: string
+        }
+        Update: {
+          commentaire_levee?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_limite?: string | null
+          description?: string
+          dossier_id?: string
+          gravite?: Database["public"]["Enums"]["incident_gravite"]
+          id?: string
+          justificatif_chemin?: string | null
+          justificatif_nom?: string | null
+          levee_le?: string | null
+          levee_par?: string | null
+          organization_id?: string
+          pv_id?: string
+          statut?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reserves_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reserves_levee_par_fkey"
+            columns: ["levee_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reserves_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reserves_pv_id_fkey"
+            columns: ["pv_id"]
+            isOneToOne: false
+            referencedRelation: "pv_reception"
             referencedColumns: ["id"]
           },
         ]
@@ -3576,6 +3423,211 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_articles: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          nom: string
+          organization_id: string
+          unite: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nom: string
+          organization_id: string
+          unite: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nom?: string
+          organization_id?: string
+          unite?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_articles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_emplacements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          nom: string
+          organization_id: string
+          par_defaut: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nom: string
+          organization_id: string
+          par_defaut?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nom?: string
+          organization_id?: string
+          par_defaut?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_emplacements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_mouvements: {
+        Row: {
+          article_id: string
+          created_at: string
+          created_by: string | null
+          emplacement_id: string
+          id: string
+          motif: string | null
+          organization_id: string
+          quantite: number
+          reception_ligne_id: string | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          article_id: string
+          created_at?: string
+          created_by?: string | null
+          emplacement_id: string
+          id?: string
+          motif?: string | null
+          organization_id: string
+          quantite: number
+          reception_ligne_id?: string | null
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          created_by?: string | null
+          emplacement_id?: string
+          id?: string
+          motif?: string | null
+          organization_id?: string
+          quantite?: number
+          reception_ligne_id?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_mouvements_organization_id_article_id_fkey"
+            columns: ["organization_id", "article_id"]
+            isOneToOne: false
+            referencedRelation: "stock_articles"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_mouvements_organization_id_emplacement_id_fkey"
+            columns: ["organization_id", "emplacement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_emplacements"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_mouvements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_mouvements_reception_ligne_id_fkey"
+            columns: ["reception_ligne_id"]
+            isOneToOne: true
+            referencedRelation: "reception_achat_lignes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_quantites: {
+        Row: {
+          article_id: string
+          created_at: string
+          created_by: string | null
+          emplacement_id: string
+          id: string
+          organization_id: string
+          quantite: number
+          updated_at: string
+        }
+        Insert: {
+          article_id: string
+          created_at?: string
+          created_by?: string | null
+          emplacement_id: string
+          id?: string
+          organization_id: string
+          quantite?: number
+          updated_at?: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          created_by?: string | null
+          emplacement_id?: string
+          id?: string
+          organization_id?: string
+          quantite?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_quantites_organization_id_article_id_fkey"
+            columns: ["organization_id", "article_id"]
+            isOneToOne: false
+            referencedRelation: "stock_articles"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_quantites_organization_id_emplacement_id_fkey"
+            columns: ["organization_id", "emplacement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_emplacements"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_quantites_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3768,106 +3820,63 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      achat_autorise: {
+        Args: {
+          p_departement: string
+          p_org: string
+          p_perm: Database["public"]["Enums"]["app_permission"]
+        }
+        Returns: boolean
+      }
       actualiser_facture_solde: {
         Args: { p_facture: string }
-        Returns: Database["public"]["Tables"]["factures"]["Row"] | null
-      }
-      dossiers_f03: {
-        Args: { p_org: string; p_dossier?: string }
-        Returns: { id: string; numero: string; service: string; type_site_web: string; client: string; peut_rediger: boolean; peut_valider: boolean }[]
-      }
-      peut_valider_f03: { Args: { p_org: string }; Returns: boolean }
-      peut_rediger_f03: { Args: { p_org: string; p_dossier: string }; Returns: boolean }
-      enregistrer_f03: {
-        Args: { p_org: string; p_dossier: string; p_version: number; p_contenu: Json; p_soumettre: boolean; p_modifie_le?: string }
-        Returns: string
-      }
-      decider_f03: {
-        Args: { p_org: string; p_dossier: string; p_version: number; p_valide: boolean; p_motif?: string }
-        Returns: undefined
-      }
-      consigner_accord_f03: {
-        Args: { p_org: string; p_dossier: string; p_version: number; p_date: string; p_reference: string }
-        Returns: undefined
-      }
-      preparer_invitation: {
-        Args: { p_org: string; p_email: string; p_nom: string; p_fonction: string | null; p_role: Database["public"]["Enums"]["app_role"]; p_departement: string | null }
-        Returns: string
-      }
-      consigner_archive_devis: {
-        Args: { p_devis: string; p_chemin: string; p_nom: string; p_taille: number }
-        Returns: string
-      }
-      rattacher_archive_devis_existante: { Args: { p_devis: string }; Returns: string }
-      invitation_rattachee: { Args: { p_invitation: string; p_user: string }; Returns: boolean }
-      portail_comptes_gerant: {
-        Args: { p_org: string }
-        Returns: { user_id: string; client_id: string | null; nom: string | null; email: string | null }[]
-      }
-      portail_document_fichier: {
-        Args: { p_org: string; p_document: string }
-        Returns: { bucket: string; chemin: string; nom_fichier: string }[]
-      }
-      portail_documents: {
-        Args: { p_org: string; p_dossier?: string }
-        Returns: { id: string; nom_fichier: string; libelle: string | null; type: Database["public"]["Enums"]["document_type"]; version: number; partage_le: string }[]
-      }
-      portail_dossiers: {
-        Args: { p_org: string; p_dossier?: string }
-        Returns: { id: string; numero: string; service: string; statut: Database["public"]["Enums"]["dossier_statut"]; date_reception: string }[]
-      }
-      portail_lier_compte: {
-        Args: { p_org: string; p_client: string; p_user: string; p_actif: boolean }
-        Returns: undefined
-      }
-      portail_partager_document: {
-        Args: { p_org: string; p_document: string; p_actif: boolean }
-        Returns: undefined
-      }
-      remplacer_bon_commande: {
-        Args: { p_bon: string; p_motif: string; p_org: string }
-        Returns: string
-      }
-      stock_choisir_emplacement_defaut: {
-        Args: { p_emplacement: string; p_org: string }
-        Returns: undefined
-      }
-      stock_mouvement: {
-        Args: { p_article: string; p_emplacement: string; p_motif: string | null; p_operation: string; p_org: string; p_quantite: number; p_type: string }
-        Returns: string
-      }
-      receptionner_achat: {
-        Args: {
-          p_org: string
-          p_bon: string
-          p_operation: string
-          p_date: string
-          p_reference: string | null
-          p_observations: string | null
-          p_lignes: Json
-          p_emplacement?: string
+        Returns: {
+          arrondi: number
+          code_authentification_def: string | null
+          created_at: string
+          created_by: string | null
+          date_emission: string | null
+          delai_paiement_jours: number
+          devis_id: string | null
+          devise: Database["public"]["Enums"]["devise"]
+          dossier_id: string
+          echeance: string | null
+          emise_le: string | null
+          emise_par: string | null
+          id: string
+          montant_avoirs: number
+          montant_paye: number
+          normalisee_le: string | null
+          normalisee_par: string | null
+          numero: string | null
+          numero_facture_normalisee: string | null
+          objet: string | null
+          organization_id: string
+          periode_debut: string | null
+          periode_fin: string | null
+          qr_code: string | null
+          remise_client_le: string | null
+          remise_client_par: string | null
+          solde_du: number | null
+          statut: Database["public"]["Enums"]["facture_statut"]
+          taux_cdf: number
+          taxes: Json | null
+          total_brut: number
+          total_ht: number
+          total_remise: number
+          total_taxes: number
+          total_ttc: number
+          type: Database["public"]["Enums"]["facture_type"]
+          updated_at: string
         }
-        Returns: string
+        SetofOptions: {
+          from: "*"
+          to: "factures"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
-      enregistrer_bon_commande: {
-        Args: { p_org: string; p_fournisseur: string; p_departement: string; p_dossier: string | null; p_objet: string; p_devise: Database["public"]["Enums"]["devise"]; p_lignes: Json; p_bon?: string }
-        Returns: string
-      }
-      transition_bon_commande: {
-        Args: { p_org: string; p_bon: string; p_action: string; p_motif?: string }
-        Returns: undefined
-      }
-      confirmer_envoi_point: { Args: { p_erreur?: string; p_ok: boolean; p_point: string }; Returns: undefined }
-      creer_lien_pv_reception: { Args: { p_pv: string }; Returns: string }
-      enregistrer_point_avancement: { Args: { p_dossier: string; p_texte: string }; Returns: Json }
-      lever_reserve: { Args: { p_commentaire?: string; p_reserve: string; p_justificatif?: string; p_nom?: string }; Returns: Database["public"]["Tables"]["reserves"]["Row"] }
-      mes_missions: { Args: { p_org: string }; Returns: Json }
-      mission_detail: { Args: { p_mission: string }; Returns: Json }
-      nouvelle_version_rapport: { Args: { p_rapport: string }; Returns: string }
-      refuser_reception: { Args: { p_motif: string; p_pv: string }; Returns: Database["public"]["Tables"]["dossiers"]["Row"] }
-      signer_pv_reception: { Args: { p_image: string; p_nom: string; p_partie: string; p_pv: string }; Returns: Database["public"]["Tables"]["pv_reception"]["Row"] }
-      signer_rapport: { Args: { p_image: string; p_nom: string; p_rapport: string }; Returns: Database["public"]["Tables"]["rapports_intervention"]["Row"] }
-      valider_rapport: { Args: { p_rapport: string }; Returns: Database["public"]["Tables"]["rapports_intervention"]["Row"] }
+      avoirs_correction: { Args: { p_facture: string }; Returns: number }
       calcul_taxes: { Args: { p_ht: number; p_taxes: Json }; Returns: number }
       can_edit_dossier: { Args: { p_dossier: string }; Returns: boolean }
       can_see_client: { Args: { p_client: string }; Returns: boolean }
@@ -3894,16 +3903,21 @@ export type Database = {
           date_reception: string
           delai_souhaite: string | null
           department_id: string
+          devis_reference_id: string | null
+          garantie_fin: string | null
           id: string
           numero: string
           organization_id: string
           pieces_autres: string | null
           pieces_recues: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite: boolean
+          receptionne_le: string | null
           responsable_id: string | null
           service: string
           statut: Database["public"]["Enums"]["dossier_statut"]
           statut_change_le: string | null
           statut_motif: string | null
+          type_site_web: string | null
           updated_at: string
         }
         SetofOptions: {
@@ -3912,6 +3926,29 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      confirmer_envoi_point: {
+        Args: { p_erreur?: string; p_ok: boolean; p_point: string }
+        Returns: undefined
+      }
+      consigner_accord_f03: {
+        Args: {
+          p_date: string
+          p_dossier: string
+          p_org: string
+          p_reference: string
+          p_version: number
+        }
+        Returns: undefined
+      }
+      consigner_archive_devis: {
+        Args: {
+          p_chemin: string
+          p_devis: string
+          p_nom: string
+          p_taille: number
+        }
+        Returns: string
       }
       contexte_utilisateur: { Args: { p_org: string }; Returns: Json }
       contrat_dossier: { Args: { p_contrat: string }; Returns: string }
@@ -3923,6 +3960,7 @@ export type Database = {
         Returns: string
       }
       creer_lien_pv: { Args: { p_pv: string }; Returns: string }
+      creer_lien_pv_reception: { Args: { p_pv: string }; Returns: string }
       creer_lien_signature: {
         Args: {
           p_dossier: string
@@ -3933,7 +3971,67 @@ export type Database = {
         }
         Returns: string
       }
+      decider_f03: {
+        Args: {
+          p_dossier: string
+          p_motif?: string
+          p_org: string
+          p_valide: boolean
+          p_version: number
+        }
+        Returns: undefined
+      }
       devis_dossier: { Args: { p_devis: string }; Returns: string }
+      devis_reference: { Args: { p_dossier: string }; Returns: string }
+      devis_reference_exige: {
+        Args: { p_dossier: string }
+        Returns: {
+          acompte_pct: number | null
+          conditions_paiement: string | null
+          created_at: string
+          created_by: string | null
+          date_devis: string
+          date_validite: string | null
+          depasse_seuil: boolean
+          devise: Database["public"]["Enums"]["devise"]
+          dossier_id: string
+          envoye_le: string | null
+          envoye_par: string | null
+          id: string
+          marge: number
+          motif_refus: string | null
+          numero: string
+          objet: string | null
+          organization_id: string
+          refuse_le: string | null
+          signature_id: string | null
+          signe_le: string | null
+          soumis_le: string | null
+          soumis_par: string | null
+          statut: Database["public"]["Enums"]["devis_statut"]
+          taux_cdf: number
+          taxes: Json | null
+          total_brut: number
+          total_cout: number
+          total_ht: number
+          total_remise: number
+          total_taxes: number
+          total_ttc: number
+          total_ttc_usd: number
+          updated_at: string
+          valide_le: string | null
+          valide_par: string | null
+          validite_jours: number
+          version: number
+          version_precedente_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "devis"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       devis_totaux: {
         Args: { d: Database["public"]["Tables"]["devis"]["Row"] }
         Returns: {
@@ -3984,6 +4082,53 @@ export type Database = {
         }
       }
       donnees_accueil: { Args: { p_org: string }; Returns: Json }
+      dossier_appliquer_statut: {
+        Args: {
+          p_dossier: string
+          p_motif: string
+          p_statut: Database["public"]["Enums"]["dossier_statut"]
+          p_tacite?: boolean
+          p_uid: string
+        }
+        Returns: {
+          accuse_reception_envoye: boolean
+          annee: number
+          besoin: string
+          budget_devise: Database["public"]["Enums"]["devise"]
+          budget_indicatif: number | null
+          canal: Database["public"]["Enums"]["canal_reception"]
+          client_id: string
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          date_reception: string
+          delai_souhaite: string | null
+          department_id: string
+          devis_reference_id: string | null
+          garantie_fin: string | null
+          id: string
+          numero: string
+          organization_id: string
+          pieces_autres: string | null
+          pieces_recues: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite: boolean
+          receptionne_le: string | null
+          responsable_id: string | null
+          service: string
+          statut: Database["public"]["Enums"]["dossier_statut"]
+          statut_change_le: string | null
+          statut_motif: string | null
+          type_site_web: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "dossiers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dossier_mission_membre: { Args: { p_dossier: string }; Returns: boolean }
       dossier_perm: {
         Args: {
           p_dossier: string
@@ -3991,9 +4136,27 @@ export type Database = {
         }
         Returns: boolean
       }
+      dossier_visible_interne: { Args: { p_dossier: string }; Returns: boolean }
+      dossiers_f03: {
+        Args: { p_dossier?: string; p_org: string }
+        Returns: {
+          client: string
+          id: string
+          numero: string
+          peut_rediger: boolean
+          peut_valider: boolean
+          service: string
+          type_site_web: string
+        }[]
+      }
       droits_dossier: { Args: { p_dossier: string }; Returns: Json }
       emettre_avoir: {
-        Args: { p_facture: string; p_montant: number; p_motif: string; p_nature: Database["public"]["Enums"]["avoir_nature"] }
+        Args: {
+          p_facture: string
+          p_montant: number
+          p_motif: string
+          p_nature: Database["public"]["Enums"]["avoir_nature"]
+        }
         Returns: {
           code_authentification_def: string | null
           created_at: string
@@ -4004,6 +4167,7 @@ export type Database = {
           id: string
           montant_ttc: number
           motif: string
+          nature: Database["public"]["Enums"]["avoir_nature"]
           numero: string
           numero_avoir_normalise: string | null
           organization_id: string
@@ -4019,6 +4183,7 @@ export type Database = {
       emettre_facture: {
         Args: { p_facture: string; p_montant_confirme?: number }
         Returns: {
+          arrondi: number
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -4063,6 +4228,34 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      enregistrer_bon_commande: {
+        Args: {
+          p_bon?: string
+          p_departement: string
+          p_devise: Database["public"]["Enums"]["devise"]
+          p_dossier: string
+          p_fournisseur: string
+          p_lignes: Json
+          p_objet: string
+          p_org: string
+        }
+        Returns: string
+      }
+      enregistrer_f03: {
+        Args: {
+          p_contenu: Json
+          p_dossier: string
+          p_modifie_le?: string
+          p_org: string
+          p_soumettre: boolean
+          p_version: number
+        }
+        Returns: string
+      }
+      enregistrer_point_avancement: {
+        Args: { p_dossier: string; p_texte: string }
+        Returns: Json
+      }
       enregistrer_relance: {
         Args: {
           p_destinataire: string
@@ -4081,6 +4274,7 @@ export type Database = {
       facture_recalculer: {
         Args: { p_facture: string }
         Returns: {
+          arrondi: number
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -4132,6 +4326,7 @@ export type Database = {
       facture_totaux: {
         Args: { f: Database["public"]["Tables"]["factures"]["Row"] }
         Returns: {
+          arrondi: number
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -4176,6 +4371,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      generer_facture_solde: { Args: { p_dossier: string }; Returns: string }
       has_dept_role: {
         Args: {
           p_dept: string
@@ -4199,13 +4395,58 @@ export type Database = {
         Returns: boolean
       }
       initialiser_permissions: { Args: { p_org: string }; Returns: undefined }
+      initialiser_permissions_achats: {
+        Args: { p_org: string }
+        Returns: undefined
+      }
+      initialiser_permissions_phase3: {
+        Args: { p_org: string }
+        Returns: undefined
+      }
+      invitation_rattachee: {
+        Args: { p_invitation: string; p_user: string }
+        Returns: boolean
+      }
       is_direction: { Args: { p_org: string }; Returns: boolean }
       is_finance: { Args: { p_org: string }; Returns: boolean }
       is_internal: { Args: { p_org: string }; Returns: boolean }
+      lever_reserve: {
+        Args: {
+          p_commentaire?: string
+          p_justificatif?: string
+          p_nom?: string
+          p_reserve: string
+        }
+        Returns: {
+          commentaire_levee: string | null
+          created_at: string
+          created_by: string | null
+          date_limite: string | null
+          description: string
+          dossier_id: string
+          gravite: Database["public"]["Enums"]["incident_gravite"]
+          id: string
+          justificatif_chemin: string | null
+          justificatif_nom: string | null
+          levee_le: string | null
+          levee_par: string | null
+          organization_id: string
+          pv_id: string
+          statut: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reserves"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       lien_signature_info: { Args: { p_token: string }; Returns: Json }
       marquer_facture_remise: {
         Args: { p_facture: string }
         Returns: {
+          arrondi: number
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -4250,9 +4491,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      mes_missions: { Args: { p_org: string }; Returns: Json }
       mes_permissions: {
         Args: { p_org: string }
         Returns: Database["public"]["Enums"]["app_permission"][]
+      }
+      mission_detail: { Args: { p_mission: string }; Returns: Json }
+      mission_gestion: { Args: { p_mission: string }; Returns: boolean }
+      mission_membre: { Args: { p_mission: string }; Returns: boolean }
+      mission_redaction: { Args: { p_mission: string }; Returns: boolean }
+      mission_signature_autorisee: {
+        Args: { p_mission: string }
+        Returns: boolean
+      }
+      mission_visible: { Args: { p_mission: string }; Returns: boolean }
+      montant_restant_a_facturer: {
+        Args: { p_dossier: string }
+        Returns: number
       }
       normaliser_facture: {
         Args: {
@@ -4262,6 +4517,7 @@ export type Database = {
           p_qr_code?: string
         }
         Returns: {
+          arrondi: number
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -4307,6 +4563,11 @@ export type Database = {
         }
       }
       nouvelle_version_devis: { Args: { p_devis: string }; Returns: string }
+      nouvelle_version_rapport: { Args: { p_rapport: string }; Returns: string }
+      peut_rediger_f03: {
+        Args: { p_dossier: string; p_org: string }
+        Returns: boolean
+      }
       peut_sur: {
         Args: {
           p_dept: string
@@ -4316,6 +4577,73 @@ export type Database = {
         }
         Returns: boolean
       }
+      peut_valider_f03: { Args: { p_org: string }; Returns: boolean }
+      portail_comptes_gerant: {
+        Args: { p_org: string }
+        Returns: {
+          client_id: string
+          email: string
+          nom: string
+          user_id: string
+        }[]
+      }
+      portail_document_fichier: {
+        Args: { p_document: string; p_org: string }
+        Returns: {
+          bucket: string
+          chemin: string
+          nom_fichier: string
+        }[]
+      }
+      portail_documents: {
+        Args: { p_dossier?: string; p_org: string }
+        Returns: {
+          id: string
+          libelle: string
+          nom_fichier: string
+          partage_le: string
+          type: Database["public"]["Enums"]["document_type"]
+          version: number
+        }[]
+      }
+      portail_dossiers: {
+        Args: { p_dossier?: string; p_org: string }
+        Returns: {
+          date_reception: string
+          id: string
+          numero: string
+          service: string
+          statut: Database["public"]["Enums"]["dossier_statut"]
+        }[]
+      }
+      portail_fichier_autorise: {
+        Args: { p_bucket: string; p_chemin: string }
+        Returns: boolean
+      }
+      portail_lier_compte: {
+        Args: {
+          p_actif: boolean
+          p_client: string
+          p_org: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      portail_partager_document: {
+        Args: { p_actif: boolean; p_document: string; p_org: string }
+        Returns: undefined
+      }
+      preparer_invitation: {
+        Args: {
+          p_departement: string
+          p_email: string
+          p_fonction: string
+          p_nom: string
+          p_org: string
+          p_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: string
+      }
       prochain_numero: {
         Args: { p_date?: string; p_org: string; p_type: string }
         Returns: string
@@ -4324,7 +4652,33 @@ export type Database = {
         Args: { p: Database["public"]["Tables"]["pv_lancement"]["Row"] }
         Returns: boolean
       }
+      pv_reception_dossier: { Args: { p_pv: string }; Returns: string }
+      pv_reception_fige: { Args: { p_pv: string }; Returns: boolean }
+      pv_reception_verifier: {
+        Args: { p: Database["public"]["Tables"]["pv_reception"]["Row"] }
+        Returns: undefined
+      }
       rapport_indicateurs: { Args: { p_org: string }; Returns: Json }
+      rapport_redaction: { Args: { p_rapport: string }; Returns: boolean }
+      rapport_visible: { Args: { p_rapport: string }; Returns: boolean }
+      rattacher_archive_devis_existante: {
+        Args: { p_devis: string }
+        Returns: string
+      }
+      receptionner_achat: {
+        Args: {
+          p_bon: string
+          p_date: string
+          p_emplacement?: string
+          p_lignes: Json
+          p_observations: string
+          p_operation: string
+          p_org: string
+          p_reference: string
+        }
+        Returns: string
+      }
+      receptions_tacites: { Args: never; Returns: number }
       refuser_devis: {
         Args: { p_devis: string; p_motif: string }
         Returns: {
@@ -4374,8 +4728,56 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      refuser_reception: {
+        Args: { p_motif: string; p_pv: string }
+        Returns: {
+          accuse_reception_envoye: boolean
+          annee: number
+          besoin: string
+          budget_devise: Database["public"]["Enums"]["devise"]
+          budget_indicatif: number | null
+          canal: Database["public"]["Enums"]["canal_reception"]
+          client_id: string
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          date_reception: string
+          delai_souhaite: string | null
+          department_id: string
+          devis_reference_id: string | null
+          garantie_fin: string | null
+          id: string
+          numero: string
+          organization_id: string
+          pieces_autres: string | null
+          pieces_recues: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite: boolean
+          receptionne_le: string | null
+          responsable_id: string | null
+          service: string
+          statut: Database["public"]["Enums"]["dossier_statut"]
+          statut_change_le: string | null
+          statut_motif: string | null
+          type_site_web: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "dossiers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       regenerer_lien_devis: { Args: { p_devis: string }; Returns: string }
       relances_a_envoyer: { Args: never; Returns: Json }
+      remplacer_bon_commande: {
+        Args: { p_bon: string; p_motif: string; p_org: string }
+        Returns: string
+      }
+      reserve_justificatif_depot: {
+        Args: { p_chemin: string }
+        Returns: boolean
+      }
       role_a: {
         Args: {
           p_org: string
@@ -4424,7 +4826,83 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      signer_pv_reception: {
+        Args: { p_image: string; p_nom: string; p_partie: string; p_pv: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          date_limite_reserves: string | null
+          date_reception: string
+          decision: string | null
+          dossier_id: string
+          id: string
+          lieu: string | null
+          motif_refus: string | null
+          observations: string | null
+          organization_id: string
+          refuse_le: string | null
+          satisfaction: number | null
+          signature_atlas_id: string | null
+          signature_client_id: string | null
+          signe_le: string | null
+          type: string
+          updated_at: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pv_reception"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      signer_rapport: {
+        Args: { p_image: string; p_nom: string; p_rapport: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          dossier_id: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          mission_id: string
+          observations: string | null
+          organization_id: string
+          precision_m: number | null
+          redige_par: string | null
+          remplace_id: string | null
+          signature_client_id: string | null
+          signe_le: string | null
+          travaux: string
+          updated_at: string
+          valide_le: string | null
+          valide_par: string | null
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rapports_intervention"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       soumettre_devis: { Args: { p_devis: string }; Returns: number }
+      stock_choisir_emplacement_defaut: {
+        Args: { p_emplacement: string; p_org: string }
+        Returns: undefined
+      }
+      stock_mouvement: {
+        Args: {
+          p_article: string
+          p_emplacement: string
+          p_motif: string
+          p_operation: string
+          p_org: string
+          p_quantite: number
+          p_type: string
+        }
+        Returns: string
+      }
       storage_client_acces: {
         Args: { p_ecriture: boolean; p_name: string }
         Returns: boolean
@@ -4433,7 +4911,20 @@ export type Database = {
         Args: { p_ecriture: boolean; p_name: string }
         Returns: boolean
       }
+      storage_terrain_acces: {
+        Args: { p_ecriture: boolean; p_name: string }
+        Returns: boolean
+      }
       taches_quotidiennes: { Args: never; Returns: Json }
+      transition_bon_commande: {
+        Args: {
+          p_action: string
+          p_bon: string
+          p_motif?: string
+          p_org: string
+        }
+        Returns: undefined
+      }
       user_org_ids: { Args: never; Returns: string[] }
       valider_devis: {
         Args: { p_devis: string }
@@ -4484,6 +4975,36 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      valider_rapport: {
+        Args: { p_rapport: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          dossier_id: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          mission_id: string
+          observations: string | null
+          organization_id: string
+          precision_m: number | null
+          redige_par: string | null
+          remplace_id: string | null
+          signature_client_id: string | null
+          signe_le: string | null
+          travaux: string
+          updated_at: string
+          valide_le: string | null
+          valide_par: string | null
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rapports_intervention"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       valider_verification: {
         Args: { p_verification_id: string }
         Returns: {
@@ -4500,16 +5021,21 @@ export type Database = {
           date_reception: string
           delai_souhaite: string | null
           department_id: string
+          devis_reference_id: string | null
+          garantie_fin: string | null
           id: string
           numero: string
           organization_id: string
           pieces_autres: string | null
           pieces_recues: Database["public"]["Enums"]["piece_type"][]
+          reception_tacite: boolean
+          receptionne_le: string | null
           responsable_id: string | null
           service: string
           statut: Database["public"]["Enums"]["dossier_statut"]
           statut_change_le: string | null
           statut_motif: string | null
+          type_site_web: string | null
           updated_at: string
         }
         SetofOptions: {
@@ -4523,13 +5049,15 @@ export type Database = {
         Args: { v: Database["public"]["Tables"]["verifications"]["Row"] }
         Returns: string[]
       }
+      verifier_devise_solde: {
+        Args: {
+          p_devise: Database["public"]["Enums"]["devise"]
+          p_dossier: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
-      avoir_nature: "geste_commercial" | "correction"
-      mission_type: "terrain" | "interne"
-      mission_statut: "planifiee" | "en_cours" | "terminee" | "annulee"
-      incident_gravite: "faible" | "moyenne" | "elevee"
-      incident_statut: "ouvert" | "en_traitement" | "clos"
       app_permission:
         | "dossiers.read_all"
         | "dossiers.read_dept"
@@ -4575,6 +5103,7 @@ export type Database = {
         | "responsable_rh"
         | "agent_terrain"
         | "client"
+      avoir_nature: "geste_commercial" | "correction"
       canal_reception: "visite" | "appel" | "whatsapp" | "email" | "site_web"
       client_type: "entreprise" | "particulier"
       contrat_statut: "brouillon" | "signe" | "resilie"
@@ -4589,8 +5118,6 @@ export type Database = {
         | "remplace"
       devise: "USD" | "CDF"
       document_type:
-        | "pv_reception"
-        | "rapport_intervention"
         | "rccm"
         | "id_nat"
         | "nif"
@@ -4598,13 +5125,15 @@ export type Database = {
         | "accuse_reception"
         | "fiche_ouverture"
         | "fiche_verification"
-        | "f03_cahier_charges"
         | "autre"
         | "devis"
         | "facture"
         | "contrat"
         | "pv_lancement"
         | "recu"
+        | "pv_reception"
+        | "rapport_intervention"
+        | "f03_cahier_charges"
       dossier_statut:
         | "nouveau"
         | "en_verification"
@@ -4628,6 +5157,10 @@ export type Database = {
         | "en_retard"
         | "annulee"
       facture_type: "acompte" | "solde" | "mensuelle"
+      incident_gravite: "faible" | "moyenne" | "elevee"
+      incident_statut: "ouvert" | "en_traitement" | "clos"
+      mission_statut: "planifiee" | "en_cours" | "terminee" | "annulee"
+      mission_type: "terrain" | "interne"
       paiement_mode:
         | "banque"
         | "mpesa"
@@ -4636,7 +5169,11 @@ export type Database = {
         | "especes"
       piece_type: "rccm" | "id_nat" | "nif" | "piece_identite" | "autre"
       relance_niveau: "j7" | "j15" | "j30"
-      signature_objet: "devis" | "pv_lancement" | "pv_reception" | "rapport_intervention"
+      signature_objet:
+        | "devis"
+        | "pv_lancement"
+        | "pv_reception"
+        | "rapport_intervention"
       unite_service: "forfait" | "jour" | "mois" | "m2" | "course"
       verification_decision: "accepte" | "complement_requis" | "refuse"
     }
@@ -4766,11 +5303,6 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      avoir_nature: ["geste_commercial", "correction"],
-      mission_type: ["terrain", "interne"],
-      mission_statut: ["planifiee", "en_cours", "terminee", "annulee"],
-      incident_gravite: ["faible", "moyenne", "elevee"],
-      incident_statut: ["ouvert", "en_traitement", "clos"],
       app_permission: [
         "dossiers.read_all",
         "dossiers.read_dept",
@@ -4818,6 +5350,7 @@ export const Constants = {
         "agent_terrain",
         "client",
       ],
+      avoir_nature: ["geste_commercial", "correction"],
       canal_reception: ["visite", "appel", "whatsapp", "email", "site_web"],
       client_type: ["entreprise", "particulier"],
       contrat_statut: ["brouillon", "signe", "resilie"],
@@ -4833,8 +5366,6 @@ export const Constants = {
       ],
       devise: ["USD", "CDF"],
       document_type: [
-        "pv_reception",
-        "rapport_intervention",
         "rccm",
         "id_nat",
         "nif",
@@ -4842,13 +5373,15 @@ export const Constants = {
         "accuse_reception",
         "fiche_ouverture",
         "fiche_verification",
-        "f03_cahier_charges",
         "autre",
         "devis",
         "facture",
         "contrat",
         "pv_lancement",
         "recu",
+        "pv_reception",
+        "rapport_intervention",
+        "f03_cahier_charges",
       ],
       dossier_statut: [
         "nouveau",
@@ -4875,6 +5408,10 @@ export const Constants = {
         "annulee",
       ],
       facture_type: ["acompte", "solde", "mensuelle"],
+      incident_gravite: ["faible", "moyenne", "elevee"],
+      incident_statut: ["ouvert", "en_traitement", "clos"],
+      mission_statut: ["planifiee", "en_cours", "terminee", "annulee"],
+      mission_type: ["terrain", "interne"],
       paiement_mode: [
         "banque",
         "mpesa",
@@ -4884,7 +5421,12 @@ export const Constants = {
       ],
       piece_type: ["rccm", "id_nat", "nif", "piece_identite", "autre"],
       relance_niveau: ["j7", "j15", "j30"],
-      signature_objet: ["devis", "pv_lancement", "pv_reception", "rapport_intervention"],
+      signature_objet: [
+        "devis",
+        "pv_lancement",
+        "pv_reception",
+        "rapport_intervention",
+      ],
       unite_service: ["forfait", "jour", "mois", "m2", "course"],
       verification_decision: ["accepte", "complement_requis", "refuse"],
     },

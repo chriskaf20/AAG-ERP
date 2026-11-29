@@ -25,3 +25,6 @@ export function texte(fd: FormData, cle: string): string | null {
   const t = v.trim()
   return t === "" ? null : t
 }
+
+/** Paramètre RPC nullable : PostgREST accepte null, les types générés ne le modélisent pas pour les arguments sans défaut. */
+export const nul = <T>(v: T | null): T => v as T

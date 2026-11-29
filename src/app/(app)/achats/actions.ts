@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { messageErreur, texte } from "@/lib/actions"
+import { messageErreur, nul, texte } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 
 const ligne = z.object({ article_id: z.uuid().nullable(), description: z.string().trim().min(1).max(500), quantite: z.coerce.number().positive(), prix_unitaire: z.coerce.number().min(0) })
@@ -25,7 +25,7 @@ export async function enregistrerCommande(id: string | null, fd: FormData) {
 
   const v = saisie.data
   const { error } = await ctx.supabase.rpc("enregistrer_bon_commande", {
-    p_org: ctx.organisation.id, p_fournisseur: v.fournisseur, p_departement: v.departement, p_dossier: v.dossier,
+    p_org: ctx.organisation.id, p_fournisseur: v.fournisseur, p_departement: v.departement, p_dossier: nul(v.dossier),
     p_objet: v.objet, p_devise: v.devise, p_lignes: v.lignes, p_bon: v.id ?? undefined,
   })
   if (error) return { message: messageErreur(error) }
@@ -62,7 +62,7 @@ export async function receptionnerCommande(id: string, operation: string, fd: Fo
 
   const { error } = await ctx.supabase.rpc("receptionner_achat", {
     p_org: ctx.organisation.id, p_bon: saisie.data.id, p_operation: saisie.data.operation,
-    p_date: saisie.data.date, p_emplacement: saisie.data.emplacement ?? undefined, p_reference: texte(fd, "reference"), p_observations: texte(fd, "observations"), p_lignes: lignes,
+    p_date: saisie.data.date, p_emplacement: saisie.data.emplacement ?? undefined, p_reference: nul(texte(fd, "reference")), p_observations: nul(texte(fd, "observations")), p_lignes: lignes,
   })
   if (error) return { message: messageErreur(error) }
   revalidatePath("/achats")

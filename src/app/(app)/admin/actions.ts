@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-import { messageErreur, type EtatAction } from "@/lib/actions"
+import { messageErreur, nul, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { organisationSchema } from "@/lib/schemas"
@@ -49,8 +49,8 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
 
   const email = u.email.toLowerCase()
   const { data: invitation, error: preparation } = await ctx.supabase.rpc("preparer_invitation", {
-    p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_fonction: u.fonction || null, p_role: u.role,
-    p_departement: ROLES_DEPARTEMENT.includes(u.role) ? u.department_id : null,
+    p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_fonction: nul(u.fonction || null), p_role: u.role,
+    p_departement: nul(ROLES_DEPARTEMENT.includes(u.role) ? u.department_id : null),
   })
   if (preparation || !invitation) return { message: messageErreur(preparation) }
 
