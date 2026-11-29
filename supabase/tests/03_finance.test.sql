@@ -35,7 +35,7 @@ values ('ff000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000
 -- Devis et seuil de validation
 -- ---------------------------------------------------------------------------
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 
 insert into public.devis (id, organization_id, dossier_id, objet)
 values ('dd000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000001',
@@ -47,23 +47,23 @@ select is((select total_ttc from public.devis where id = 'dd000000-0000-4000-800
           9280.00::numeric(14,2), 'devis : total TTC avec TVA 16 %');
 select ok((select depasse_seuil from public.devis where id = 'dd000000-0000-4000-8000-000000000010'),
           'devis : au-dessus du seuil de validation');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select public.envoyer_devis('dd000000-0000-4000-8000-000000000010')$$, '23514', null,
                  'seuil : envoi bloqué sans validation du gérant');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$select public.valider_devis('dd000000-0000-4000-8000-000000000010')$$, 'seuil : validation par le gérant');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 update public.devis_lignes set quantite = 11 where devis_id = 'dd000000-0000-4000-8000-000000000010';
 select is((select statut::text from public.devis where id = 'dd000000-0000-4000-8000-000000000010'),
           'brouillon', 'seuil : une modification après validation annule la validation');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select public.valider_devis('dd000000-0000-4000-8000-000000000010');
 -- devis.send : gérant (le dossier 009 est en DIG, sans responsable de département)
 insert into _ctx select 'token', public.envoyer_devis('dd000000-0000-4000-8000-000000000010') ->> 'token';
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 
 select is((select statut::text from public.devis where id = 'dd000000-0000-4000-8000-000000000010'),
           'envoye', 'devis validé puis envoyé');
@@ -71,7 +71,7 @@ select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-0
                 'dossier : accepte → devis_envoye');
 
 -- Sous le seuil : envoi sans validation (dossier 005, par le gérant)
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 insert into public.devis (id, organization_id, dossier_id, objet)
 values ('dd000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000001',
         'f0000000-0000-4000-8000-000000000005', 'Consommables');
@@ -94,7 +94,7 @@ select throws_ok($$select public.signer_par_lien((select val from _ctx where cle
 
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 select is((select statut::text from public.devis where id = 'dd000000-0000-4000-8000-000000000010'),
           'signe', 'devis signé');
 select throws_ok($$update public.devis_lignes set quantite = 1 where devis_id = 'dd000000-0000-4000-8000-000000000010'$$,
@@ -107,7 +107,7 @@ select throws_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-
 -- ---------------------------------------------------------------------------
 -- Factures : numéro à l'émission, paiements, statut
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 insert into _ctx select 'acompte', public.creer_facture_depuis_devis('dd000000-0000-4000-8000-000000000010', 'acompte')::text;
 select is((select numero from public.factures where id = (select val::uuid from _ctx where cle = 'acompte')),
           null, 'brouillon : pas de numéro');
@@ -144,7 +144,7 @@ select is((select statut::text from public.factures where id = (select val::uuid
 -- ---------------------------------------------------------------------------
 -- PV de lancement F-04
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009', 'en_lancement')$$,
                  '23514', null, 'lancement impossible sans PV signé');
 
@@ -160,7 +160,7 @@ select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-0
 -- ---------------------------------------------------------------------------
 -- Normalisation DGI, solde, avoir
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 insert into _ctx select 'solde', public.creer_facture_depuis_devis('dd000000-0000-4000-8000-000000000010', 'solde')::text;
 select throws_ok($$select public.emettre_facture((select val::uuid from _ctx where cle = 'solde'))$$, '23514', null,
                  'solde impossible tant que l''acompte n''est pas normalisé');
@@ -177,16 +177,16 @@ select set_config('atlas.changement_statut', 'on', true);
 update public.dossiers set statut = 'receptionne_a_facturer' where id = 'f0000000-0000-4000-8000-000000000009';
 select set_config('atlas.changement_statut', 'off', true);
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 insert into public.paiements (organization_id, facture_id, montant, mode, reference)
 select 'a0000000-0000-4000-8000-000000000001', val::uuid, 7000, 'banque', 'VIR-002' from _ctx where cle = 'solde';
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009', 'cloture')$$,
                  '23514', null, 'clôture impossible sans facture normalisée');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 select public.normaliser_facture((select val::uuid from _ctx where cle = 'solde'), 'FN-2026-0002', 'DEF-DEF-456');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}', true);
 insert into public.avis_clients (organization_id, dossier_id, note, commentaire)
 values ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000009', 5, 'Très satisfait');
 select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009', 'cloture')$$,
@@ -195,11 +195,11 @@ select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-0
 -- ---------------------------------------------------------------------------
 -- RLS
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 select ok((select count(*) from public.devis) >= 3 and (select count(*) from public.factures) >= 3,
           'DAF : voit tous les devis et factures');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
 select results_eq($$select id::text from public.devis$$,
                   $$values ('dd000000-0000-4000-8000-000000000001')$$,
                   'responsable_dossier : uniquement les devis de ses dossiers');
@@ -207,7 +207,7 @@ select results_eq($$select id::text from public.factures$$,
                   $$values ('ff000000-0000-4000-8000-000000000001')$$,
                   'responsable_dossier : uniquement les factures de ses dossiers');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*)::int from public.devis) + (select count(*)::int from public.factures)
           + (select count(*)::int from public.paiements) + (select count(*)::int from public.pv_lancement), 0,
           'agent_terrain : aucune donnée commerciale ou financière');

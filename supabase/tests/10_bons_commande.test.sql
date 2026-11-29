@@ -8,7 +8,7 @@ grant all on _achats to authenticated;
 insert into public.fournisseurs(id, organization_id, nom) values
   ('a7000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Fournisseur de recette');
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 
 insert into _achats select public.enregistrer_bon_commande(
  'a0000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000001',
@@ -36,10 +36,10 @@ insert into _achats select public.enregistrer_bon_commande(
  'Achat sur dossier', 'USD', '[{"description":"Fournitures","quantite":2,"prix_unitaire":30}]'), 'bas';
 select ok((select dossier_id is not null from public.bons_commande where id = (select id from _achats where cle='bas')), 'achat rattaché à un dossier');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$select public.transition_bon_commande('a0000000-0000-4000-8000-000000000001',
  (select id from _achats where cle='haut'),'valider')$$, 'gérant : bon au-dessus du seuil validé');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 select public.transition_bon_commande('a0000000-0000-4000-8000-000000000001',(select id from _achats where cle='haut'),'emettre');
 select matches((select numero from public.bons_commande where id = (select id from _achats where cle='haut')),
  '^BC-[0-9]{4}-001$', 'numéro BC attribué à l’émission');
@@ -51,7 +51,7 @@ select public.transition_bon_commande('a0000000-0000-4000-8000-000000000001',(se
 select lives_ok($$select public.transition_bon_commande('a0000000-0000-4000-8000-000000000001',
  (select id from _achats where cle='bas'),'emettre')$$, 'sous le seuil : émission sans visa du gérant');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*) from public.bons_commande), 2::bigint, 'DAF : consultation des commandes');
 
 select * from finish();

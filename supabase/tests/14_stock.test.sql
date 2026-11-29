@@ -18,7 +18,7 @@ insert into public.fournisseurs(id,organization_id,nom)
 values ('a7000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','Fournisseur stock');
 
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}',true);
 insert into _stock select 'principal', id from public.stock_emplacements where par_defaut;
 insert into public.stock_emplacements(organization_id,nom)
 values ('a0000000-0000-4000-8000-000000000001','Réserve');
@@ -69,7 +69,7 @@ select is((select quantite from public.stock_quantites where emplacement_id=(sel
   2::numeric,'premier lot reçu à l’emplacement par défaut');
 select throws_ok($$select public.stock_choisir_emplacement_defaut('a0000000-0000-4000-8000-000000000001',
   (select id from _stock where cle='reserve'))$$,'42501',null,'acheteur : choix du défaut refusé');
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 select public.stock_choisir_emplacement_defaut('a0000000-0000-4000-8000-000000000001',
   (select id from _stock where cle='reserve'));
 select is((select id from public.stock_emplacements where par_defaut),(select id from _stock where cle='reserve'),'gérant : un seul nouveau défaut');
@@ -99,11 +99,11 @@ select pg_temp.stock_manuel('a8300000-0000-4000-8000-000000000002','principal','
 select is((select sum(quantite) from public.stock_quantites),6::numeric,'ajustement appliqué au stock physique');
 select is((select motif from public.stock_mouvements where type='ajustement'),'Comptage physique','motif dans l’historique');
 
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}',true);
 select is((select count(*) from public.stock_mouvements),4::bigint,'DAF : lecture du journal');
 select throws_ok($$select pg_temp.stock_manuel('a8300000-0000-4000-8000-000000000003','principal','sortie',-1,null)$$,
   '42501',null,'DAF : sortie interdite');
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}',true);
 select is((select count(*) from public.stock_quantites),0::bigint,'autre organisation : aucune quantité visible');
 
 select * from finish();

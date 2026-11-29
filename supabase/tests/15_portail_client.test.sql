@@ -18,7 +18,7 @@ insert into _p values
 
 create function pg_temp.p(cle text) returns uuid language sql as $$ select id from _p where _p.cle=$1; $$;
 create function pg_temp.acteur(n int) returns void language sql as $$
-  select set_config('request.jwt.claims',jsonb_build_object('role','authenticated',
+  select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal','aal2',
     'sub','10000000-0000-4000-8000-'||lpad(n::text,12,'0'))::text,true);
 $$;
 create function pg_temp.lier(c text,u text,actif boolean default true) returns void language sql as $$

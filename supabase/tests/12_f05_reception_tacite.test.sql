@@ -14,7 +14,7 @@ update public.dossiers set statut = 'accepte' where id in (
 select set_config('atlas.changement_statut', 'off', true);
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 insert into public.devis (id, organization_id, dossier_id, objet)
 select ('dd000000-0000-4000-8000-' || right(id::text, 12))::uuid, organization_id, id, 'Prestation de recette'
   from public.dossiers where id in (
@@ -45,7 +45,7 @@ where id in (
 );
 select set_config('atlas.changement_statut', 'off', true);
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 insert into public.contrats (organization_id, dossier_id, objet, statut, reception_tacite)
 select organization_id, id, 'Contrat de recette', 'signe', id <> 'f0000000-0000-4000-8000-000000000002'
 from public.dossiers where statut = 'livre';

@@ -19,7 +19,7 @@ select set_config('atlas.changement_statut', 'off', true);
 
 set local role authenticated;
 create function pg_temp.en(p_sub text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 $$;
 
 -- ---------------------------------------------------------------------------

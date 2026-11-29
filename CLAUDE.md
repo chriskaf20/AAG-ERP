@@ -22,6 +22,7 @@ revendu plus tard à d'autres PME (multi-entreprise).
 - Montants en USD par défaut, CDF possible avec taux du jour
 - Migrations SQL versionnées dans supabase/migrations, jamais de changement manuel
 - Ne jamais modifier une migration déjà appliquée sur la base principale : toujours en créer une nouvelle
+- Jusqu'au jour J (7 décembre 2026), la recette peut se faire sur la base principale (données de démo uniquement). Après le jour J : plus aucun test sur la base principale, recette sur une branche Supabase (offre Pro)
 - Types TypeScript générés depuis Supabase
 - Aucune clé API ou secret dans le code : variables d'environnement uniquement
 

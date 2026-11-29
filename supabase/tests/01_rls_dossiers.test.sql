@@ -16,7 +16,7 @@ update public.dossiers set responsable_id = '10000000-0000-4000-8000-00000000000
 -- agent_terrain : ne voit que les dossiers qui lui sont affectés
 -- ---------------------------------------------------------------------------
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
 
 select results_eq(
   $$select numero from public.dossiers order by numero$$,
@@ -64,7 +64,7 @@ delete from public.dossier_affectations
  where dossier_id = 'f0000000-0000-4000-8000-000000000006'
    and user_id = '10000000-0000-4000-8000-000000000011';
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
 
 select results_eq(
   $$select numero from public.dossiers order by numero$$,
@@ -75,7 +75,7 @@ select results_eq(
 -- ---------------------------------------------------------------------------
 -- responsable_dossier : ne voit que les siens
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
 
 select results_eq(
   $$select numero from public.dossiers order by numero$$,
@@ -94,7 +94,7 @@ reset role;
 update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000007'
  where id = 'f0000000-0000-4000-8000-000000000001';
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
 
 select is(
   (select count(*)::int from public.dossiers where numero = 'AAG-2026-001'),
@@ -113,18 +113,18 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 -- Département, direction, client
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 select results_eq(
   $$select numero from public.dossiers order by numero$$,
   $$values ('AAG-2026-002'::text), ('AAG-2026-005'::text), ('AAG-2026-008'::text)$$,
   'acheteur (SUP) : voit les dossiers de son département'
 );
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*)::int from public.dossiers), 10, 'gérant : voit les 10 dossiers');
 select ok((select count(*) from public.audit_log) > 0, 'gérant : lit le journal d''audit');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
 select is(
   (select count(*)::int from public.dossiers) + (select count(*)::int from public.clients),
   0,
@@ -145,7 +145,7 @@ insert into public.dossiers (organization_id, canal, client_id, service, besoin,
           'Service', 'Besoin', 'd0000000-0000-4000-8000-0000000000aa');
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select is(
   (select count(*)::int from public.dossiers where organization_id = 'a0000000-0000-4000-8000-000000000002')
   + (select count(*)::int from public.clients where organization_id = 'a0000000-0000-4000-8000-000000000002'),

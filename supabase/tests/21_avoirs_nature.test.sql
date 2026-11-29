@@ -10,7 +10,7 @@ select plan(9);
 create temp table _ctx (cle text primary key, val text);
 grant all on _ctx to public;
 create function pg_temp.en(p_sub text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 $$;
 create function pg_temp.id(p_cle text) returns uuid language sql as $$ select val::uuid from _ctx where cle = p_cle $$;
 

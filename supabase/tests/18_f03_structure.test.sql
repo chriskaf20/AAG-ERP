@@ -5,7 +5,7 @@ set local search_path = public, extensions;
 select plan(164);
 
 create function pg_temp.en(p_sub text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 $$;
 create function pg_temp.org() returns uuid language sql as $$ select 'a0000000-0000-4000-8000-000000000001'::uuid $$;
 create function pg_temp.web() returns uuid language sql as $$ select 'f0300000-0000-4000-8000-000000000001'::uuid $$;

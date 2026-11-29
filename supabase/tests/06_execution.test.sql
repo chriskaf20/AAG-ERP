@@ -8,7 +8,7 @@ set local search_path = public, extensions;
 select plan(47);
 
 create function pg_temp.en(p_sub text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', p_sub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 $$;
 
 -- État de départ : dossier 001 en lancement, client avec une adresse réelle

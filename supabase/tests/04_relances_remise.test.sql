@@ -42,11 +42,11 @@ select public.enregistrer_relance('a0000000-0000-4000-8000-000000000001', 'f0000
 select is(jsonb_array_length(public.relances_a_envoyer()), 0, 'relance simulée tracée : pas de doublon');
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$update public.organizations set parametres = parametres || '{"relances_mode": "reel"}'
                    where id = 'a0000000-0000-4000-8000-000000000001'$$, '42501', null,
                  'administrateur : ne peut pas modifier les relances');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$update public.organizations set parametres = parametres || '{"relances_actives": false}'
                   where id = 'a0000000-0000-4000-8000-000000000001'$$,
                 'gérant : peut désactiver les relances');
@@ -54,7 +54,7 @@ select lives_ok($$update public.organizations set parametres = parametres || '{"
 -- ---------------------------------------------------------------------------
 -- Remise au client
 -- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select public.marquer_facture_remise('ff000000-0000-4000-8000-000000000031')$$, '23514', null,
                  'facture de solde non normalisée : remise au client impossible');
 select public.normaliser_facture('ff000000-0000-4000-8000-000000000031', 'FN-TEST-31', 'DEF-TEST-31');

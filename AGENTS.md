@@ -11,4 +11,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Base de données
 
 - Ne jamais modifier une migration déjà appliquée sur la base principale (washvttijowldzckfamu) : toujours en créer une nouvelle.
+- Jusqu'au jour J (7 décembre 2026), la recette peut se faire sur la base principale (données de démo uniquement). Après le jour J : plus aucun test sur la base principale ; recette sur une branche Supabase (offre Pro).
 - Règles du projet : voir CLAUDE.md.

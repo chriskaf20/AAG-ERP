@@ -8,7 +8,7 @@ grant all on _bc to authenticated;
 insert into public.fournisseurs(id, organization_id, nom)
 values ('a7000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Fournisseur émission');
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 insert into _bc select 'initial', public.enregistrer_bon_commande(
   'a0000000-0000-4000-8000-000000000001','a7000000-0000-4000-8000-000000000001',
   'd0000000-0000-4000-8000-00000000000b',null,'Matériel','USD',
@@ -32,7 +32,7 @@ returns uuid language sql as $$
 $$;
 
 select pg_temp.transition('initial','soumettre');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select pg_temp.transition('initial','valider');
 select pg_temp.transition('initial','emettre');
 select pg_temp.recevoir('initial','Lot A','a8000000-0000-4000-8000-000000000001',1);
@@ -40,9 +40,9 @@ select pg_temp.recevoir('initial','Lot B','a8000000-0000-4000-8000-000000000002'
 update public.fournisseurs set nom = 'Nouveau nom fournisseur'
 where id = 'a7000000-0000-4000-8000-000000000001';
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select pg_temp.remplacer('initial','Lot révisé')$$,'42501',null,'DAF en lecture seule');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select pg_temp.remplacer('initial',' ')$$,'23514',null,'motif exigé');
 insert into _bc select 'remplacement', pg_temp.remplacer('initial','Lot révisé');
 select is(pg_temp.remplacer('initial','Lot révisé'),(select id from _bc where cle='remplacement'),'relance : un seul remplacement');
@@ -70,7 +70,7 @@ select throws_ok($$select public.enregistrer_bon_commande(
   '23514',null,'l’ajout d’une quantité déjà reçue est interdit sur le remplacement');
 select pg_temp.transition('remplacement','soumettre');
 select throws_ok($$select pg_temp.transition('remplacement','emettre')$$,'23514',null,'visa du gérant exigé de nouveau');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select pg_temp.transition('remplacement','valider');
 select pg_temp.transition('remplacement','emettre');
 select lives_ok($$select pg_temp.recevoir('remplacement','Lot A','a8000000-0000-4000-8000-000000000004',3)$$,

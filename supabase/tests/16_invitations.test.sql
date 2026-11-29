@@ -5,7 +5,7 @@ select plan(10);
 create temp table _invit(cle text primary key,id uuid);
 grant all on _invit to authenticated,service_role;
 create function pg_temp.acteur(n int) returns void language sql as $$
- select set_config('request.jwt.claims',jsonb_build_object('role','authenticated',
+ select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal','aal2',
   'sub','10000000-0000-4000-8000-'||lpad(n::text,12,'0'))::text,true);
 $$;
 create function pg_temp.invite(mail text,r public.app_role,d uuid default null) returns uuid language sql as $$

@@ -25,7 +25,7 @@ returns uuid language sql as $$
 $$;
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 insert into _achats select public.enregistrer_bon_commande(
   'a0000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000001',
   'd0000000-0000-4000-8000-00000000000b', null, 'Achat de recette', 'USD',
@@ -63,11 +63,11 @@ select is((select statut from public.bons_commande where id = (select id from _a
 select throws_ok($$select pg_temp.reception('a8000000-0000-4000-8000-000000000003', 1)$$,
   '23514', null, 'aucune nouvelle réception lorsque la commande est soldée');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*) from public.receptions_achat), 2::bigint, 'la DAF lit les réceptions');
 select throws_ok($$select pg_temp.reception('a8000000-0000-4000-8000-000000000004', 1)$$,
   '42501', null, 'la DAF ne peut pas réceptionner');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*) from public.reception_achat_lignes), 0::bigint, 'le gérant d’une autre organisation ne lit aucune ligne reçue');
 
 select * from finish();

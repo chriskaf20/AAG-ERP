@@ -6,7 +6,7 @@ select plan(35);
 
 create function pg_temp.en(p_num int) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object(
-    'sub', '10000000-0000-4000-8000-' || lpad(p_num::text, 12, '0'), 'role', 'authenticated'
+    'sub', '10000000-0000-4000-8000-' || lpad(p_num::text, 12, '0'), 'role', 'authenticated', 'aal', 'aal2'
   )::text, true);
 $$;
 

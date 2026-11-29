@@ -3823,6 +3823,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aal_suffisant: { Args: never; Returns: boolean }
       achat_autorise: {
         Args: {
           p_departement: string

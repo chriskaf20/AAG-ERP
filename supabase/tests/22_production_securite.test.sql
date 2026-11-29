@@ -27,9 +27,9 @@ select is(public.limiter_tentative('test:a', 3, 900), true, 'essais effacés apr
 -- Journal des erreurs : lecture par le gérant, refus pour un agent
 select public.journaliser_erreur('Error: test', 'abc123', '/dossiers', 'GET', '{}');
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
 select throws_ok($$select * from public.erreurs_recentes(10)$$, '42501', null, 'un agent ne lit pas les erreurs serveur');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select is((select message from public.erreurs_recentes(10) limit 1), 'Error: test', 'le gérant lit les erreurs récentes');
 select throws_ok($$select * from atlas_prive.erreurs_serveur$$, '42501', null, 'table du journal inaccessible directement');
 reset role;

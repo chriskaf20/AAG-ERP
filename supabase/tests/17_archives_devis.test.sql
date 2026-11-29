@@ -12,7 +12,7 @@ update public.dossiers set statut = 'accepte' where id = 'f0000000-0000-4000-800
 select set_config('atlas.changement_statut', 'off', true);
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 insert into public.devis (id, organization_id, dossier_id, objet)
 values ('dd000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000001',
         'f0000000-0000-4000-8000-000000000009', 'Travaux et étude');
@@ -33,7 +33,7 @@ select 'chemin_archive',organization_id::text||'/'||numero||'/archives-devis/dd0
 from public.dossiers where id='f0000000-0000-4000-8000-000000000009';
 
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 select throws_ok($$insert into storage.objects(bucket_id,name) values ('dossiers',(select val from _ctx where cle='chemin_archive'))$$,
   '42501',null,'même le gérant ne peut pas préremplir le chemin d’archive');
 select throws_ok($$select public.consigner_archive_devis('dd000000-0000-4000-8000-000000000010',
@@ -54,7 +54,7 @@ select is((select count(*) from public.documents where devis_archive_id='dd00000
   1::bigint,'un seul document archivé pour la version signée');
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 select throws_ok($$update public.documents set libelle='Réécrit' where id=(select val::uuid from _ctx where cle='archive')$$,
   '42501',null,'les métadonnées du document signé sont figées');
 -- Émule l’opération Storage uniquement pour ce test transactionnel.
@@ -93,7 +93,7 @@ select 'historique_chemin', (select val from _ctx where cle='historique_prefixe'
 
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 with imitation as (
   insert into storage.objects(bucket_id,name)
   select 'dossiers', (select val from _ctx where cle='historique_prefixe')||'1700000000000-'||
@@ -128,7 +128,7 @@ select is((select chemin from public.documents where devis_archive_id='dd000000-
   (select val from _ctx where cle='historique_chemin'),'le chemin historique est conservé');
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 with supprime as (delete from storage.objects where name=(select val from _ctx where cle='historique_chemin')
   returning id) select is(count(*),0::bigint,'le fichier historique rattaché ne peut plus être supprimé') from supprime;
 
