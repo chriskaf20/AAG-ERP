@@ -1560,6 +1560,7 @@ export type Database = {
       }
       avoirs: {
         Row: {
+          nature: Database["public"]["Enums"]["avoir_nature"]
           code_authentification_def: string | null
           created_at: string
           created_by: string | null
@@ -1575,6 +1576,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          nature: Database["public"]["Enums"]["avoir_nature"]
           code_authentification_def?: string | null
           created_at?: string
           created_by?: string | null
@@ -1590,6 +1592,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          nature?: Database["public"]["Enums"]["avoir_nature"]
           code_authentification_def?: string | null
           created_at?: string
           created_by?: string | null
@@ -3990,7 +3993,7 @@ export type Database = {
       }
       droits_dossier: { Args: { p_dossier: string }; Returns: Json }
       emettre_avoir: {
-        Args: { p_facture: string; p_montant: number; p_motif: string }
+        Args: { p_facture: string; p_montant: number; p_motif: string; p_nature: Database["public"]["Enums"]["avoir_nature"] }
         Returns: {
           code_authentification_def: string | null
           created_at: string
@@ -4522,6 +4525,7 @@ export type Database = {
       }
     }
     Enums: {
+      avoir_nature: "geste_commercial" | "correction"
       mission_type: "terrain" | "interne"
       mission_statut: "planifiee" | "en_cours" | "terminee" | "annulee"
       incident_gravite: "faible" | "moyenne" | "elevee"
@@ -4762,6 +4766,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      avoir_nature: ["geste_commercial", "correction"],
       mission_type: ["terrain", "interne"],
       mission_statut: ["planifiee", "en_cours", "terminee", "annulee"],
       incident_gravite: ["faible", "moyenne", "elevee"],

@@ -167,7 +167,7 @@ select throws_ok($$select public.emettre_facture((select val::uuid from _ctx whe
 select public.normaliser_facture((select val::uuid from _ctx where cle = 'acompte'), 'FN-2026-0001', 'DEF-ABC-123', 'QR');
 select lives_ok($$select public.emettre_facture((select val::uuid from _ctx where cle = 'solde'))$$,
                 'solde émis après normalisation de l''acompte');
-select public.emettre_avoir((select val::uuid from _ctx where cle = 'solde'), 145.60, 'Geste commercial');
+select public.emettre_avoir((select val::uuid from _ctx where cle = 'solde'), 145.60, 'Geste commercial', 'geste_commercial');
 select is((select solde_du from public.factures where id = (select val::uuid from _ctx where cle = 'solde')),
           7000.00::numeric(14,2), 'avoir : le solde dû diminue du montant de l''avoir');
 

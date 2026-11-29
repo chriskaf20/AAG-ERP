@@ -413,7 +413,8 @@ function DialogueFacture({
             onSubmit={(e) => {
               e.preventDefault()
               const fd = new FormData(e.currentTarget)
-              run(() => emettreAvoir(f.id, dossierId, Number(fd.get("montant")), String(fd.get("motif") ?? "")), onClose)
+              run(() => emettreAvoir(f.id, dossierId, Number(fd.get("montant")), String(fd.get("motif") ?? ""),
+                String(fd.get("nature") ?? "")), onClose)
             }}
           >
             <DialogHeader>
@@ -427,6 +428,17 @@ function DialogueFacture({
               <Field>
                 <FieldLabel htmlFor="a-montant">Montant TTC ({f.devise})</FieldLabel>
                 <Input id="a-montant" name="montant" type="number" step="0.01" min={0.01} max={f.solde_du} required />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="a-nature">Nature</FieldLabel>
+                <NativeSelect id="a-nature" name="nature" required defaultValue="" className="w-full">
+                  <NativeSelectOption value="" disabled>Choisir…</NativeSelectOption>
+                  <NativeSelectOption value="geste_commercial">Geste commercial (non refacturé)</NativeSelectOption>
+                  <NativeSelectOption value="correction">Correction (montant à refacturer)</NativeSelectOption>
+                </NativeSelect>
+                <FieldDescription>
+                  Une correction remet le montant dans le reste à facturer du dossier ; un geste commercial le cède au client.
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="a-motif">Motif</FieldLabel>

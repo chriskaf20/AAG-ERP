@@ -56,15 +56,12 @@ begin
 
   if tg_op = 'INSERT' then
     select statut into v_statut from public.dossiers
-     where id = new.dossier_id and organization_id = new.organization_id for update;
+     where id = new.dossier_id and organization_id = new.organization_id;
     if not found then
       raise exception 'Dossier invalide pour cette organisation' using errcode = 'check_violation';
     end if;
     if v_statut <> 'livre' then
       raise exception 'Le PV de réception s''établit sur un dossier livré' using errcode = 'check_violation';
-    end if;
-    if exists (select 1 from public.pv_reception where dossier_id = new.dossier_id and refuse_le is null) then
-      raise exception 'Un PV existe déjà pour la réception de ce dossier' using errcode = 'unique_violation';
     end if;
     new.version := coalesce((select max(version) from public.pv_reception where dossier_id = new.dossier_id), 0) + 1;
     new.signature_atlas_id := null; new.signature_client_id := null;
@@ -130,7 +127,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
      where id = p_pv and (signature_atlas_id is not null or signature_client_id is not null
                           or signe_le is not null or refuse_le is not null));
 $$;
-revoke execute on function public.pv_reception_fige(uuid) from public, anon, authenticated;
+revoke execute on function public.pv_reception_fige(uuid) from public, anon;
 
 create function public.tg_pv_reception_lignes_guard()
 returns trigger
@@ -142,10 +139,7 @@ declare
   v_systeme boolean := coalesce(current_setting('atlas.execution_systeme', true), '') = 'on';
   p public.pv_reception;
 begin
-  if tg_op = 'UPDATE' and new.pv_id is distinct from old.pv_id then
-    raise exception 'PV de réception immuable' using errcode = 'check_violation';
-  end if;
-  select * into p from public.pv_reception where id = coalesce(new.pv_id, old.pv_id) for update;
+  select * into p from public.pv_reception where id = coalesce(new.pv_id, old.pv_id);
   if p.id is null then
     return coalesce(new, old);  -- suppression en cascade
   end if;
@@ -246,10 +240,7 @@ declare
   v_systeme boolean := coalesce(current_setting('atlas.execution_systeme', true), '') = 'on';
   p public.pv_reception;
 begin
-  if tg_op = 'UPDATE' and new.pv_id is distinct from old.pv_id then
-    raise exception 'PV de réception immuable' using errcode = 'check_violation';
-  end if;
-  select * into p from public.pv_reception where id = coalesce(new.pv_id, old.pv_id) for update;
+  select * into p from public.pv_reception where id = coalesce(new.pv_id, old.pv_id);
   if p.id is null then
     return coalesce(new, old);  -- suppression en cascade
   end if;

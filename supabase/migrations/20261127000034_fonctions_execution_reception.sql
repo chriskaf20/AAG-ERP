@@ -19,10 +19,7 @@ $$;
 
 create function public.mission_membre(p_mission uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (
-    select 1 from public.mission_agents a
-    where a.mission_id = p_mission and a.user_id = auth.uid()
-      and public.has_permission(a.organization_id, 'missions.read_assigned'));
+  select exists (select 1 from public.mission_agents where mission_id = p_mission and user_id = auth.uid());
 $$;
 
 create function public.mission_visible(p_mission uuid)
@@ -70,7 +67,6 @@ returns boolean language sql stable security definer set search_path = '' as $$
     select 1 from public.missions m
     join public.mission_agents a on a.mission_id = m.id
     where m.dossier_id = p_dossier and a.user_id = auth.uid()
-      and m.statut <> 'annulee'
       and public.has_permission(m.organization_id, 'missions.report'));
 $$;
 
@@ -124,13 +120,6 @@ begin
   if m.type <> 'terrain' then
     raise exception 'Mission interne : le rapport se valide, il ne se signe pas' using errcode = 'check_violation';
   end if;
-  if m.statut = 'annulee' or not exists (
-    select 1 from public.mission_agents a
-    join public.user_roles ur on ur.user_id = a.user_id and ur.organization_id = m.organization_id
-    where a.mission_id = m.id and ur.role = 'agent_terrain'
-  ) then
-    raise exception 'Signature impossible : mission annulée ou aucun agent de terrain affecté' using errcode = 'check_violation';
-  end if;
   if r.signe_le is not null then
     raise exception 'Rapport déjà signé' using errcode = 'check_violation';
   end if;
@@ -154,7 +143,7 @@ begin
 end;
 $$;
 
--- Mission interne : validation par le responsable du dossier
+-- Mission interne : validation par le responsable du dossier (ou sa hiérarchie d'exécution)
 create function public.valider_rapport(p_rapport uuid)
 returns public.rapports_intervention
 language plpgsql
@@ -166,18 +155,12 @@ declare
   m public.missions;
 begin
   select * into r from public.rapports_intervention where id = p_rapport for update;
-  if not found or not exists (
-    select 1 from public.dossiers d where d.id = r.dossier_id and d.responsable_id = auth.uid()
-      and public.has_permission(d.organization_id, 'missions.report')
-  ) then
+  if not found or not public.dossier_perm(r.dossier_id, 'execution.write') then
     raise exception 'Validation réservée au responsable du dossier' using errcode = 'insufficient_privilege';
   end if;
   select * into m from public.missions where id = r.mission_id for update;
   if m.type <> 'interne' then
     raise exception 'Mission terrain : le rapport doit être signé par le client' using errcode = 'check_violation';
-  end if;
-  if m.statut = 'annulee' or not exists (select 1 from public.mission_agents where mission_id = m.id) then
-    raise exception 'Validation impossible : mission annulée ou sans affectation' using errcode = 'check_violation';
   end if;
   if r.valide_le is not null then
     raise exception 'Rapport déjà validé' using errcode = 'check_violation';
@@ -265,10 +248,7 @@ begin
     raise exception 'Le point d''avancement concerne un dossier en exécution' using errcode = 'check_violation';
   end if;
   select * into o from public.organizations where id = d.organization_id;
-  select coalesce(nullif(trim(ct.email), ''), nullif(trim(c.email), '')), c.raison_sociale
-    into v_email, v_client
-    from public.clients c left join public.contacts ct on ct.id = d.contact_id
-    where c.id = d.client_id;
+  select nullif(trim(email), ''), raison_sociale into v_email, v_client from public.clients where id = d.client_id;
 
   v_statut := case
     when not coalesce((o.parametres ->> 'points_avancement_email_actifs')::boolean, false) then 'consigne'
@@ -300,8 +280,8 @@ declare
   p public.points_avancement;
 begin
   select * into p from public.points_avancement where id = p_point for update;
-  if not found then
-    raise exception 'Point d''avancement introuvable' using errcode = 'no_data_found';
+  if not found or not public.dossier_perm(p.dossier_id, 'execution.write') then
+    raise exception 'Action non autorisée' using errcode = 'insufficient_privilege';
   end if;
   if p.email_statut <> 'en_attente' then
     raise exception 'Aucun envoi en attente pour ce point' using errcode = 'check_violation';
@@ -323,14 +303,11 @@ $$;
 create function public.pv_reception_verifier(p public.pv_reception)
 returns void
 language plpgsql
+stable
 security definer
 set search_path = ''
 as $$
 begin
-  perform 1 from public.dossiers where id = p.dossier_id and statut = 'livre' for update;
-  if not found then
-    raise exception 'La signature du PV exige un dossier livré' using errcode = 'check_violation';
-  end if;
   if p.signe_le is not null or p.refuse_le is not null then
     raise exception 'PV de réception déjà signé ou refusé' using errcode = 'check_violation';
   end if;
@@ -429,16 +406,13 @@ as $$
 declare
   p public.pv_reception;
 begin
-  select * into p from public.pv_reception where id = p_pv for update;
+  select * into p from public.pv_reception where id = p_pv;
   if not found or not public.dossier_perm(p.dossier_id, 'reception.write') then
     raise exception 'Action non autorisée' using errcode = 'insufficient_privilege';
   end if;
   perform public.pv_reception_verifier(p);
   if p.signature_client_id is not null then
     raise exception 'PV déjà signé par le client' using errcode = 'check_violation';
-  end if;
-  if p.signature_atlas_id is null then
-    raise exception 'Le PV doit être signé par Atlas avant de créer le lien client' using errcode = 'check_violation';
   end if;
   return public.creer_lien_signature('pv_reception', p.id, p.dossier_id, p.organization_id, now() + interval '15 days');
 end;
@@ -470,9 +444,8 @@ begin
     v_raison := 'Ce devis n''est plus disponible à la signature';
   end if;
   if v_raison is null and l.objet_type = 'pv_reception' and not exists (
-    select 1 from public.pv_reception p join public.dossiers d on d.id = p.dossier_id
-     where p.id = l.objet_id and p.signature_client_id is null and p.signe_le is null
-       and p.refuse_le is null and d.statut = 'livre') then
+    select 1 from public.pv_reception
+     where id = l.objet_id and signature_client_id is null and signe_le is null and refuse_le is null) then
     v_raison := 'Ce procès-verbal n''est plus disponible à la signature';
   end if;
   return jsonb_build_object(
@@ -505,15 +478,8 @@ begin
   if not (v_info ->> 'valide')::boolean then
     raise exception '%', v_info ->> 'raison' using errcode = 'check_violation';
   end if;
-  if v_info ->> 'objet_type' = 'pv_reception' then
-    select * into v_pvr from public.pv_reception where id = (v_info ->> 'objet_id')::uuid for update;
-    perform public.pv_reception_verifier(v_pvr);
-  end if;
   select * into l from public.liens_signature
    where token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex') for update;
-  if l.revoque_le is not null or l.expire_le < now() then
-    raise exception 'Lien de signature indisponible' using errcode = 'check_violation';
-  end if;
   if l.utilise_le is not null then
     raise exception 'Ce document a déjà été signé' using errcode = 'check_violation';
   end if;
@@ -541,6 +507,8 @@ begin
      where id = l.objet_id;
     perform set_config('atlas.finance_systeme', 'off', true);
   elsif l.objet_type = 'pv_reception' then
+    select * into v_pvr from public.pv_reception where id = l.objet_id for update;
+    perform public.pv_reception_verifier(v_pvr);
     if v_pvr.signature_client_id is not null then
       raise exception 'PV déjà signé par le client' using errcode = 'check_violation';
     end if;
@@ -610,22 +578,17 @@ declare
   v_deja numeric;
   v_solde numeric;
   v_k numeric;
-  v_correction_ht numeric;
   v_id uuid;
   v_ordre integer := 1;
 begin
-  perform 1 from public.dossiers where id = p_dossier for update;
   select * into d from public.devis
    where dossier_id = p_dossier and statut = 'signe'
    order by signe_le desc nulls last limit 1;
   if not found then return null; end if;
   if exists (select 1 from public.factures
-              where dossier_id = p_dossier and type = 'solde' and statut not in ('brouillon', 'annulee')) then
+              where dossier_id = p_dossier and type = 'solde' and statut <> 'annulee') then
     return null;
   end if;
-  select id into v_id from public.factures
-   where dossier_id = p_dossier and type = 'solde' and statut = 'brouillon'
-   order by created_at, id limit 1 for update;
 
   v_total := d.total_ttc + coalesce((
     select sum(a.montant_delta) from public.avenants a
@@ -635,25 +598,15 @@ begin
     select sum(total_ttc - montant_avoirs) from public.factures
      where dossier_id = p_dossier and statut not in ('brouillon', 'annulee')), 0);
   v_solde := round(v_total - v_deja, 2);
-  if v_solde <= 0 then
-    delete from public.factures where id = v_id;
-    return null;
-  end if;
+  if v_solde <= 0 then return null; end if;
 
-  select 1 + coalesce(sum((t ->> 'taux')::numeric), 0) / 100 into v_k
-    from jsonb_array_elements(d.taxes) t;
+  v_k := case when d.total_ht > 0 then d.total_ttc / d.total_ht else 1 end;
 
   perform set_config('atlas.finance_systeme', 'on', true);
-  if v_id is null then
-    insert into public.factures (organization_id, dossier_id, devis_id, type, objet, devise, taux_cdf, taxes)
-    values (d.organization_id, d.dossier_id, d.id, 'solde', 'Solde — ' || coalesce(d.objet, d.numero),
-            d.devise, d.taux_cdf, d.taxes)
-    returning id into v_id;
-  else
-    delete from public.facture_lignes where facture_id = v_id;
-    update public.factures set devis_id = d.id, devise = d.devise, taux_cdf = d.taux_cdf, taxes = d.taxes, arrondi = 0
-     where id = v_id;
-  end if;
+  insert into public.factures (organization_id, dossier_id, devis_id, type, objet, devise, taux_cdf, taxes)
+  values (d.organization_id, d.dossier_id, d.id, 'solde', 'Solde — ' || coalesce(d.objet, d.numero),
+          d.devise, d.taux_cdf, d.taxes)
+  returning id into v_id;
 
   insert into public.facture_lignes (organization_id, facture_id, ordre, description, quantite, prix_unitaire)
   values (d.organization_id, v_id, 1, 'Montant total du devis ' || d.numero || ' v' || d.version, 1, d.total_ht);
@@ -668,7 +621,7 @@ begin
             round(r.montant_delta / v_k, 2));
   end loop;
 
-  for r in select numero, total_ttc, montant_avoirs from public.factures
+  for r in select numero, total_ht, total_ttc, montant_avoirs from public.factures
             where dossier_id = p_dossier and statut not in ('brouillon', 'annulee')
               and total_ttc - montant_avoirs <> 0
             order by numero loop
@@ -677,18 +630,13 @@ begin
     values (d.organization_id, v_id, v_ordre,
             'Déduction facture ' || r.numero || case when r.montant_avoirs > 0 then ' (nette d''avoirs)' else '' end,
             1,
-            -round((r.total_ttc - r.montant_avoirs) / v_k, 2));
+            -case when r.montant_avoirs = 0 or r.total_ht = 0 then r.total_ht
+                  else round((r.total_ttc - r.montant_avoirs) * r.total_ht / r.total_ttc, 2) end);
   end loop;
 
   -- Arrondi : le TTC de la facture doit être exactement le solde calculé
   select * into f from public.factures where id = v_id;
-  if abs(v_solde - f.total_ttc) > 0.05 then
-    v_correction_ht := round((v_solde - f.total_ttc) / v_k, 2);
-    insert into public.facture_lignes (organization_id, facture_id, ordre, description, prix_unitaire)
-    values (d.organization_id, v_id, v_ordre + 1, 'Ajustement d''arrondi des lignes', v_correction_ht);
-    select * into f from public.factures where id = v_id;
-  end if;
-  if f.total_ttc <> v_solde then
+  if f.total_ttc <> v_solde and abs(v_solde - f.total_ttc) <= 0.05 then
     update public.factures set arrondi = v_solde - f.total_ttc where id = v_id;
   end if;
   perform set_config('atlas.finance_systeme', 'off', true);
@@ -719,8 +667,7 @@ begin
   if p_type = 'acompte' and coalesce(d.acompte_pct, 0) <= 0 then
     raise exception 'Aucun acompte prévu au devis' using errcode = 'check_violation';
   end if;
-  if exists (select 1 from public.factures where type = p_type and statut <> 'annulee'
-      and ((p_type = 'solde' and dossier_id = d.dossier_id) or (p_type <> 'solde' and devis_id = d.id))) then
+  if exists (select 1 from public.factures where devis_id = d.id and type = p_type and statut <> 'annulee') then
     raise exception 'Une facture % existe déjà pour ce devis', p_type using errcode = 'check_violation';
   end if;
 
@@ -864,7 +811,6 @@ begin
                          and ((p.signe_le is null and p.refuse_le is null and p.signature_client_id is not null)
                            or p.signe_le > ds.statut_change_le
                            or p.refuse_le > ds.statut_change_le))
-    for update of ds skip locked
   loop
     perform public.dossier_appliquer_statut(
       r.id, 'receptionne_a_facturer',
@@ -991,7 +937,7 @@ begin
       raise exception 'Démarrage réservé au pilote de l''exécution du dossier' using errcode = 'insufficient_privilege';
     end if;
     if not exists (select 1 from public.missions m
-                    where m.dossier_id = d.id and m.statut = 'planifiee'
+                    where m.dossier_id = d.id and m.statut in ('planifiee', 'en_cours')
                       and exists (select 1 from public.mission_agents a where a.mission_id = m.id)) then
       raise exception 'Démarrage impossible : planifiez au moins une mission avec une personne affectée'
         using errcode = 'check_violation';
@@ -1119,8 +1065,7 @@ as $$
   join public.mission_agents a on a.mission_id = m.id and a.user_id = auth.uid()
   join public.dossiers d on d.id = m.dossier_id
   left join public.clients c on c.id = d.client_id
-  where m.organization_id = p_org and m.statut <> 'annulee'
-    and public.has_permission(p_org, 'missions.read_assigned');
+  where m.organization_id = p_org and m.statut <> 'annulee';
 $$;
 
 create function public.mission_detail(p_mission uuid)
@@ -1153,7 +1098,7 @@ as $$
       from public.rapports_intervention r where r.mission_id = m.id), '[]'::jsonb),
     'peut_rediger', public.mission_redaction(m.id),
     'peut_gerer', public.mission_gestion(m.id),
-    'peut_valider', coalesce(d.responsable_id = auth.uid() and public.has_permission(d.organization_id, 'missions.report'), false)
+    'peut_valider', public.dossier_perm(d.id, 'execution.write')
   )
   from public.missions m
   join public.dossiers d on d.id = m.dossier_id
@@ -1172,7 +1117,7 @@ begin
     'mission_redaction(uuid)', 'rapport_visible(uuid)', 'rapport_redaction(uuid)',
     'dossier_mission_membre(uuid)', 'pv_reception_dossier(uuid)',
     'signer_rapport(uuid, text, text)', 'valider_rapport(uuid)', 'nouvelle_version_rapport(uuid)',
-    'enregistrer_point_avancement(uuid, text)',
+    'enregistrer_point_avancement(uuid, text)', 'confirmer_envoi_point(uuid, boolean, text)',
     'signer_pv_reception(uuid, text, text, text)', 'creer_lien_pv_reception(uuid)',
     'lever_reserve(uuid, text)', 'refuser_reception(uuid, text)',
     'mes_missions(uuid)', 'mission_detail(uuid)'
@@ -1182,11 +1127,9 @@ begin
   end loop;
   foreach f in array array[
     'pv_reception_verifier(public.pv_reception)', 'generer_facture_solde(uuid)',
-    'confirmer_envoi_point(uuid, boolean, text)',
     'dossier_appliquer_statut(uuid, public.dossier_statut, text, uuid, boolean)', 'receptions_tacites()'
   ] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
   end loop;
 end $$;
 grant execute on function public.receptions_tacites() to service_role;
-grant execute on function public.confirmer_envoi_point(uuid, boolean, text) to service_role;

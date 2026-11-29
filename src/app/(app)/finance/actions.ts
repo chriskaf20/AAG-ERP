@@ -429,12 +429,14 @@ export async function normaliserFacture(
   return r.ok ? { ...r, message: "Normalisation enregistrée" } : r
 }
 
-export async function emettreAvoir(factureId: string, dossierId: string, montant: number, motif: string) {
+export async function emettreAvoir(factureId: string, dossierId: string, montant: number, motif: string, nature: string) {
   const garde = await autoriser("factures.write")
   if (garde.refus) return garde.refus
+  const n = z.enum(["geste_commercial", "correction"]).safeParse(nature)
+  if (!n.success) return { message: "Choisissez la nature de l’avoir : geste commercial ou correction." }
   const r = await rpc<{ numero: string }>(
     "emettre_avoir",
-    { p_facture: uuid.parse(factureId), p_montant: montant, p_motif: motif },
+    { p_facture: uuid.parse(factureId), p_montant: montant, p_motif: motif, p_nature: n.data },
     dossierId
   )
   return r.ok ? { ...r, message: `Avoir ${r.data?.numero} émis` } : r

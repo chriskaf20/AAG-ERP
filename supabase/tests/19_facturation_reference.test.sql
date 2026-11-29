@@ -72,7 +72,7 @@ delete from public.factures where id = pg_temp.id('acompte_b');
 -- Acompte du devis A : 2 175, avoir de 500, normalisé, encaissé
 insert into _ctx select 'acompte_a', public.creer_facture_depuis_devis('dd000000-0000-4000-8000-0000000000a1', 'acompte')::text;
 select public.emettre_facture(pg_temp.id('acompte_a'));
-select public.emettre_avoir(pg_temp.id('acompte_a'), 500, 'Réduction de l''acompte');
+select public.emettre_avoir(pg_temp.id('acompte_a'), 500, 'Réduction de l''acompte', 'correction');
 select public.normaliser_facture(pg_temp.id('acompte_a'), 'FN-REF-01', 'DEF-REF-01');
 insert into public.paiements (organization_id, facture_id, montant, mode, reference)
 values ('a0000000-0000-4000-8000-000000000001', pg_temp.id('acompte_a'), 1675, 'banque', 'VIR-REF-01');

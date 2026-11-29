@@ -21,6 +21,7 @@ revendu plus tard à d'autres PME (multi-entreprise).
 - Un document signé n'est jamais modifié : nouvelle version
 - Montants en USD par défaut, CDF possible avec taux du jour
 - Migrations SQL versionnées dans supabase/migrations, jamais de changement manuel
+- Ne jamais modifier une migration déjà appliquée sur la base principale : toujours en créer une nouvelle
 - Types TypeScript générés depuis Supabase
 - Aucune clé API ou secret dans le code : variables d'environnement uniquement
 

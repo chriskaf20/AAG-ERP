@@ -36,7 +36,7 @@ insert into _ctx select 'acompte', public.creer_facture_depuis_devis('dd000000-0
 select public.emettre_facture((select val::uuid from _ctx where cle = 'acompte'));
 select is((select total_ttc from public.factures where id = (select val::uuid from _ctx where cle = 'acompte')),
           2175.00::numeric, 'acompte TTC à 30 %');
-select public.emettre_avoir((select val::uuid from _ctx where cle = 'acompte'), 500, 'Réduction de l’acompte');
+select public.emettre_avoir((select val::uuid from _ctx where cle = 'acompte'), 500, 'Réduction de l’acompte', 'correction');
 select is((select montant_avoirs from public.factures where id = (select val::uuid from _ctx where cle = 'acompte')),
           500.00::numeric, 'avoir déduit de l’acompte déjà facturé');
 select public.normaliser_facture((select val::uuid from _ctx where cle = 'acompte'), 'FN-ACOMPTE-07', 'DEF-ACOMPTE-07');
@@ -148,7 +148,7 @@ select throws_ok($$select public.creer_facture_depuis_devis('dd000000-0000-4000-
   '23514', 'Solde bloqué : le dossier combine des montants en USD et en CDF. Aucun taux de conversion du solde n''a été validé.',
   'création depuis le devis : même garde multidevise');
 select public.normaliser_facture('ee000000-0000-4000-8000-000000000040', 'FN-CDF-07', 'DEF-CDF-07');
-select public.emettre_avoir('ee000000-0000-4000-8000-000000000040', 11600, 'Annulation totale de la facture CDF');
+select public.emettre_avoir('ee000000-0000-4000-8000-000000000040', 11600, 'Annulation totale de la facture CDF', 'correction');
 select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009','receptionne_a_facturer')$$,
                 'réception après levée de la réserve et neutralisation de la facture CDF');
 insert into _ctx select 'solde', id::text from public.factures
@@ -186,7 +186,7 @@ select throws_ok($$select public.emettre_facture((select val::uuid from _ctx whe
   '23514', 'Solde bloqué : le dossier combine des montants en USD et en CDF. Aucun taux de conversion du solde n''a été validé.',
   'un brouillon de solde antérieur ne peut pas être émis après introduction du CDF');
 select public.normaliser_facture('ee000000-0000-4000-8000-000000000041', 'FN-CDF-2-07', 'DEF-CDF-2-07');
-select public.emettre_avoir('ee000000-0000-4000-8000-000000000041', 11600, 'Annulation totale de la facture CDF');
+select public.emettre_avoir('ee000000-0000-4000-8000-000000000041', 11600, 'Annulation totale de la facture CDF', 'correction');
 select public.emettre_facture((select val::uuid from _ctx where cle = 'solde'));
 select public.normaliser_facture((select val::uuid from _ctx where cle = 'solde'), 'FN-SOLDE-07', 'DEF-SOLDE-07');
 select throws_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009','cloture')$$,

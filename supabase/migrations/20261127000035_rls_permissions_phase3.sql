@@ -12,7 +12,7 @@ as $$
   insert into public.role_permissions (organization_id, role, permission)
   select p_org, r.role::public.app_role, p.perm::public.app_permission
   from (values
-    ('admin_systeme'), ('associe'), ('gerant'), ('directeur_commercial'), ('directeur_operations'), ('daf'),
+    ('gerant'), ('directeur_commercial'), ('directeur_operations'), ('daf'),
     ('responsable_departement'), ('responsable_dossier'), ('acheteur'), ('responsable_rh'), ('agent_terrain')
   ) as r(role)
   cross join (values ('missions.read_assigned'), ('missions.report')) as p(perm)
@@ -48,13 +48,6 @@ alter table public.pv_reception enable row level security;
 alter table public.pv_reception_lignes enable row level security;
 alter table public.reserves enable row level security;
 alter table public.avis_clients enable row level security;
-
-grant select, insert, update, delete on public.missions, public.rapports_intervention, public.rapport_photos,
-  public.livrables, public.pv_reception, public.pv_reception_lignes, public.reserves to authenticated;
-grant select, insert, delete on public.mission_agents to authenticated;
-grant select, insert, update on public.incidents, public.avis_clients to authenticated;
-grant select on public.points_avancement to authenticated;
-grant select on public.pv_reception, public.pv_reception_lignes, public.reserves to service_role;
 
 -- missions
 create policy missions_select on public.missions for select to authenticated
@@ -111,10 +104,9 @@ create policy points_avancement_select on public.points_avancement for select to
 
 -- incidents : signalés par le pilote ou par une personne affectée à une mission du dossier
 create policy incidents_select on public.incidents for select to authenticated
-  using (public.dossier_visible_interne(dossier_id) or public.mission_membre(mission_id));
+  using (public.dossier_perm(dossier_id));
 create policy incidents_insert on public.incidents for insert to authenticated
-  with check (public.dossier_perm(dossier_id, 'execution.write')
-    or (public.mission_membre(mission_id) and public.dossier_mission_membre(dossier_id)));
+  with check (public.dossier_perm(dossier_id, 'execution.write') or public.dossier_mission_membre(dossier_id));
 create policy incidents_update on public.incidents for update to authenticated
   using (public.dossier_perm(dossier_id, 'execution.write'))
   with check (public.dossier_perm(dossier_id, 'execution.write'));
@@ -174,8 +166,6 @@ create trigger audit after insert or update or delete on public.mission_agents
   for each row execute function public.tg_audit();
 create trigger audit after insert or update or delete on public.rapports_intervention
   for each row execute function public.tg_audit();
-create trigger audit after insert or update or delete on public.rapport_photos
-  for each row execute function public.tg_audit();
 create trigger audit after insert or update or delete on public.livrables
   for each row execute function public.tg_audit();
 create trigger audit after insert or update or delete on public.points_avancement
@@ -183,8 +173,6 @@ create trigger audit after insert or update or delete on public.points_avancemen
 create trigger audit after insert or update or delete on public.incidents
   for each row execute function public.tg_audit();
 create trigger audit after insert or update or delete on public.pv_reception
-  for each row execute function public.tg_audit();
-create trigger audit after insert or update or delete on public.pv_reception_lignes
   for each row execute function public.tg_audit();
 create trigger audit after insert or update or delete on public.reserves
   for each row execute function public.tg_audit();
@@ -225,11 +213,6 @@ create policy "terrain_lecture" on storage.objects
 create policy "terrain_depot" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'terrain' and public.storage_terrain_acces(name, true));
-
--- Nettoyage d'un dépôt dont l'enregistrement des métadonnées a échoué.
-create policy terrain_nettoyage on storage.objects for delete to authenticated
-  using (bucket_id = 'terrain' and public.storage_terrain_acces(name, true)
-    and not exists (select 1 from public.rapport_photos p where p.chemin = name));
 
 -- ---------------------------------------------------------------------------
 -- Accueil : missions du jour, réserves à échéance, points d'avancement en retard

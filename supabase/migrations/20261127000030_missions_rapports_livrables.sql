@@ -112,7 +112,7 @@ create trigger missions_guard before insert or update or delete on public.missio
   for each row execute function public.tg_missions_guard();
 
 -- Affectation : agent de terrain pour une mission terrain, tout membre interne pour une
--- mission interne.
+-- mission interne ; la personne affectée est aussi rattachée au dossier.
 create function public.tg_mission_agents_guard()
 returns trigger
 language plpgsql
@@ -147,10 +147,13 @@ begin
   if m.type = 'interne' and not exists (
     select 1 from public.user_roles ur
      where ur.user_id = new.user_id and ur.organization_id = m.organization_id
-       and ur.role <> 'client') then
-    raise exception 'Mission interne : la personne doit être un membre interne de l''organisation'
+       and public.role_a(m.organization_id, ur.role, 'missions.report')) then
+    raise exception 'Mission interne : la personne doit être un membre interne pouvant rédiger un rapport'
       using errcode = 'check_violation';
   end if;
+  insert into public.dossier_affectations (organization_id, dossier_id, user_id)
+  values (m.organization_id, m.dossier_id, new.user_id)
+  on conflict (dossier_id, user_id) do nothing;
   return new;
 end;
 $$;
@@ -226,12 +229,6 @@ begin
     if m.statut = 'annulee' then
       raise exception 'Mission annulée : rapport impossible' using errcode = 'check_violation';
     end if;
-    if not exists (select 1 from public.dossiers where id = m.dossier_id and statut in ('en_cours', 'reserves')) then
-      raise exception 'Le dossier doit être en cours ou avec réserves pour rédiger le rapport' using errcode = 'check_violation';
-    end if;
-    if not exists (select 1 from public.mission_agents where mission_id = m.id) then
-      raise exception 'Affectez au moins une personne avant de rédiger le rapport' using errcode = 'check_violation';
-    end if;
     if not v_systeme and exists (select 1 from public.rapports_intervention where mission_id = m.id) then
       raise exception 'Un rapport existe déjà pour cette mission (établissez une nouvelle version)'
         using errcode = 'check_violation';
@@ -301,10 +298,7 @@ as $$
 declare
   r public.rapports_intervention;
 begin
-  if tg_op = 'UPDATE' and (new.rapport_id is distinct from old.rapport_id or new.chemin is distinct from old.chemin) then
-    raise exception 'Rapport et fichier d''une photo immuables' using errcode = 'check_violation';
-  end if;
-  select * into r from public.rapports_intervention where id = coalesce(new.rapport_id, old.rapport_id) for update;
+  select * into r from public.rapports_intervention where id = coalesce(new.rapport_id, old.rapport_id);
   if r.id is null or not exists (select 1 from public.dossiers where id = r.dossier_id) then
     return coalesce(new, old);  -- suppression en cascade
   end if;

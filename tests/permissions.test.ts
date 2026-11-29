@@ -7,8 +7,8 @@ test("chaque permission de la matrice existe", () => {
   for (const r of ROLES) for (const p of ROLE_PERMISSIONS[r]) assert.ok(PERMISSIONS.includes(p), `${r} → ${p}`)
 })
 
-test("admin_systeme : administration et missions affectées", () => {
-  assert.deepEqual(permissionsDe(["admin_systeme"]), ["admin.users", "admin.settings", "audit.read", "missions.read_assigned", "missions.report"])
+test("admin_systeme : administration uniquement", () => {
+  assert.deepEqual(permissionsDe(["admin_systeme"]), ["admin.users", "admin.settings", "audit.read"])
 })
 
 test("devis.send : gérant et responsable de département uniquement", () => {
@@ -28,7 +28,7 @@ test("agent terrain : périmètre affecté ; client : aucun accès interne", () 
 })
 
 test("associé : rapports agrégés, marges et missions affectées", () => {
-  assert.deepEqual(permissionsDe(["associe"]), ["marges.read", "reports.read", "missions.read_assigned", "missions.report"])
+  assert.deepEqual(permissionsDe(["associe"]), ["marges.read", "reports.read"])
 })
 
 test("DAF : lit tous les dossiers sans les modifier", () => {

@@ -70,7 +70,7 @@ const PERMISSIONS_MISSION = ["missions.read_assigned", "missions.report"] as con
 const PERMISSIONS_EXECUTION = [...PERMISSIONS_MISSION, "execution.write", "reception.write"] as const
 
 export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
-  admin_systeme: ["admin.users", "admin.settings", "audit.read", ...PERMISSIONS_MISSION],
+  admin_systeme: ["admin.users", "admin.settings", "audit.read"],
   gerant: [
     ...PERMISSIONS_EXECUTION, ...PERMISSIONS_ACHATS, "achats.validate",
     "dossiers.read_all", "dossiers.create", "dossiers.verify", "dossiers.decide",
@@ -80,7 +80,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     "marges.read", "services.manage",
     "admin.users", "admin.settings", "audit.read", "reports.read",
   ],
-  associe: ["marges.read", "reports.read", ...PERMISSIONS_MISSION],
+  associe: ["marges.read", "reports.read"],
   directeur_commercial: [
     ...PERMISSIONS_MISSION,
     "dossiers.read_all", "dossiers.create", "dossiers.verify",
