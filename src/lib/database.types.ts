@@ -4150,6 +4150,7 @@ export type Database = {
         }[]
       }
       droits_dossier: { Args: { p_dossier: string }; Returns: Json }
+      effacer_tentatives: { Args: { p_cle: string }; Returns: undefined }
       emettre_avoir: {
         Args: {
           p_facture: string
@@ -4270,6 +4271,16 @@ export type Database = {
         Returns: string
       }
       envoyer_devis: { Args: { p_devis: string }; Returns: Json }
+      erreurs_recentes: {
+        Args: { p_limite?: number }
+        Returns: unknown[]
+        SetofOptions: {
+          from: "*"
+          to: "erreurs_serveur"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       facture_dossier: { Args: { p_facture: string }; Returns: string }
       facture_recalculer: {
         Args: { p_facture: string }
@@ -4410,6 +4421,16 @@ export type Database = {
       is_direction: { Args: { p_org: string }; Returns: boolean }
       is_finance: { Args: { p_org: string }; Returns: boolean }
       is_internal: { Args: { p_org: string }; Returns: boolean }
+      journaliser_erreur: {
+        Args: {
+          p_chemin: string
+          p_contexte: Json
+          p_digest: string
+          p_message: string
+          p_methode: string
+        }
+        Returns: undefined
+      }
       lever_reserve: {
         Args: {
           p_commentaire?: string
@@ -4443,6 +4464,10 @@ export type Database = {
         }
       }
       lien_signature_info: { Args: { p_token: string }; Returns: Json }
+      limiter_tentative: {
+        Args: { p_cle: string; p_fenetre_secondes: number; p_max: number }
+        Returns: boolean
+      }
       marquer_facture_remise: {
         Args: { p_facture: string }
         Returns: {

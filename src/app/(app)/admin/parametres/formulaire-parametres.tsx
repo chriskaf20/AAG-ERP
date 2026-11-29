@@ -11,13 +11,15 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useFormAction } from "@/hooks/use-form-action"
 import type { Tables } from "@/lib/database.types"
-import { enregistrerParametres } from "../actions"
+import { deposerLogo, enregistrerParametres } from "../actions"
 
 export function FormulaireParametres({
   org,
+  logoUrl,
   parametres,
 }: {
   org: Tables<"organizations">
+  logoUrl: string | null
   parametres: {
     seuil_validation_usd: number
     acompte_pct: number
@@ -26,6 +28,7 @@ export function FormulaireParametres({
     taux_cdf: number
     delai_paiement_jours: number
     devis_validite_jours: number
+    reception_tacite_jours: number
     conditions_paiement: string
   }
 }) {
@@ -50,9 +53,7 @@ export function FormulaireParametres({
       <Card>
         <CardHeader>
           <CardTitle>Entreprise</CardTitle>
-          <CardDescription className="flex items-center gap-2">
-            <Logo taille={28} /> Logo : public/logo.png
-          </CardDescription>
+          <CardDescription>Identité légale imprimée sur les devis, factures, reçus et PV.</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid gap-4 sm:grid-cols-2">
@@ -65,6 +66,7 @@ export function FormulaireParametres({
             {champ("email", "Email", org.email, { type: "email" })}
             {champ("adresse", "Adresse", org.adresse)}
           </FieldGroup>
+          <LogoOrganisation logoUrl={logoUrl} />
         </CardContent>
       </Card>
       <Card>
@@ -99,6 +101,7 @@ export function FormulaireParametres({
             {champ("taux_cdf", "Taux du jour (CDF pour 1 USD)", parametres.taux_cdf, { type: "number", min: 1, step: "0.01" })}
             {champ("delai_paiement_jours", "Délai de paiement des factures (jours)", parametres.delai_paiement_jours, { type: "number", min: 0 })}
             {champ("devis_validite_jours", "Validité des devis (jours)", parametres.devis_validite_jours, { type: "number", min: 1 })}
+            {champ("reception_tacite_jours", "Délai de réception tacite (jours)", parametres.reception_tacite_jours, { type: "number", min: 1, max: 60 })}
             <div className="sm:col-span-2">
               {champ("conditions_paiement", "Conditions de paiement par défaut", parametres.conditions_paiement)}
             </div>
@@ -111,5 +114,36 @@ export function FormulaireParametres({
         </Button>
       </div>
     </form>
+  )
+}
+
+function LogoOrganisation({ logoUrl }: { logoUrl: string | null }) {
+  const [enCours, setEnCours] = React.useState(false)
+  const choisir = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fichier = e.target.files?.[0]
+    e.target.value = ""
+    if (!fichier) return
+    setEnCours(true)
+    const fd = new FormData()
+    fd.set("logo", fichier)
+    const r = await deposerLogo(fd)
+    setEnCours(false)
+    if (r?.ok) toast.success(r.message)
+    else if (r?.message) toast.error(r.message)
+  }
+  return (
+    <Field className="mt-4">
+      <FieldLabel htmlFor="o-logo">Logo (PDF)</FieldLabel>
+      <div className="flex items-center gap-3">
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- URL signée temporaire
+          <img src={logoUrl} alt="Logo de l’organisation" className="size-14 rounded-md border bg-white object-contain p-1" />
+        ) : (
+          <Logo taille={56} />
+        )}
+        <Input id="o-logo" type="file" accept="image/png,image/jpeg" onChange={choisir} disabled={enCours} className="max-w-xs" />
+      </div>
+      <FieldDescription>PNG ou JPEG, 1 Mo au plus, fond blanc ou transparent.</FieldDescription>
+    </Field>
   )
 }

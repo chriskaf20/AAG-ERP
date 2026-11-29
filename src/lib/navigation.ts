@@ -25,6 +25,7 @@ export type IconeNav =
   | "roles"
   | "parametres"
   | "audit"
+  | "erreurs"
 
 export type NavItem = { titre: string; url: string; icone: IconeNav }
 export type NavGroupe = { titre: string; items: NavItem[] }

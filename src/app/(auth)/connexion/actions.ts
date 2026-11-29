@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import type { EtatAction } from "@/lib/actions"
+import { effacerEssais, essaiAutorise, ipClient } from "@/lib/limitation"
 import { cheminSur } from "@/lib/redirection"
 import { createClient } from "@/lib/supabase/server"
 
@@ -17,11 +18,21 @@ export async function seConnecter(_: EtatAction, fd: FormData): Promise<EtatActi
   if (!parsed.success) {
     return { erreurs: z.flattenError(parsed.error).fieldErrors }
   }
+  const email = parsed.data.email.toLowerCase()
+  const ip = await ipClient()
+  const autorise = await essaiAutorise([
+    { cle: `connexion:ip:${ip}`, max: 20, fenetreSecondes: 900 },
+    { cle: `connexion:email:${email}`, max: 5, fenetreSecondes: 900 },
+  ])
+  if (!autorise) {
+    return { message: "Trop d’essais de connexion. Réessayez dans 15 minutes." }
+  }
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+  const { error } = await supabase.auth.signInWithPassword({ email, password: parsed.data.password })
   if (error) {
     return { message: "Email ou mot de passe incorrect" }
   }
+  await effacerEssais(`connexion:email:${email}`)
   const suivant = fd.get("suivant")
   const cible = cheminSur(typeof suivant === "string" ? suivant : null)
   redirect(`/choisir-organisation?suivant=${encodeURIComponent(cible)}`)

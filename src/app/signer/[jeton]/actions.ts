@@ -4,6 +4,7 @@ import { headers } from "next/headers"
 import { z } from "zod"
 
 import { archiverDevisSigne } from "@/lib/documents-figes"
+import { essaiAutorise } from "@/lib/limitation"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 const schema = z.object({
@@ -25,6 +26,11 @@ export async function signer(entree: z.input<typeof schema>): Promise<EtatSignat
   const h = await headers()
   const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim() || null
   const ua = h.get("user-agent")
+  const autorise = await essaiAutorise([
+    { cle: `signature:ip:${ip ?? "inconnue"}`, max: 10, fenetreSecondes: 900 },
+    { cle: `signature:lien:${parsed.data.jeton}`, max: 5, fenetreSecondes: 900 },
+  ])
+  if (!autorise) return { message: "Trop d’essais. Réessayez dans 15 minutes." }
 
   const admin = createAdminClient()
   const { data, error } = await admin.rpc("signer_par_lien", {

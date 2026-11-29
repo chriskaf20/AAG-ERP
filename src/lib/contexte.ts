@@ -28,6 +28,9 @@ export type Contexte = {
 /** Client Supabase de la requête (partagé par le layout et la page). */
 export const getSupabase = cache(createClient)
 
+/** Rôles soumis à la double authentification (TOTP). */
+export const ROLES_2FA: AppRole[] = ["gerant", "daf", "admin_systeme"]
+
 /** Organisation active (cookie). L'appartenance est vérifiée par getContexte et la RLS. */
 export const getOrgId = cache(async () => (await cookies()).get(ORG_COOKIE)?.value ?? "")
 
@@ -37,7 +40,7 @@ export const getUserId = cache(async () => {
   const { data } = await supabase.auth.getClaims()
   const claims = data?.claims
   if (!claims?.sub) redirect("/connexion")
-  return { id: claims.sub, email: (claims.email as string | undefined) ?? "" }
+  return { id: claims.sub, email: (claims.email as string | undefined) ?? "", aal: (claims.aal as string | undefined) ?? "aal1" }
 })
 
 /** Contexte de la requête : utilisateur, organisation active, rôles (un seul aller-retour). */
@@ -64,6 +67,8 @@ export const getContexte = cache(async (): Promise<Contexte> => {
   }
   const rolesOrg = (roles ?? []).filter((r) => r.organization_id === orgId)
   if (rolesOrg.length === 0 || !organisation) redirect("/choisir-organisation")
+  // Double authentification obligatoire pour les rôles sensibles
+  if (user.aal !== "aal2" && rolesOrg.some((r) => ROLES_2FA.includes(r.role))) redirect("/auth/double-authentification")
 
   return {
     supabase,

@@ -136,6 +136,7 @@ export async function enregistrerParametres(_: EtatAction, fd: FormData): Promis
     taux_cdf,
     delai_paiement_jours,
     devis_validite_jours,
+    reception_tacite_jours,
     conditions_paiement,
     ...org
   } = parsed.data
@@ -151,6 +152,7 @@ export async function enregistrerParametres(_: EtatAction, fd: FormData): Promis
     taux_cdf,
     delai_paiement_jours,
     devis_validite_jours,
+    reception_tacite_jours,
     conditions_paiement,
     taxes: [{ code: "TVA", libelle: "TVA", taux: tva_pct }, ...autresTaxes],
   }
@@ -184,4 +186,31 @@ export async function enregistrerEmails(type: "relances" | "points", actives: bo
   if (!count) return { message: "Action non autorisée pour votre rôle" }
   revalidatePath("/admin/parametres")
   return { ok: true, message: "Réglage enregistré" }
+}
+
+const TYPES_LOGO: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg" }
+
+export async function deposerLogo(fd: FormData): Promise<EtatAction> {
+  const { ctx, refus } = await autoriser("admin.settings")
+  if (refus) return refus
+  const fichier = fd.get("logo")
+  if (!(fichier instanceof File) || fichier.size === 0) return { message: "Choisissez une image" }
+  const ext = TYPES_LOGO[fichier.type]
+  if (!ext) return { message: "Format accepté : PNG ou JPEG" }
+  if (fichier.size > 1024 * 1024) return { message: "Image trop lourde (1 Mo au plus)" }
+  const admin = createAdminClient()
+  const chemin = `${ctx.organisation.id}/logo-${Date.now()}.${ext}`
+  const { error: depot } = await admin.storage.from("organisation").upload(chemin, fichier, { contentType: fichier.type })
+  if (depot) return { message: messageErreur(depot) }
+  const { error, count } = await ctx.supabase
+    .from("organizations")
+    .update({ logo_path: chemin }, { count: "exact" })
+    .eq("id", ctx.organisation.id)
+  if (error || !count) {
+    await admin.storage.from("organisation").remove([chemin])
+    return { message: error ? messageErreur(error) : "Action non autorisée pour votre rôle" }
+  }
+  if (ctx.organisation.logo_path) await admin.storage.from("organisation").remove([ctx.organisation.logo_path])
+  revalidatePath("/admin/parametres")
+  return { ok: true, message: "Logo enregistré : il figure désormais sur les PDF." }
 }

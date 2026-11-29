@@ -159,5 +159,6 @@ export const organisationSchema = z.object({
   taux_cdf: z.coerce.number().positive("Taux invalide"),
   delai_paiement_jours: z.coerce.number().int().min(0, "Nombre de jours positif"),
   devis_validite_jours: z.coerce.number().int().min(1, "Au moins 1 jour"),
+  reception_tacite_jours: z.coerce.number().int().min(1, "Au moins 1 jour").max(60, "60 jours au plus"),
   conditions_paiement: optionnel,
 })

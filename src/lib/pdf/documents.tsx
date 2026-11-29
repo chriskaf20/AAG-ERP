@@ -30,6 +30,7 @@ export type OrgPdf = {
   adresse: string | null
   telephone: string | null
   email: string | null
+  logo_path?: string | null
 }
 
 export type ClientPdf = {
@@ -162,7 +163,19 @@ function dateHeurePdf(d: string) {
 }
 
 let logoCache: Buffer | null | undefined
-async function logo() {
+const logosOrg = new Map<string, Buffer | null>()
+/** Logo déposé dans Paramètres (bucket privé « organisation »), sinon public/logo-pdf.png. */
+async function logo(org?: OrgPdf) {
+  const chemin = org?.logo_path
+  if (chemin) {
+    if (!logosOrg.has(chemin)) {
+      const { createAdminClient } = await import("@/lib/supabase/admin")
+      const { data } = await createAdminClient().storage.from("organisation").download(chemin)
+      logosOrg.set(chemin, data ? Buffer.from(await data.arrayBuffer()) : null)
+    }
+    const b = logosOrg.get(chemin)
+    if (b) return b
+  }
   if (logoCache === undefined) {
     logoCache = await fs.readFile(path.join(process.cwd(), "public", "logo-pdf.png")).catch(() => null)
   }
@@ -173,7 +186,7 @@ function Entete({ org, logo }: { org: OrgPdf; logo: Buffer | null }) {
   return (
     <View style={s.entete}>
       {/* eslint-disable-next-line jsx-a11y/alt-text */}
-      {logo ? <Image style={s.logo} src={{ data: logo, format: "png" }} /> : <Text style={s.orgNom}>{org.sigle ?? org.nom}</Text>}
+      {logo ? <Image style={s.logo} src={{ data: logo, format: logo[0] === 0xff ? "jpg" : "png" }} /> : <Text style={s.orgNom}>{org.sigle ?? org.nom}</Text>}
       <View style={s.org}>
         <Text style={s.orgNom}>{org.nom}</Text>
         {org.adresse && <Text>{org.adresse}</Text>}
@@ -383,7 +396,7 @@ function DevisDoc(p: DevisPdfProps & { logo: Buffer | null }) {
 }
 
 export async function pdfDevis(p: DevisPdfProps) {
-  return renderToBuffer(<DevisDoc {...p} logo={await logo()} />)
+  return renderToBuffer(<DevisDoc {...p} logo={await logo(p.org)} />)
 }
 
 // ---------------------------------------------------------------------------
@@ -480,7 +493,7 @@ function FactureDoc(p: FacturePdfProps & { logo: Buffer | null }) {
 }
 
 export async function pdfFacture(p: FacturePdfProps) {
-  return renderToBuffer(<FactureDoc {...p} logo={await logo()} />)
+  return renderToBuffer(<FactureDoc {...p} logo={await logo(p.org)} />)
 }
 
 // ---------------------------------------------------------------------------
@@ -536,7 +549,7 @@ function RecuDoc(p: RecuPdfProps & { logo: Buffer | null }) {
 }
 
 export async function pdfRecu(p: RecuPdfProps) {
-  return renderToBuffer(<RecuDoc {...p} logo={await logo()} />)
+  return renderToBuffer(<RecuDoc {...p} logo={await logo(p.org)} />)
 }
 
 
@@ -561,7 +574,7 @@ export async function pdfReception({ pv, lignes, reserves, org, client, dossierN
   const modele = pv.type === "F05" ? "F-05 · Site web" : "F-06 · Prestation"
   return renderToBuffer(<Document title={modele + " — " + dossierNumero}>
     <Page size="A4" style={s.page}>
-      <Entete org={org} logo={await logo()} />
+      <Entete org={org} logo={await logo(org)} />
       <BandeauExecution titre="PV de réception" numero={dossierNumero} version={pv.version} />
       <Text style={s.texte}>{modele} · {pv.refuse_le ? "Refusé" : pv.signe_le ? "Signé" : "Brouillon"}</Text>
       <View style={s.blocs}>
@@ -609,7 +622,7 @@ export type InterventionPdfProps = ContextePdf & {
 export async function pdfIntervention({ mission, rapport, signature, photos, org, client, dossierNumero }: InterventionPdfProps) {
   return renderToBuffer(<Document title={"Rapport d’intervention — " + dossierNumero}>
     <Page size="A4" style={s.page}>
-      <Entete org={org} logo={await logo()} />
+      <Entete org={org} logo={await logo(org)} />
       <BandeauExecution titre="Rapport d’intervention" numero={dossierNumero} version={rapport.version} />
       <View style={s.blocs}>
         <BlocClient client={client} />
@@ -654,7 +667,7 @@ export type CommandePdfProps = {
 export async function pdfCommande({ org, fournisseur, dossierNumero, bon, lignes, totaux }: CommandePdfProps) {
   return renderToBuffer(<Document title={"Bon de commande " + (bon.numero ?? "")}>
     <Page size="A4" style={s.page}>
-      <Entete org={org} logo={await logo()} />
+      <Entete org={org} logo={await logo(org)} />
       <View style={s.bandeau}>
         <Text style={s.titre}>Bon de commande</Text><Text style={s.numero}>{bon.numero}</Text>
       </View>

@@ -20,7 +20,7 @@ const MODES: Record<string, string> = {
 async function contexteDossier(db: Db, dossierId: string) {
   const { data: d } = await db
     .from("dossiers")
-    .select("numero, organizations(nom, sigle, rccm, nif, id_nat, adresse, telephone, email), clients(*), contacts(nom, fonction)")
+    .select("numero, organizations(nom, sigle, rccm, nif, id_nat, adresse, telephone, email, logo_path), clients(*), contacts(nom, fonction)")
     .eq("id", dossierId)
     .single()
   if (!d?.organizations || !d.clients) throw new Error("Dossier introuvable")
@@ -132,7 +132,7 @@ export async function donneesIntervention(db: Db, id: string, orgId: string): Pr
 
   const [ficheRpc, organisation] = await Promise.all([
     db.rpc("mission_detail", { p_mission: ref.mission_id }),
-    db.from("organizations").select("nom, sigle, rccm, nif, id_nat, adresse, telephone, email")
+    db.from("organizations").select("nom, sigle, rccm, nif, id_nat, adresse, telephone, email, logo_path")
       .eq("id", orgId).maybeSingle(),
   ])
   if (ficheRpc.error) throw ficheRpc.error
@@ -172,7 +172,7 @@ export async function donneesCommande(db: Db, id: string, orgId: string): Promis
   if (!bon?.numero || !bon.emis_le) return null
   const mentions = bon.mentions_emission as Pick<CommandePdfProps, "org" | "fournisseur" | "dossierNumero"> | null
   const [org, fournisseur, lignes, dossier] = await Promise.all([
-    mentions ? null : db.from("organizations").select("nom, sigle, rccm, nif, id_nat, adresse, telephone, email").eq("id", orgId).maybeSingle(),
+    mentions ? null : db.from("organizations").select("nom, sigle, rccm, nif, id_nat, adresse, telephone, email, logo_path").eq("id", orgId).maybeSingle(),
     mentions ? null : db.from("fournisseurs").select("nom, rccm, nif, contact, email, telephone").eq("id", bon.fournisseur_id)
       .eq("organization_id", orgId).maybeSingle(),
     db.from("bon_commande_lignes").select("id, description, quantite, prix_unitaire").eq("bon_id", bon.id)
