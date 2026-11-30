@@ -26,6 +26,7 @@ export type IconeNav =
   | "parametres"
   | "audit"
   | "erreurs"
+  | "employes"
 
 export type NavItem = { titre: string; url: string; icone: IconeNav }
 export type NavGroupe = { titre: string; items: NavItem[] }
@@ -75,6 +76,10 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
         { titre: t("fournisseurs"), url: "/fournisseurs", icone: "fournisseurs", permis: LECTURE_FOURNISSEURS },
         { titre: "Stock", url: "/stock", icone: "stock", permis: ["achats.read", "achats.write"] },
       ],
+    },
+    {
+      titre: "Personnel",
+      items: [{ titre: "Employés", url: "/rh", icone: "employes", permis: ["rh.read", "rh.personnel"] }],
     },
     {
       titre: t("administration"),

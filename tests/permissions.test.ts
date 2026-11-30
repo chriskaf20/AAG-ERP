@@ -28,7 +28,7 @@ test("agent terrain : périmètre affecté ; client : aucun accès interne", () 
 })
 
 test("associé : rapports agrégés, marges et missions affectées", () => {
-  assert.deepEqual(permissionsDe(["associe"]), ["marges.read", "reports.read"])
+  assert.deepEqual(permissionsDe(["associe"]), ["marges.read", "reports.read", "rh.read"])
 })
 
 test("DAF : lit tous les dossiers sans les modifier", () => {
@@ -46,7 +46,7 @@ test("union multi-rôle : responsable de dossier + acheteur", () => {
 
 test("union multi-rôle : gérant + admin_systeme = permissions du gérant", () => {
   assert.deepEqual(permissionsDe(["gerant", "admin_systeme"]), permissionsDe(["gerant"]))
-  assert.equal(permissionsDe(["gerant", "admin_systeme"]).length, 28)
+  assert.equal(permissionsDe(["gerant", "admin_systeme"]).length, 31)
 })
 
 test("union : ordre stable et sans doublon", () => {
@@ -64,4 +64,12 @@ test("transitions manuelles selon les droits sur le dossier", () => {
   assert.deepEqual(transitionsManuelles("en_cours", { ...aucun, execution_write: true }), ["livre"])
   assert.deepEqual(transitionsManuelles("livre", { ...aucun, reception_write: true }), ["reserves", "receptionne_a_facturer"])
   assert.deepEqual(transitionsManuelles("livre", { ...aucun, execution_write: true }), [])
+})
+
+test("RH : données sensibles pour gérant, responsable RH et DAF ; écriture pour gérant et RH", () => {
+  const avec = (perm: Parameters<typeof a>[1]) =>
+    (["gerant", "associe", "directeur_operations", "daf", "responsable_rh", "agent_terrain"] as const).filter((r) => a(permissionsDe([r]), perm))
+  assert.deepEqual(avec("rh.personnel"), ["gerant", "daf", "responsable_rh"])
+  assert.deepEqual(avec("rh.write"), ["gerant", "responsable_rh"])
+  assert.deepEqual(avec("rh.read"), ["gerant", "associe", "directeur_operations", "daf", "responsable_rh"])
 })

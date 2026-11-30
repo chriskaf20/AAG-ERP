@@ -61,6 +61,7 @@ const PAGES: [string, Regle, boolean][] = [
   ["/paiements", ["paiements.write"], true],
   ["/services", ["services.manage", "devis.write"], false],
   ["/rapports", ["reports.read"], true],
+  ["/rh", ["rh.read", "rh.personnel"], true],
   ["/admin/utilisateurs", ["admin.users"], true],
   ["/admin/roles", ["admin.users"], true],
   ["/admin/parametres", ["admin.settings"], true],

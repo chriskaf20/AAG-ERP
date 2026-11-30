@@ -1,6 +1,6 @@
 /**
  * Passage en production, étape préalable : supprime tous les fichiers des buckets métier
- * (clients, dossiers, terrain) via l'API Storage. Le bucket « sauvegardes » n'est jamais touché.
+ * (clients, dossiers, terrain, rh) via l'API Storage. Le bucket « sauvegardes » n'est jamais touché.
  * Usage : npx tsx supabase/scripts/vider-storage.mts            (inventaire seul)
  *         npx tsx supabase/scripts/vider-storage.mts --confirmer (suppression)
  * Lit NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY dans .env.local.
@@ -17,7 +17,7 @@ const env = Object.fromEntries(
 const supabase = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
 })
-const BUCKETS = ["clients", "dossiers", "terrain"]
+const BUCKETS = ["clients", "dossiers", "terrain", "rh"]
 const confirmer = process.argv.includes("--confirmer")
 
 async function lister(bucket: string, dossier = ""): Promise<string[]> {

@@ -2,7 +2,7 @@
 --
 -- Prérequis (sinon le script s'arrête sans rien modifier) :
 --   1. Sauvegarde complète faite et vérifiée (docs/EXPLOITATION.md § Sauvegarde) ;
---   2. Fichiers Storage vidés : npx tsx supabase/scripts/vider-storage.mts --confirmer ;
+--   2. Fichiers Storage vidés (clients, dossiers, terrain, rh) : npx tsx supabase/scripts/vider-storage.mts --confirmer ;
 --   3. Au moins un compte réel (hors @atlas-erp.test) avec le rôle gérant, connexion testée.
 --
 -- Effet : supprime toutes les données de démo et de test, les comptes @atlas-erp.test,
@@ -20,7 +20,7 @@ declare
   v_a_vider  text[] := array[
     'audit_log','avenants','avis_clients','avoirs','bon_commande_lignes','bons_commande','clients',
     'compteurs','contacts','contrats','def_transmissions','devis','devis_lignes','documents','dossier_affectations',
-    'dossier_counters','dossier_status_history','dossiers','f03_versions','facture_lignes','factures',
+    'dossier_counters','dossier_status_history','dossiers','employe_documents','employes','employes_personnel','contrats_travail','f03_versions','facture_lignes','factures',
     'incidents','liens_signature','livrables','mission_agents','missions','notifications','paiements',
     'points_avancement','portail_comptes','portail_partages','pv_lancement','pv_reception',
     'pv_reception_lignes','rapport_photos','rapports_intervention','reception_achat_lignes',
@@ -53,7 +53,7 @@ begin
     raise exception 'Aucun gérant réel confirmé : invitez-le et testez sa connexion avant de lancer ce script.';
   end if;
 
-  select count(*) into v_fichiers from storage.objects where bucket_id in ('clients', 'dossiers', 'terrain');
+  select count(*) into v_fichiers from storage.objects where bucket_id in ('clients', 'dossiers', 'terrain', 'rh');
   if v_fichiers > 0 then
     raise exception '% fichier(s) encore dans Storage : lancez d''abord vider-storage.mts --confirmer.', v_fichiers;
   end if;
@@ -66,7 +66,8 @@ truncate table
   public.audit_log, public.avenants, public.avis_clients, public.avoirs, public.bon_commande_lignes,
   public.bons_commande, public.clients, public.compteurs, public.contacts, public.contrats,
   public.def_transmissions, public.devis, public.devis_lignes, public.documents, public.dossier_affectations, public.dossier_counters,
-  public.dossier_status_history, public.dossiers, public.f03_versions, public.facture_lignes,
+  public.dossier_status_history, public.dossiers, public.employe_documents, public.employes,
+  public.employes_personnel, public.contrats_travail, public.f03_versions, public.facture_lignes,
   public.factures, public.incidents, public.liens_signature, public.livrables, public.mission_agents,
   public.missions, public.notifications, public.paiements, public.points_avancement,
   public.portail_comptes, public.portail_partages, public.pv_lancement, public.pv_reception,

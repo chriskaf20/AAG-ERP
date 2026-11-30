@@ -40,6 +40,11 @@ Conseil : un navigateur ou une fenêtre privée par compte ; le compte agent sur
    - « Actualiser le montant », puis émettre (le montant affiché est confirmé), normaliser e-DEF, enregistrer le paiement, télécharger le reçu.
    - Montrer qu’une clôture sans avis client ou avec un montant restant à facturer est refusée.
 
+6. **Gérant — personnel (bonus, 1 min)**
+   - Employés : EMP-0001 Patrick Ngoy, chauffeur ; alerte « permis à renouveler » (moins de 30 jours).
+   - Fiche : apte à conduire (permis + aptitude médicale valides), contrat, salaire visible seulement pour gérant, RH et DAF.
+   - Sortie d'un employé : rôles retirés et connexion bloquée après confirmation.
+
 ## Messages clés
 
 - Les règles bloquantes du circuit sont dans la base : aucun écran ne peut les contourner.
@@ -48,4 +53,4 @@ Conseil : un navigateur ou une fenêtre privée par compte ; le compte agent sur
 
 ## À venir (non montré)
 
-AAG Mobilité, AAG Cleaning, Digital et LED, RH, mode hors ligne, tableaux de bord par rôle, export comptable, WhatsApp.
+AAG Mobilité, AAG Cleaning, Digital et LED, pointage et congés, mode hors ligne, tableaux de bord par rôle, export comptable, WhatsApp.

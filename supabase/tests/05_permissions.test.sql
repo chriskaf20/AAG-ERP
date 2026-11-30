@@ -45,8 +45,8 @@ select pg_temp.en('10000000-0000-4000-8000-000000000014');
 select ok(public.has_permission('a0000000-0000-4000-8000-000000000001', 'admin.users')
           and public.has_permission('a0000000-0000-4000-8000-000000000001', 'dossiers.decide'),
           'gérant + admin : union des permissions');
-select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 28,
-          'gérant + admin : 28 permissions distinctes');
+select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 31,
+          'gérant + admin : 31 permissions distinctes (dont RH)');
 
 select pg_temp.en('10000000-0000-4000-8000-000000000013');
 select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 17,

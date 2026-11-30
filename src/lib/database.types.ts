@@ -692,6 +692,66 @@ export type Database = {
           },
         ]
       }
+      contrats_travail: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date_debut: string
+          date_fin: string | null
+          devise: string
+          employe_id: string
+          id: string
+          organization_id: string
+          salaire_mensuel: number | null
+          statut: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date_debut: string
+          date_fin?: string | null
+          devise?: string
+          employe_id: string
+          id?: string
+          organization_id: string
+          salaire_mensuel?: number | null
+          statut?: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date_debut?: string
+          date_fin?: string | null
+          devise?: string
+          employe_id?: string
+          id?: string
+          organization_id?: string
+          salaire_mensuel?: number | null
+          statut?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contrats_travail_employe_id_fkey"
+            columns: ["employe_id"]
+            isOneToOne: false
+            referencedRelation: "employes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contrats_travail_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       def_transmissions: {
         Row: {
           avoir_id: string | null
@@ -1437,6 +1497,208 @@ export type Database = {
             columns: ["responsable_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employe_documents: {
+        Row: {
+          categorie: string | null
+          created_at: string
+          created_by: string | null
+          date_delivrance: string | null
+          date_expiration: string | null
+          employe_id: string
+          fichier_nom: string | null
+          fichier_path: string | null
+          id: string
+          numero: string | null
+          organization_id: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          categorie?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_delivrance?: string | null
+          date_expiration?: string | null
+          employe_id: string
+          fichier_nom?: string | null
+          fichier_path?: string | null
+          id?: string
+          numero?: string | null
+          organization_id: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          categorie?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_delivrance?: string | null
+          date_expiration?: string | null
+          employe_id?: string
+          fichier_nom?: string | null
+          fichier_path?: string | null
+          id?: string
+          numero?: string | null
+          organization_id?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employe_documents_employe_id_fkey"
+            columns: ["employe_id"]
+            isOneToOne: false
+            referencedRelation: "employes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employe_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date_embauche: string
+          date_sortie: string | null
+          department_id: string | null
+          email: string | null
+          id: string
+          matricule: string
+          motif_sortie: string | null
+          nom: string
+          organization_id: string
+          poste: string
+          prenom: string
+          statut: string
+          telephone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date_embauche: string
+          date_sortie?: string | null
+          department_id?: string | null
+          email?: string | null
+          id?: string
+          matricule: string
+          motif_sortie?: string | null
+          nom: string
+          organization_id: string
+          poste: string
+          prenom: string
+          statut?: string
+          telephone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date_embauche?: string
+          date_sortie?: string | null
+          department_id?: string | null
+          email?: string | null
+          id?: string
+          matricule?: string
+          motif_sortie?: string | null
+          nom?: string
+          organization_id?: string
+          poste?: string
+          prenom?: string
+          statut?: string
+          telephone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employes_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employes_personnel: {
+        Row: {
+          adresse: string | null
+          contact_urgence: string | null
+          created_at: string
+          created_by: string | null
+          date_naissance: string | null
+          devise: string
+          employe_id: string
+          numero_cnss: string | null
+          organization_id: string
+          salaire_base: number | null
+          updated_at: string
+        }
+        Insert: {
+          adresse?: string | null
+          contact_urgence?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_naissance?: string | null
+          devise?: string
+          employe_id: string
+          numero_cnss?: string | null
+          organization_id: string
+          salaire_base?: number | null
+          updated_at?: string
+        }
+        Update: {
+          adresse?: string | null
+          contact_urgence?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_naissance?: string | null
+          devise?: string
+          employe_id?: string
+          numero_cnss?: string | null
+          organization_id?: string
+          salaire_base?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employes_personnel_employe_id_fkey"
+            columns: ["employe_id"]
+            isOneToOne: true
+            referencedRelation: "employes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employes_personnel_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3880,6 +4142,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      alertes_rh: {
+        Args: { p_jours?: number; p_org: string }
+        Returns: {
+          date_expiration: string
+          employe_id: string
+          jours_restants: number
+          matricule: string
+          nom: string
+          type: string
+        }[]
+      }
       avoirs_correction: { Args: { p_facture: string }; Returns: number }
       calcul_taxes: { Args: { p_ht: number; p_taxes: Json }; Returns: number }
       can_edit_dossier: { Args: { p_dossier: string }; Returns: boolean }
@@ -4233,6 +4506,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      employe_peut_conduire: {
+        Args: { p_date?: string; p_employe: string }
+        Returns: boolean
+      }
       enregistrer_bon_commande: {
         Args: {
           p_bon?: string
@@ -4274,6 +4551,10 @@ export type Database = {
         }
         Returns: string
       }
+      enregistrer_sortie_employe: {
+        Args: { p_date: string; p_employe: string; p_motif: string }
+        Returns: string
+      }
       envoyer_devis: { Args: { p_devis: string }; Returns: Json }
       erreurs_recentes: {
         Args: { p_limite?: number }
@@ -4285,6 +4566,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      est_mon_employe: { Args: { p_employe: string }; Returns: boolean }
       facture_dossier: { Args: { p_facture: string }; Returns: string }
       facture_recalculer: {
         Args: { p_facture: string }
@@ -4415,6 +4697,10 @@ export type Database = {
         Returns: undefined
       }
       initialiser_permissions_phase3: {
+        Args: { p_org: string }
+        Returns: undefined
+      }
+      initialiser_permissions_rh: {
         Args: { p_org: string }
         Returns: undefined
       }
@@ -5119,6 +5405,9 @@ export type Database = {
         | "achats.write"
         | "achats.validate"
         | "fournisseurs.manage"
+        | "rh.read"
+        | "rh.write"
+        | "rh.personnel"
       app_role:
         | "admin_systeme"
         | "gerant"
@@ -5364,6 +5653,9 @@ export const Constants = {
         "achats.write",
         "achats.validate",
         "fournisseurs.manage",
+        "rh.read",
+        "rh.write",
+        "rh.personnel",
       ],
       app_role: [
         "admin_systeme",

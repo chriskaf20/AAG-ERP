@@ -52,6 +52,17 @@ le message affiché indique ce qui manque.
 - **Réception** : PV F-05/F-06 signé par le client, réserves avec date de levée et justificatif ;
   sans réponse du client, réception tacite après le délai paramétré.
 
+## Responsable RH (et gérant)
+
+- **Employés** : créer la fiche (matricule EMP-0001 attribué automatiquement), poste, département,
+  compte utilisateur lié (facultatif).
+- **Données sensibles** (salaire, CNSS, contrats, documents) : visibles uniquement par le gérant, la RH et la DAF ;
+  chaque employé voit sa propre fiche depuis « Mon profil ».
+- **Permis de conduire et aptitude médicale** : date d'expiration obligatoire ; alerte en tête de la liste
+  30 jours avant l'échéance ; « Apte à conduire » exige les deux documents valides.
+- **Sortie** : date et motif, case de confirmation ; la fiche est close, les contrats terminés, les rôles
+  retirés et la connexion bloquée. Une réembauche crée une nouvelle fiche.
+
 ## Agent terrain (téléphone)
 
 - **Mes missions** : seulement les missions où vous êtes affecté, celles du jour en premier.

@@ -53,6 +53,9 @@ export const PERMISSIONS = [
   "achats.write",
   "achats.validate",
   "fournisseurs.manage",
+  "rh.read",
+  "rh.write",
+  "rh.personnel",
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -79,8 +82,9 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     "factures.read", "factures.write", "paiements.write", "normalisation.write",
     "marges.read", "services.manage",
     "admin.users", "admin.settings", "audit.read", "reports.read",
+    "rh.read", "rh.write", "rh.personnel",
   ],
-  associe: ["marges.read", "reports.read"],
+  associe: ["marges.read", "reports.read", "rh.read"],
   directeur_commercial: [
     ...PERMISSIONS_MISSION,
     "dossiers.read_all", "dossiers.create", "dossiers.verify",
@@ -91,13 +95,13 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     ...PERMISSIONS_EXECUTION, ...PERMISSIONS_ACHATS,
     "dossiers.read_all", "dossiers.create", "dossiers.verify",
     "clients.read", "clients.write", "devis.read", "devis.write",
-    "marges.read", "reports.read",
+    "marges.read", "reports.read", "rh.read",
   ],
   daf: [
     ...PERMISSIONS_MISSION, "achats.read",
     "dossiers.read_all", "clients.read", "devis.read",
     "factures.read", "factures.write", "paiements.write", "normalisation.write",
-    "marges.read", "audit.read", "reports.read",
+    "marges.read", "audit.read", "reports.read", "rh.read", "rh.personnel",
   ],
   responsable_departement: [
     ...PERMISSIONS_EXECUTION,
@@ -112,7 +116,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     "factures.read", "marges.read",
   ],
   acheteur: ["dossiers.read_dept", "clients.read", ...PERMISSIONS_MISSION, ...PERMISSIONS_ACHATS],
-  responsable_rh: ["dossiers.read_dept", "clients.read", ...PERMISSIONS_MISSION],
+  responsable_rh: ["dossiers.read_dept", "clients.read", ...PERMISSIONS_MISSION, "rh.read", "rh.write", "rh.personnel"],
   agent_terrain: ["dossiers.read_assigned", ...PERMISSIONS_MISSION],
   client: [],
 }
