@@ -37,7 +37,8 @@ export async function definirMotDePasse(_: EtatAction, fd: FormData): Promise<Et
   const { error } = await supabase.auth.updateUser({ password: v.data.motDePasse })
   if (error) return { message: "Mot de passe refusé. Choisissez un autre mot de passe." }
   // Le mot de passe choisi à l'invitation vaut changement de première connexion
-  await supabase.rpc("mot_de_passe_change")
+  const { error: confirmation } = await supabase.rpc("mot_de_passe_change")
+  if (confirmation) return { message: "Le changement du mot de passe n’a pas été confirmé. Réessayez." }
   await supabase.auth.refreshSession()
   const jar = await cookies()
   jar.set(SESSION_INVITEE, "", { path: "/auth/invitation", maxAge: 0 })

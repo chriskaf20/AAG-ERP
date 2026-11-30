@@ -5052,6 +5052,17 @@ export type Database = {
         }
         Returns: string
       }
+      preparer_creation_compte: {
+        Args: {
+          p_departement: string
+          p_email: string
+          p_fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
+          p_nom: string
+          p_org: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+        }
+        Returns: string
+      }
       preparer_invitation: {
         Args: {
           p_departement: string

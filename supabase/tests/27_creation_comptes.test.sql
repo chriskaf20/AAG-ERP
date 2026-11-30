@@ -1,0 +1,62 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(24);
+create temp table _creation(cle text primary key,id uuid);
+grant all on _creation to authenticated;
+create function pg_temp.org() returns uuid language sql as $$select 'a0000000-0000-4000-8000-000000000001'::uuid$$;
+create function pg_temp.acteur(n int,aal text default 'aal2') returns void language sql as $$
+ select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal',aal,
+  'sub','10000000-0000-4000-8000-'||lpad(n::text,12,'0'))::text,true);
+$$;
+create function pg_temp.preparer(mail text,roles public.app_role[],dept uuid default null,fonctions public.fonction_organigramme[] default '{}')
+returns uuid language sql as $$select public.preparer_creation_compte(pg_temp.org(),mail,'Compte de test',roles,dept,fonctions)$$;
+create function pg_temp.id(c text) returns uuid language sql as $$select id from _creation where cle=c$$;
+
+set local role authenticated;
+select pg_temp.acteur(11);
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{agent_terrain}')$$,'42501',null,'administration requise');
+select pg_temp.acteur(2,'aal1');
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{agent_terrain}')$$,'42501',null,'2FA requise pour le gérant');
+select pg_temp.acteur(2);
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{acheteur,super_admin}')$$,'42501',null,'rôle supplémentaire protégé');
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{agent_terrain,admin_systeme}')$$,'42501',null,'administrateur système réservé');
+select throws_ok($$select pg_temp.preparer('manuel@example.com','{agent_terrain}')$$,'23514',null,'domaine interne requis');
+select throws_ok($$select pg_temp.preparer('manuel@example.com','{client,gerant}')$$,'23514',null,'client exclusif');
+select throws_ok($$select pg_temp.preparer('manuel@example.com','{client}',null,'{chauffeur}')$$,'23514',null,'client sans fonctions internes');
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{acheteur}')$$,'23514',null,'département requis même pour un rôle supplémentaire');
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{acheteur}','d0000000-0000-4000-8000-000000009999')$$,'23514',null,'département hors périmètre refusé');
+insert into _creation values ('agent',pg_temp.preparer('Manuel@atlasafricagroup.com','{agent_terrain,acheteur}',
+  'd0000000-0000-4000-8000-00000000000b','{chauffeur}'));
+insert into _creation values ('client',pg_temp.preparer('client-manuel@example.com','{client}'));
+reset role;
+select set_config('request.jwt.claims','{}',true);
+select throws_ok($$insert into auth.users(id,email,encrypted_password,raw_user_meta_data)
+ values(pg_temp.id('agent'),'autre@example.com','verificateur-test','{"atlas_creation":true}')$$,'23514',null,'compte et demande doivent porter la même adresse');
+select ok(not exists(select from public.profiles where id=pg_temp.id('agent')),'une création refusée ne laisse pas de profil');
+insert into auth.users(id,email,encrypted_password,email_confirmed_at,raw_user_meta_data)
+ values(pg_temp.id('agent'),'manuel@atlasafricagroup.com','verificateur-temporaire-fictif',now(),'{"atlas_creation":true}'),
+ (pg_temp.id('client'),'client-manuel@example.com','verificateur-temporaire-fictif',now(),'{"atlas_creation":true}');
+select is((select nom_complet from public.profiles where id=pg_temp.id('agent')),'Compte de test','profil créé dans la transaction Auth');
+select is((select organization_id from public.profiles where id=pg_temp.id('agent')),pg_temp.org(),'organisation réservée');
+select is((select count(*)::int from public.user_roles where user_id=pg_temp.id('agent')),2,'deux rôles dès la création');
+select is((select department_id from public.user_roles where user_id=pg_temp.id('agent') and role='acheteur'),
+  'd0000000-0000-4000-8000-00000000000b'::uuid,'rattachement du rôle acheteur');
+select is((select fonctions::text from public.fonctions_membres where user_id=pg_temp.id('agent')),'{chauffeur}','fonction de l’organigramme');
+select is((select role::text from public.user_roles where user_id=pg_temp.id('client')),'client','compte portail externe créé');
+select ok((select invited_at is null and email_confirmed_at is not null from auth.users where id=pg_temp.id('agent')),'compte confirmé sans invitation');
+set local role authenticated;
+select pg_temp.acteur(2);
+select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{agent_terrain}')$$,'23505',null,'le rejeu ne remplace pas un compte existant');
+select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',pg_temp.id('agent'),'aal','aal1')::text,true);
+select ok(public.compte_restreint() and cardinality(public.mes_permissions(pg_temp.org()))=0,'première connexion restreinte');
+select throws_ok($$select public.mot_de_passe_change()$$,'23514',null,'le compte reste restreint avant le remplacement réel');
+reset role;
+-- Supabase Auth écrit le nouveau vérificateur après avoir accepté le mot de passe personnel.
+update auth.users set encrypted_password='verificateur-personnel-fictif' where id=pg_temp.id('agent');
+set local role authenticated;
+select lives_ok($$select public.mot_de_passe_change()$$,'changement confirmé par le titulaire');
+select ok(not public.compte_restreint() and public.has_permission(pg_temp.org(),'missions.report'),'permissions du membre après changement');
+select lives_ok($$select public.mot_de_passe_change()$$,'confirmation idempotente');
+select * from finish();
+rollback;

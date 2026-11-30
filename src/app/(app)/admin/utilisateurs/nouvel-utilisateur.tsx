@@ -38,14 +38,14 @@ export function NouvelUtilisateur({
   return (
     <>
       <Button size="sm" onClick={() => setOuvert(true)}>
-        <UserPlusIcon /> Inviter un utilisateur
+        <UserPlusIcon /> Ajouter un utilisateur
       </Button>
       <Dialog open={ouvert} onOpenChange={setOuvert}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           {etat?.ok ? (
             <>
               <DialogHeader>
-                <DialogTitle>Invitation envoyée</DialogTitle>
+                <DialogTitle>Utilisateur ajouté</DialogTitle>
                 <DialogDescription>{etat.message}</DialogDescription>
               </DialogHeader>
               <DialogFooter><Button onClick={() => window.location.reload()}>Terminer</Button></DialogFooter>
@@ -60,17 +60,17 @@ export function NouvelUtilisateur({
               noValidate
             >
               <DialogHeader>
-                <DialogTitle>Inviter un utilisateur</DialogTitle>
+                <DialogTitle>Ajouter un utilisateur</DialogTitle>
                 <DialogDescription>
-                  La personne recevra un lien pour activer son compte et choisir son mot de passe. Comptes internes :
-                  adresse @atlasafricagroup.com obligatoire ; le rôle client accepte toute adresse.
+                  La personne se connectera avec son adresse et le mot de passe temporaire que vous lui communiquerez.
+                  Elle devra le remplacer dès sa première connexion.
                 </DialogDescription>
               </DialogHeader>
               <FieldGroup className="py-4">
                 {!serviceRoleOk && (
                   <Alert variant="destructive">
                     <AlertDescription>
-                      SUPABASE_SERVICE_ROLE_KEY absente de la configuration serveur : invitation impossible.
+                      La création de comptes est indisponible. Vérifiez la configuration serveur.
                     </AlertDescription>
                   </Alert>
                 )}
@@ -88,6 +88,11 @@ export function NouvelUtilisateur({
                   <FieldLabel htmlFor="u-email">Email</FieldLabel>
                   <Input id="u-email" name="email" type="email" inputMode="email" />
                   <FieldError>{err.email?.[0]}</FieldError>
+                </Field>
+                <Field data-invalid={!!err.password}>
+                  <FieldLabel htmlFor="u-password">Mot de passe temporaire (12 caractères minimum)</FieldLabel>
+                  <Input id="u-password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required />
+                  <FieldError>{err.password?.[0]}</FieldError>
                 </Field>
                 {role !== "client" && <ChoixFonctions />}
                 <Field>
@@ -151,7 +156,7 @@ export function NouvelUtilisateur({
                   Annuler
                 </Button>
                 <Button type="submit" disabled={enCours || !serviceRoleOk || !role}>
-                  {enCours ? "Envoi…" : "Envoyer l’invitation"}
+                  {enCours ? "Création…" : "Créer le compte"}
                 </Button>
               </DialogFooter>
             </form>

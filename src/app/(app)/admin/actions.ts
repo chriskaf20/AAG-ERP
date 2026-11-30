@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { messageErreur, nul, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
+import { creerCompteAvecMotDePasse } from "@/lib/creation-compte"
 import { lireFonctions } from "@/lib/organigramme"
 import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { organisationSchema } from "@/lib/schemas"
@@ -15,7 +16,8 @@ const roleSchema = z.enum(ROLES as [AppRole, ...AppRole[]])
 const nouvelUtilisateur = z.object({
   email: z.email("Email invalide").max(254),
   nom_complet: z.string().trim().min(2, "Nom requis").max(150),
-  fonction: z.string().trim().optional(),
+  password: z.string().min(12, "12 caractères minimum").refine(
+    (v) => new TextEncoder().encode(v).length <= 72, "72 octets maximum"),
   role: roleSchema,
   department_id: z.uuid().nullable(),
 })
@@ -28,7 +30,7 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const parsed = nouvelUtilisateur.safeParse({
     email: fd.get("email"),
     nom_complet: fd.get("nom_complet"),
-    fonction: fd.get("fonction") ?? undefined,
+    password: fd.get("password"),
     role: fd.get("role"),
     department_id: fd.get("department_id") || null,
   })
@@ -63,33 +65,15 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   }
 
   const email = u.email.toLowerCase()
-  const { data: invitation, error: preparation } = await ctx.supabase.rpc("preparer_invitation_fonctions", {
-    p_fonctions: fonctions,
-    p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_fonction: nul(u.fonction || null), p_role: u.role,
-    p_departement: nul(ROLES_DEPARTEMENT.includes(u.role) ? u.department_id : null),
-  })
-  if (preparation || !invitation) return { message: messageErreur(preparation) }
-
-  const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { data: { atlas_invitation: invitation } })
-  if (error || !data.user) return { message: messageErreur(error) }
-
-  const rattachement = await admin.rpc("invitation_rattachee", { p_invitation: invitation, p_user: data.user.id })
-  if (rattachement.error || !rattachement.data) {
-    return { message: "Le rôle n’a pas été confirmé. Vérifiez le rattachement avant de renvoyer l’invitation." }
-  }
-  // Rôles supplémentaires : insérés au nom de l'administrateur (RLS, règles en base, audit)
-  const autres = roles.filter((r) => r !== u.role)
-  if (autres.length) {
-    const { error: errRoles } = await ctx.supabase.from("user_roles").insert(autres.map((r) => ({
-      organization_id: ctx.organisation.id, user_id: data.user.id, role: r,
-      department_id: ROLES_DEPARTEMENT.includes(r) ? u.department_id : null,
-    })))
-    if (errRoles) return { message: `Invitation envoyée, mais rôles supplémentaires refusés : ${messageErreur(errRoles)}` }
-  }
+  const resultat = await creerCompteAvecMotDePasse(ctx.supabase, admin.auth.admin, {
+    p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_roles: roles,
+    p_departement: nul(u.department_id), p_fonctions: fonctions,
+  }, u.password)
+  if (!resultat.ok) return resultat
 
   revalidatePath("/admin/utilisateurs")
   revalidatePath("/admin/roles")
-  return { ok: true, message: `Invitation envoyée à ${email}.` }
+  return resultat
 }
 
 export async function modifierProfil(userId: string, _: EtatAction, fd: FormData): Promise<EtatAction> {

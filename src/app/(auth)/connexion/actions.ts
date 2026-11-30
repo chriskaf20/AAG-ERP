@@ -33,6 +33,12 @@ export async function seConnecter(_: EtatAction, fd: FormData): Promise<EtatActi
     return { message: "Email ou mot de passe incorrect" }
   }
   await effacerEssais(`connexion:email:${email}`)
+  const { data: changementRequis, error: verification } = await supabase.rpc("compte_restreint")
+  if (verification) {
+    await supabase.auth.signOut({ scope: "local" })
+    return { message: "Impossible de vérifier le compte. Réessayez dans un instant." }
+  }
+  if (changementRequis) redirect("/changer-mot-de-passe")
   const suivant = fd.get("suivant")
   const cible = cheminSur(typeof suivant === "string" ? suivant : null)
   redirect(`/choisir-organisation?suivant=${encodeURIComponent(cible)}`)

@@ -19,9 +19,9 @@ le message affiché indique ce qui manque.
 - **Tableau de bord** : indicateurs, alertes, devis et bons de commande à valider.
 - **Dossiers** : valider la décision de vérification (F-02) pour passer un dossier en « Accepté ».
 - **Validation** : devis et bons de commande au-delà du seuil (Paramètres) attendent votre accord.
-- **Administration** : inviter un utilisateur, attribuer les rôles, désactiver un employé parti,
-  paramètres de l'entreprise (RCCM, NIF, Id. Nat., logo, TVA, seuil, acompte, garantie, taux CDF,
-  délai de réception tacite), journal d'audit, erreurs serveur.
+- Dans **Administration**, ajoutez un utilisateur avec un mot de passe temporaire, attribuez les rôles ou désactivez un employé parti.
+  Vous pouvez aussi y modifier les paramètres de l’entreprise (RCCM, NIF, Id. Nat., logo, TVA, seuil, acompte, garantie, taux CDF,
+  délai de réception tacite) et consulter le journal d’audit et les erreurs serveur.
 - Activer l'envoi réel des relances et des points d'avancement (Paramètres, mode « simulation » par défaut).
 
 ## Directeur commercial

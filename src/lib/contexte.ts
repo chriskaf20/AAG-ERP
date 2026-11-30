@@ -60,6 +60,7 @@ export const getContexte = cache(async (): Promise<Contexte> => {
   }
   const roles = c.roles ?? []
   const profil = c.profil
+  if (profil?.doit_changer_mot_de_passe) redirect("/changer-mot-de-passe")
   const organisation = c.organisation
   const perms = c.permissions
 

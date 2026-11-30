@@ -30,6 +30,9 @@ set local role authenticated;
 select pg_temp.en('20000000-0000-4000-8000-0000000000a1');
 select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 0,
           'mot de passe à changer : aucune permission');
+reset role;
+update auth.users set encrypted_password='verificateur-personnel-fictif' where id='20000000-0000-4000-8000-0000000000a1';
+set local role authenticated;
 select public.mot_de_passe_change();
 select ok(not (select doit_changer_mot_de_passe from public.profiles where id = auth.uid()), 'mot de passe changé : drapeau levé');
 
