@@ -34,7 +34,7 @@ const COMPTES: [string, AppRole[]][] = [
   ["resp.dossier", ["responsable_dossier"]],
   ["acheteur", ["acheteur"]],
   ["rh", ["responsable_rh"]],
-  ["agent", ["agent_terrain"]],
+  ["agent.terrain", ["agent_terrain"]],
   ["multi", ["responsable_dossier", "acheteur"]],
   ["multi.direction", ["gerant", "admin_systeme"]],
   ["resp.sup", ["responsable_departement"]],

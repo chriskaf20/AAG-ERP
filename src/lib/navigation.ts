@@ -83,6 +83,7 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
         { titre: t("roles"), url: "/admin/roles", icone: "roles", permis: ["admin.users"] },
         { titre: t("parametres"), url: "/admin/parametres", icone: "parametres", permis: ["admin.settings"] },
         { titre: t("audit"), url: "/admin/audit", icone: "audit", permis: ["audit.read"] },
+        { titre: t("erreurs"), url: "/admin/erreurs", icone: "erreurs", permis: ["admin.settings"] },
       ],
     },
   ]
