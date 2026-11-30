@@ -54,6 +54,10 @@ export default async function TableauDeBord() {
   const bonsAValider = a(p, "achats.validate") ? await supabase.from("bons_commande")
     .select("id, objet, devise, total_ttc").eq("organization_id", orgId).eq("statut", "a_valider").order("created_at") : null
   if (bonsAValider?.error) throw bonsAValider.error
+  // Sauvegarde hors site : dernier téléchargement de l'archive par un gérant (alerte au-delà de 8 jours)
+  const sauvegarde = ctx.roles.includes("gerant")
+    ? ((await supabase.rpc("etat_sauvegardes")).data?.[0] ?? null)
+    : null
   const lit = aUne(p, ...LECTURE_DOSSIERS)
   type Cli = { raison_sociale: string } | null
   const acc = (brut ?? {}) as unknown as {
@@ -183,6 +187,28 @@ export default async function TableauDeBord() {
         }
       />
       <PageBody>
+        {sauvegarde && (
+          <Section>
+            <Card className={sauvegarde.jours_sans_telechargement === null || sauvegarde.jours_sans_telechargement > 8 ? "border-destructive/50" : undefined}>
+              <CardHeader>
+                <CardTitle>Sauvegarde hors site</CardTitle>
+                <CardDescription>
+                  {sauvegarde.dernier_telechargement
+                    ? `Dernier téléchargement de l’archive : ${formatDateHeure(sauvegarde.dernier_telechargement)}`
+                    : "L’archive hebdomadaire n’a encore jamais été téléchargée."}
+                  {(sauvegarde.jours_sans_telechargement ?? 0) > 8 && " Plus de 8 jours sans copie hors site : téléchargez-la et rangez-la dans le Drive."}
+                </CardDescription>
+              </CardHeader>
+              {sauvegarde.derniere_archive && (
+                <CardContent className="text-sm">
+                  <a className="underline" href={`/sauvegardes/${sauvegarde.derniere_archive}`}>
+                    Télécharger l’archive du {formatDate(sauvegarde.derniere_archive)}
+                  </a>
+                </CardContent>
+              )}
+            </Card>
+          </Section>
+        )}
         {cartes.length > 0 && <SectionCards cartes={cartes.slice(0, 8)} />}
         {ind && <SectionCards cartes={cartesIndicateurs(ind)} />}
 

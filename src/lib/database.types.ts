@@ -4551,6 +4551,10 @@ export type Database = {
         }
         Returns: string
       }
+      enregistrer_sauvegarde: {
+        Args: { p_chemin: string; p_jour: string; p_taille: number }
+        Returns: undefined
+      }
       enregistrer_sortie_employe: {
         Args: { p_date: string; p_employe: string; p_motif: string }
         Returns: string
@@ -4566,7 +4570,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      est_gerant: { Args: never; Returns: boolean }
       est_mon_employe: { Args: { p_employe: string }; Returns: boolean }
+      etat_sauvegardes: {
+        Args: never
+        Returns: {
+          dernier_telechargement: string
+          derniere_archive: string
+          jours_sans_telechargement: number
+        }[]
+      }
       facture_dossier: { Args: { p_facture: string }; Returns: string }
       facture_recalculer: {
         Args: { p_facture: string }
@@ -5231,6 +5244,7 @@ export type Database = {
         Returns: boolean
       }
       taches_quotidiennes: { Args: never; Returns: Json }
+      telecharger_sauvegarde: { Args: { p_jour: string }; Returns: string }
       transition_bon_commande: {
         Args: {
           p_action: string

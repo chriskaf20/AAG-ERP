@@ -1,15 +1,15 @@
 // Sauvegarde hebdomadaire (cron) : export JSON de toutes les tables du schéma public,
 // des comptes (id, email, rôles techniques) et de l'inventaire Storage, dans le bucket privé
 // « sauvegardes » (dossier AAAA-MM-JJ). Conserve les 12 dernières sauvegardes.
-// Copie hors site : un fichier unique atlas-AAAA-MM-JJ.json.gz, dont le lien de téléchargement
-// (valable 7 jours) est envoyé par email aux gérants (Resend), à ranger dans le Drive de l'entreprise.
+// Copie hors site : un fichier unique atlas-AAAA-MM-JJ.json.gz, dont le lien (page de l'ERP réservée au
+// gérant, téléchargement enregistré) est envoyé par email aux gérants, à ranger dans le Drive de l'entreprise.
 // Appelée par pg_cron (pg_net) avec l'en-tête x-cron-secret.
 import { createClient } from "jsr:@supabase/supabase-js@2"
 import postgres from "npm:postgres@3.4.5"
 
 const CONSERVER = 12
-const LIEN_JOURS = 7
 const FROM = Deno.env.get("RESEND_FROM") ?? "facturation@atlasafricagroup.com"
+const APP_URL = Deno.env.get("APP_URL") ?? "https://aag-erp.vercel.app"
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get("CRON_SECRET")
@@ -53,6 +53,8 @@ Deno.serve(async (req) => {
       .from("sauvegardes")
       .upload(archive, new Blob([gz], { type: "application/gzip" }), { upsert: true, contentType: "application/gzip" })
     if (errArchive) throw new Error(`${archive} : ${errArchive.message}`)
+    const { error: errRegistre } = await db.rpc("enregistrer_sauvegarde", { p_jour: jour, p_chemin: archive, p_taille: gz.byteLength })
+    if (errRegistre) throw new Error(`registre : ${errRegistre.message}`)
     const envoi = await envoyerLien(db, sql, archive, gz.byteLength)
 
     // Rotation : on garde les CONSERVER sauvegardes les plus récentes.
@@ -85,10 +87,9 @@ async function vider(db: ReturnType<typeof createClient>, dossier: string) {
   }
 }
 
-/** Lien signé (7 jours) envoyé aux gérants actifs ; sans clé Resend, le lien est seulement journalisé. */
-async function envoyerLien(db: ReturnType<typeof createClient>, sql: ReturnType<typeof postgres>, archive: string, taille: number) {
-  const { data: lien, error } = await db.storage.from("sauvegardes").createSignedUrl(archive, LIEN_JOURS * 86400, { download: true })
-  if (error || !lien) return `lien impossible : ${error?.message}`
+/** Lien vers l'ERP (connexion + 2FA, téléchargement enregistré) envoyé aux gérants actifs. */
+async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType<typeof postgres>, archive: string, taille: number) {
+  const lien = { signedUrl: `${APP_URL}/sauvegardes/${archive.slice(0, 10)}` }
   const gerants = await sql<{ email: string }[]>`
     select distinct u.email from public.user_roles r join auth.users u on u.id = r.user_id
      join public.profiles p on p.id = u.id
@@ -108,7 +109,7 @@ async function envoyerLien(db: ReturnType<typeof createClient>, sql: ReturnType<
       to: gerants.map((g) => g.email),
       subject: `Sauvegarde hebdomadaire de l'ERP — ${archive.slice(0, 10)}`,
       html: `<p>La sauvegarde hebdomadaire de l'ERP est prête (${mo} Mo).</p>
-<p><a href="${lien.signedUrl}">Télécharger la sauvegarde</a> — lien valable ${LIEN_JOURS} jours.</p>
+<p><a href="${lien.signedUrl}">Télécharger la sauvegarde</a> (connexion à l'ERP et code de double authentification demandés).</p>
 <p>Enregistrez le fichier dans le dossier « Sauvegardes ERP » du Google Drive de l'entreprise.
 Il contient des données confidentielles : ne le transférez pas.</p>`,
     }),
