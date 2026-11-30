@@ -1,6 +1,8 @@
 "use client"
 
 import { Champ, FormulaireOperation } from "@/components/formulaire-operation"
+import { ChoixFonctions } from "@/components/choix-fonctions"
+import type { Fonction } from "@/lib/organigramme"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useAction } from "@/hooks/use-action"
@@ -23,7 +25,8 @@ export const TYPES_CONTRAT: Record<string, string> = {
   cdi: "CDI", cdd: "CDD", stage: "Stage", journalier: "Journalier", consultant: "Consultant",
 }
 
-export function FormulaireEmploye({ employe: e, departements, comptes }: {
+export function FormulaireEmploye({ employe: e, departements, comptes, fonctions = [] }: {
+  fonctions?: Fonction[]
   employe?: Pick<Tables<"employes">, "id" | "nom" | "prenom" | "poste" | "department_id" | "telephone" | "email" | "date_embauche" | "user_id">
   departements: { id: string; code: string; nom: string }[]
   comptes: Option[]
@@ -33,8 +36,8 @@ export function FormulaireEmploye({ employe: e, departements, comptes }: {
       <div className="grid gap-3 sm:grid-cols-2">
         <Champ nom="Prénom"><Input name="prenom" required maxLength={100} defaultValue={e?.prenom} /></Champ>
         <Champ nom="Nom"><Input name="nom" required maxLength={100} defaultValue={e?.nom} /></Champ>
-        <Champ nom="Poste"><Input name="poste" required maxLength={150} defaultValue={e?.poste} /></Champ>
-        <Champ nom="Département">
+        <Champ nom="Poste principal"><Input name="poste" maxLength={150} defaultValue={e?.poste} placeholder="À défaut, première fonction choisie" /></Champ>
+        <Champ nom="Département principal">
           <NativeSelect name="department_id" defaultValue={e?.department_id ?? ""} className="w-full">
             <NativeSelectOption value="">—</NativeSelectOption>
             {departements.map((d) => <NativeSelectOption key={d.id} value={d.id}>{d.code} — {d.nom}</NativeSelectOption>)}
@@ -50,6 +53,8 @@ export function FormulaireEmploye({ employe: e, departements, comptes }: {
           </NativeSelect>
         </Champ>
       </div>
+      <input type="hidden" name="fonctions_initiales" value={[...fonctions].sort().join(",")} />
+      <ChoixFonctions key={fonctions.join(",")} selection={fonctions} />
     </FormulaireOperation>
   )
 }

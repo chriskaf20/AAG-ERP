@@ -6,15 +6,19 @@ import { toast } from "sonner"
 import { PlusIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ChoixFonctions } from "@/components/choix-fonctions"
+import { FormulaireOperation } from "@/components/formulaire-operation"
+import { libelleFonctions, type Fonction } from "@/lib/organigramme"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
-import { ajouterRole, retirerRole } from "../actions"
+import { ajouterRole, definirFonctions, retirerRole } from "../actions"
 
 type Utilisateur = {
   id: string
   nom: string
   email: string
+  fonctions: Fonction[]
   roles: { id: string; role: string; dept: string | null }[]
 }
 
@@ -67,6 +71,19 @@ function CarteUtilisateur({
         <CardDescription>{u.email}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
+        {!u.roles.some((r) => r.role === "client") && (
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">
+              {libelleFonctions(u.fonctions, { avecDepartement: true }) || "Attribuer des fonctions"}
+            </summary>
+            <div className="pt-2">
+              <FormulaireOperation bouton="Enregistrer les fonctions" enregistrer={definirFonctions.bind(null, u.id)} reinitialiser={false}>
+                <ChoixFonctions key={u.fonctions.join(",")} selection={u.fonctions} />
+              </FormulaireOperation>
+            </div>
+          </details>
+        )}
+        <p className="text-sm font-medium">Rôles d’accès</p>
         <ul className="flex flex-wrap gap-1.5">
           {u.roles.map((r) => {
             const protege = r.role === "admin_systeme" && !peutAdmin

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { UserPlusIcon } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { ChoixFonctions } from "@/components/choix-fonctions"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -27,10 +28,10 @@ export function NouvelUtilisateur({
 }) {
   const t = useTranslations("roles")
   const [ouvert, setOuvert] = React.useState(false)
-  const [role, setRole] = React.useState<AppRole>("responsable_dossier")
+  const [role, setRole] = React.useState<AppRole | "">("")
   const [supplementaires, setSupplementaires] = React.useState<AppRole[]>([])
   const permis = (r: AppRole) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")
-  const besoinDepartement = [role, ...supplementaires].some((r) => ROLES_DEPARTEMENT.includes(r))
+  const besoinDepartement = [role, ...supplementaires].some((r) => r !== "" && ROLES_DEPARTEMENT.includes(r))
   const [etat, dispatch, enCours] = useActionState(creerUtilisateur, null)
   const err = etat?.erreurs ?? {}
 
@@ -40,7 +41,7 @@ export function NouvelUtilisateur({
         <UserPlusIcon /> Inviter un utilisateur
       </Button>
       <Dialog open={ouvert} onOpenChange={setOuvert}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           {etat?.ok ? (
             <>
               <DialogHeader>
@@ -88,12 +89,9 @@ export function NouvelUtilisateur({
                   <Input id="u-email" name="email" type="email" inputMode="email" />
                   <FieldError>{err.email?.[0]}</FieldError>
                 </Field>
+                {role !== "client" && <ChoixFonctions />}
                 <Field>
-                  <FieldLabel htmlFor="u-fonction">Fonction</FieldLabel>
-                  <Input id="u-fonction" name="fonction" />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="u-role">Rôle principal</FieldLabel>
+                  <FieldLabel htmlFor="u-role">Rôle d’accès principal</FieldLabel>
                   <NativeSelect
                     id="u-role"
                     name="role"
@@ -104,6 +102,7 @@ export function NouvelUtilisateur({
                     }}
                     className="w-full"
                   >
+                    <NativeSelectOption value="">Choisir un rôle d’accès…</NativeSelectOption>
                     {ROLES.filter(permis).map((r) => (
                       <NativeSelectOption key={r} value={r}>
                         {t(r)}
@@ -111,7 +110,7 @@ export function NouvelUtilisateur({
                     ))}
                   </NativeSelect>
                 </Field>
-                {role !== "client" && (
+                {role && role !== "client" && (
                   <Field>
                     <FieldLabel>Rôles supplémentaires</FieldLabel>
                     <div className="grid grid-cols-2 gap-1 text-sm">
@@ -151,7 +150,7 @@ export function NouvelUtilisateur({
                 <Button type="button" variant="outline" onClick={() => setOuvert(false)}>
                   Annuler
                 </Button>
-                <Button type="submit" disabled={enCours || !serviceRoleOk}>
+                <Button type="submit" disabled={enCours || !serviceRoleOk || !role}>
                   {enCours ? "Envoi…" : "Envoyer l’invitation"}
                 </Button>
               </DialogFooter>

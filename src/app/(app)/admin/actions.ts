@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { messageErreur, nul, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
+import { lireFonctions } from "@/lib/organigramme"
 import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { organisationSchema } from "@/lib/schemas"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -33,6 +34,8 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   })
   if (!parsed.success) return { erreurs: z.flattenError(parsed.error).fieldErrors }
   const u = parsed.data
+  const fonctions = lireFonctions(fd)
+  if (!fonctions || (u.role === "client" && fonctions.length)) return { message: "Fonctions invalides pour ce compte" }
   const supplementaires = z.array(roleSchema).safeParse(fd.getAll("roles_sup"))
   if (!supplementaires.success) return { message: "Rôle invalide" }
   const roles = [...new Set([u.role, ...supplementaires.data])]
@@ -60,7 +63,8 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   }
 
   const email = u.email.toLowerCase()
-  const { data: invitation, error: preparation } = await ctx.supabase.rpc("preparer_invitation", {
+  const { data: invitation, error: preparation } = await ctx.supabase.rpc("preparer_invitation_fonctions", {
+    p_fonctions: fonctions,
     p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_fonction: nul(u.fonction || null), p_role: u.role,
     p_departement: nul(ROLES_DEPARTEMENT.includes(u.role) ? u.department_id : null),
   })
@@ -104,6 +108,21 @@ export async function modifierProfil(userId: string, _: EtatAction, fd: FormData
   if (error) return { message: messageErreur(error) }
   revalidatePath("/admin/utilisateurs")
   return { ok: true, message: "Profil enregistré" }
+}
+
+export async function definirFonctions(userId: string, fd: FormData): Promise<EtatAction> {
+  const { ctx, refus } = await autoriser("admin.users")
+  if (refus) return refus
+  const fonctions = lireFonctions(fd)
+  if (!fonctions || !z.uuid().safeParse(userId).success) return { message: "Sélection invalide" }
+  const { error } = await ctx.supabase.rpc("definir_fonctions_membre", {
+    p_org: ctx.organisation.id, p_user: userId, p_fonctions: fonctions,
+  })
+  if (error) return { message: messageErreur(error) }
+  revalidatePath("/admin/roles")
+  revalidatePath("/admin/utilisateurs")
+  revalidatePath("/rh", "layout")
+  return { ok: true, message: "Fonctions enregistrées" }
 }
 
 export async function ajouterRole(

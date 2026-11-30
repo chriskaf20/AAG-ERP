@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getContexte } from "@/lib/contexte"
+import { libelleFonctions } from "@/lib/organigramme"
 import { formatDate, formatMontant } from "@/lib/format"
 import { createAdminClient } from "@/lib/supabase/admin"
 import {
@@ -34,13 +35,17 @@ export default async function FicheEmploye({ params }: PageProps<"/rh/[id]">) {
   const gestion = ctx.permissions.includes("rh.write") && e.statut === "actif"
   const gestionSensible = gestion && ctx.permissions.includes("rh.personnel")
 
-  const [personnel, contrats, documents, peutConduire, comptes] = await Promise.all([
+  const [personnel, contrats, documents, peutConduire, comptes, affectation] = await Promise.all([
     sensible ? ctx.supabase.from("employes_personnel").select("*").eq("employe_id", id).maybeSingle() : null,
     sensible ? ctx.supabase.from("contrats_travail").select("*").eq("employe_id", id).order("date_debut", { ascending: false }) : null,
     sensible ? ctx.supabase.from("employe_documents").select("*").eq("employe_id", id).order("type").order("date_expiration", { ascending: false }) : null,
     ctx.supabase.rpc("employe_peut_conduire", { p_employe: id }),
     gestion ? ctx.supabase.from("user_roles").select("user_id, profiles(nom_complet, email)").eq("organization_id", ctx.organisation.id) : null,
+    e.user_id ? ctx.supabase.from("fonctions_membres").select("fonctions")
+      .eq("organization_id", ctx.organisation.id).eq("user_id", e.user_id).maybeSingle() : null,
   ])
+  if (affectation?.error) throw affectation.error
+  const fonctions = affectation?.data?.fonctions ?? e.fonctions ?? []
   const docs = documents?.data ?? []
   const admin = docs.some((d) => d.fichier_path) ? createAdminClient() : null
   const liens = new Map<string, string>()
@@ -77,10 +82,11 @@ export default async function FicheEmploye({ params }: PageProps<"/rh/[id]">) {
                 {[e.departments && `${e.departments.code} — ${e.departments.nom}`, e.telephone, e.email].filter(Boolean).join(" · ") || "—"}
               </p>
               <p>Embauché le {formatDate(e.date_embauche)}{e.motif_sortie ? ` · Motif de sortie : ${e.motif_sortie}` : ""}</p>
+              {fonctions.length > 0 && <p>Fonctions dans l’organigramme · {libelleFonctions(fonctions, { avecDepartement: true })}</p>}
               {gestion && (
                 <details>
                   <summary className="cursor-pointer">Modifier la fiche</summary>
-                  <div className="pt-3"><FormulaireEmploye employe={e} departements={ctx.departementsOrg} comptes={optionsComptes} /></div>
+                  <div className="pt-3"><FormulaireEmploye employe={e} departements={ctx.departementsOrg} comptes={optionsComptes} fonctions={fonctions} /></div>
                 </details>
               )}
             </CardContent>

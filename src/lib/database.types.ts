@@ -1572,6 +1572,9 @@ export type Database = {
           date_sortie: string | null
           department_id: string | null
           email: string | null
+          fonctions:
+            | Database["public"]["Enums"]["fonction_organigramme"][]
+            | null
           id: string
           matricule: string
           motif_sortie: string | null
@@ -1591,6 +1594,9 @@ export type Database = {
           date_sortie?: string | null
           department_id?: string | null
           email?: string | null
+          fonctions?:
+            | Database["public"]["Enums"]["fonction_organigramme"][]
+            | null
           id?: string
           matricule: string
           motif_sortie?: string | null
@@ -1610,6 +1616,9 @@ export type Database = {
           date_sortie?: string | null
           department_id?: string | null
           email?: string | null
+          fonctions?:
+            | Database["public"]["Enums"]["fonction_organigramme"][]
+            | null
           id?: string
           matricule?: string
           motif_sortie?: string | null
@@ -2028,6 +2037,51 @@ export type Database = {
           {
             foreignKeyName: "factures_remise_client_par_fkey"
             columns: ["remise_client_par"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fonctions_membres: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
+          id: string
+          organization_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
+          id?: string
+          organization_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          fonctions?: Database["public"]["Enums"]["fonction_organigramme"][]
+          id?: string
+          organization_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fonctions_membres_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fonctions_membres_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -4978,6 +5032,26 @@ export type Database = {
         Args: { p_actif: boolean; p_document: string; p_org: string }
         Returns: undefined
       }
+      definir_fonctions_membre: {
+        Args: {
+          p_fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
+          p_org: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      preparer_invitation_fonctions: {
+        Args: {
+          p_departement: string
+          p_email: string
+          p_fonction: string
+          p_fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
+          p_nom: string
+          p_org: string
+          p_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: string
+      }
       preparer_invitation: {
         Args: {
           p_departement: string
@@ -5511,6 +5585,33 @@ export type Database = {
         | "en_retard"
         | "annulee"
       facture_type: "acompte" | "solde" | "mensuelle"
+      fonction_organigramme:
+        | "associe"
+        | "gerant"
+        | "direction_commerciale"
+        | "direction_operations"
+        | "direction_financiere"
+        | "responsable_aff"
+        | "charge_affaires"
+        | "chef_projet"
+        | "expert_associe"
+        | "responsable_sup"
+        | "acheteur"
+        | "coordinateur_logistique"
+        | "responsable_transport"
+        | "chauffeur"
+        | "responsable_pef"
+        | "charge_rh"
+        | "superviseur_cleaning"
+        | "agent"
+        | "pilote_drone"
+        | "responsable_dig"
+        | "developpeur_web"
+        | "videaste"
+        | "gestionnaire_campagnes"
+        | "charge_regie"
+        | "expert_comptable"
+        | "conseil_juridique"
       incident_gravite: "faible" | "moyenne" | "elevee"
       incident_statut: "ouvert" | "en_traitement" | "clos"
       mission_statut: "planifiee" | "en_cours" | "terminee" | "annulee"
@@ -5766,6 +5867,34 @@ export const Constants = {
         "annulee",
       ],
       facture_type: ["acompte", "solde", "mensuelle"],
+      fonction_organigramme: [
+        "associe",
+        "gerant",
+        "direction_commerciale",
+        "direction_operations",
+        "direction_financiere",
+        "responsable_aff",
+        "charge_affaires",
+        "chef_projet",
+        "expert_associe",
+        "responsable_sup",
+        "acheteur",
+        "coordinateur_logistique",
+        "responsable_transport",
+        "chauffeur",
+        "responsable_pef",
+        "charge_rh",
+        "superviseur_cleaning",
+        "agent",
+        "pilote_drone",
+        "responsable_dig",
+        "developpeur_web",
+        "videaste",
+        "gestionnaire_campagnes",
+        "charge_regie",
+        "expert_comptable",
+        "conseil_juridique",
+      ],
       incident_gravite: ["faible", "moyenne", "elevee"],
       incident_statut: ["ouvert", "en_traitement", "clos"],
       mission_statut: ["planifiee", "en_cours", "terminee", "annulee"],

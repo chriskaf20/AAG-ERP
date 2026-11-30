@@ -6,6 +6,7 @@ import { z } from "zod"
 
 import { messageErreur, texte } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
+import { libelleFonctions, lireFonctions } from "@/lib/organigramme"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 const date = z.iso.date("Date invalide")
@@ -31,19 +32,27 @@ const fiche = z.object({
 export async function enregistrerEmploye(id: string | null, fd: FormData) {
   const { ctx, refus } = await autoriser("rh.write")
   if (refus) return refus
+  const fonctions = lireFonctions(fd)
+  if (!fonctions) return { message: "Fonction inconnue dans l’organigramme" }
   const v = fiche.safeParse({
-    nom: texte(fd, "nom"), prenom: texte(fd, "prenom"), poste: texte(fd, "poste"),
+    nom: texte(fd, "nom"), prenom: texte(fd, "prenom"), poste: texte(fd, "poste") || libelleFonctions(fonctions.slice(0, 1)),
     department_id: texte(fd, "department_id"), telephone: texte(fd, "telephone"), email: texte(fd, "email"),
     date_embauche: texte(fd, "date_embauche"), user_id: texte(fd, "user_id"),
   })
   if (!v.success) return { message: v.error.issues[0]?.message ?? "Fiche invalide" }
   if (id && !z.uuid().safeParse(id).success) return { message: "Employé introuvable" }
+  // Une modification du téléphone ou du poste conserve les attributions faites entre-temps dans Administration.
+  const initiales = fd.get("fonctions_initiales")
+  const changementFonctions = initiales !== null && initiales !== [...fonctions].sort().join(",")
+  const ficheAvecFonctions = { ...v.data, ...(changementFonctions ? { fonctions } : {}) }
   const requete = id
-    ? ctx.supabase.from("employes").update(v.data).eq("id", id).eq("organization_id", ctx.organisation.id)
-    : ctx.supabase.from("employes").insert({ ...v.data, organization_id: ctx.organisation.id, matricule: "" })
+    ? ctx.supabase.from("employes").update(ficheAvecFonctions).eq("id", id).eq("organization_id", ctx.organisation.id)
+    : ctx.supabase.from("employes").insert({ ...ficheAvecFonctions, organization_id: ctx.organisation.id, matricule: "" })
   const { data, error } = await requete.select("id, matricule").single()
   if (error) return { message: messageErreur(error) }
   revalider(data.id)
+  revalidatePath("/admin/roles")
+  revalidatePath("/admin/utilisateurs")
   return { ok: true, message: id ? "Fiche enregistrée" : `Employé ${data.matricule} créé` }
 }
 
