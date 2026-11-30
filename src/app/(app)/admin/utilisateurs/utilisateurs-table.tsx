@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { PencilIcon, SearchIcon, UserCheckIcon, UserXIcon } from "lucide-react"
+import { KeyRoundIcon, PencilIcon, SearchIcon, UserCheckIcon, UserXIcon } from "lucide-react"
 
 import { colonnes, DataTable } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useFormAction } from "@/hooks/use-form-action"
-import { changerAcces, modifierProfil } from "../actions"
+import { changerAcces, forcerReinitialisation, modifierProfil } from "../actions"
 
 type Utilisateur = {
   id: string
@@ -32,6 +32,12 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
     const actif = u.desactive
     if (!actif && !window.confirm(`Désactiver ${u.nom} ? La connexion sera bloquée ; l’historique est conservé.`)) return
     const r = await changerAcces(u.id, actif)
+    if (r?.ok) toast.success(r.message)
+    else if (r?.message) toast.error(r.message)
+  }, [])
+  const reinitialiser = React.useCallback(async (u: Utilisateur) => {
+    if (!window.confirm(`Exiger un nouveau mot de passe pour ${u.nom} à sa prochaine connexion ?`)) return
+    const r = await forcerReinitialisation(u.id)
     if (r?.ok) toast.success(r.message)
     else if (r?.message) toast.error(r.message)
   }, [])
@@ -74,6 +80,10 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
                 <PencilIcon />
                 <span className="sr-only">Modifier {row.original.nom}</span>
               </Button>
+              <Button variant="ghost" size="icon-sm" onClick={() => reinitialiser(row.original)}>
+                <KeyRoundIcon />
+                <span className="sr-only">Réinitialiser le mot de passe de {row.original.nom}</span>
+              </Button>
               <Button variant="ghost" size="icon-sm" onClick={() => basculer(row.original)}>
                 {row.original.desactive ? <UserCheckIcon /> : <UserXIcon />}
                 <span className="sr-only">{row.original.desactive ? "Réactiver" : "Désactiver"} {row.original.nom}</span>
@@ -82,7 +92,7 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
           ),
         }),
       ]),
-    [basculer]
+    [basculer, reinitialiser]
   )
 
   const filtres = utilisateurs.filter((u) => {

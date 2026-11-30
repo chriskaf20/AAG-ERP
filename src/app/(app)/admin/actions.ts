@@ -33,11 +33,23 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   })
   if (!parsed.success) return { erreurs: z.flattenError(parsed.error).fieldErrors }
   const u = parsed.data
-  if (ROLES_DEPARTEMENT.includes(u.role) && !u.department_id) {
+  const supplementaires = z.array(roleSchema).safeParse(fd.getAll("roles_sup"))
+  if (!supplementaires.success) return { message: "Rôle invalide" }
+  const roles = [...new Set([u.role, ...supplementaires.data])]
+  if (roles.includes("client") && roles.length > 1) {
+    return { message: "Un compte client ne peut cumuler aucun rôle interne" }
+  }
+  if (!roles.includes("client") && !/@atlasafricagroup.com$/i.test(u.email) && !/@atlas-erp.test$/i.test(u.email)) {
+    return { erreurs: { email: ["Compte interne : adresse @atlasafricagroup.com obligatoire"] } }
+  }
+  if (roles.some((r) => ROLES_DEPARTEMENT.includes(r)) && !u.department_id) {
     return { erreurs: { department_id: ["Département requis pour ce rôle"] } }
   }
-  if (u.role === "admin_systeme" && !ctx.roles.includes("admin_systeme")) {
+  if (roles.includes("admin_systeme") && !ctx.roles.includes("admin_systeme")) {
     return { message: "Seul un administrateur système peut attribuer ce rôle" }
+  }
+  if (roles.includes("super_admin") && !ctx.roles.includes("super_admin")) {
+    return { message: "Seul un super administrateur peut attribuer ce rôle" }
   }
 
   let admin
@@ -60,6 +72,15 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const rattachement = await admin.rpc("invitation_rattachee", { p_invitation: invitation, p_user: data.user.id })
   if (rattachement.error || !rattachement.data) {
     return { message: "Le rôle n’a pas été confirmé. Vérifiez le rattachement avant de renvoyer l’invitation." }
+  }
+  // Rôles supplémentaires : insérés au nom de l'administrateur (RLS, règles en base, audit)
+  const autres = roles.filter((r) => r !== u.role)
+  if (autres.length) {
+    const { error: errRoles } = await ctx.supabase.from("user_roles").insert(autres.map((r) => ({
+      organization_id: ctx.organisation.id, user_id: data.user.id, role: r,
+      department_id: ROLES_DEPARTEMENT.includes(r) ? u.department_id : null,
+    })))
+    if (errRoles) return { message: `Invitation envoyée, mais rôles supplémentaires refusés : ${messageErreur(errRoles)}` }
   }
 
   revalidatePath("/admin/utilisateurs")
@@ -239,4 +260,23 @@ export async function changerAcces(userId: string, actif: boolean): Promise<Etat
   if (ban) return { message: messageErreur(ban) }
   revalidatePath("/admin/utilisateurs")
   return { ok: true, message: actif ? "Compte réactivé" : "Compte désactivé : la connexion est bloquée" }
+}
+
+/** Réinitialisation forcée : changement de mot de passe exigé à la prochaine connexion, lien envoyé par email. */
+export async function forcerReinitialisation(userId: string): Promise<EtatAction> {
+  const { ctx, refus } = await autoriser("admin.users")
+  if (refus) return refus
+  if (!z.uuid().safeParse(userId).success) return { message: "Utilisateur introuvable" }
+  const { error } = await ctx.supabase.rpc("forcer_reinitialisation", { p_user: userId })
+  if (error) return { message: messageErreur(error) }
+  const admin = createAdminClient()
+  const { data } = await admin.auth.admin.getUserById(userId)
+  let envoi = ""
+  if (data.user?.email) {
+    // Modèle « recovery » : lien vers /auth/recuperation (Site URL)
+    const { error: mail } = await admin.auth.resetPasswordForEmail(data.user.email)
+    envoi = mail ? " (email non envoyé : vérifiez le SMTP)" : " ; lien de réinitialisation envoyé par email"
+  }
+  revalidatePath("/admin/utilisateurs")
+  return { ok: true, message: `Changement de mot de passe exigé à la prochaine connexion${envoi}` }
 }

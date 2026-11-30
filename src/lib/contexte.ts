@@ -29,7 +29,7 @@ export type Contexte = {
 export const getSupabase = cache(createClient)
 
 /** Rôles soumis à la double authentification (TOTP). */
-export const ROLES_2FA: AppRole[] = ["gerant", "daf", "admin_systeme"]
+export const ROLES_2FA: AppRole[] = ["super_admin", "gerant", "daf", "admin_systeme"]
 
 /** Organisation active (cookie). L'appartenance est vérifiée par getContexte et la RLS. */
 export const getOrgId = cache(async () => (await cookies()).get(ORG_COOKIE)?.value ?? "")
@@ -40,6 +40,8 @@ export const getUserId = cache(async () => {
   const { data } = await supabase.auth.getClaims()
   const claims = data?.claims
   if (!claims?.sub) redirect("/connexion")
+  // Mot de passe à changer : aucune page ni action avant le changement
+  if (claims.doit_changer_mot_de_passe === true) redirect("/changer-mot-de-passe")
   return { id: claims.sub, email: (claims.email as string | undefined) ?? "", aal: (claims.aal as string | undefined) ?? "aal1" }
 })
 

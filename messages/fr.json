@@ -67,6 +67,7 @@
     "classe_sans_suite": "Classé sans suite"
   },
   "roles": {
+    "super_admin": "Super administrateur",
     "admin_systeme": "Administrateur système",
     "gerant": "Gérant",
     "associe": "Associé",

@@ -4,6 +4,7 @@ export type AppRole = Enums<"app_role">
 export type DossierStatut = Enums<"dossier_statut">
 
 export const ROLES: AppRole[] = [
+  "super_admin",
   "admin_systeme",
   "gerant",
   "associe",
@@ -73,6 +74,8 @@ const PERMISSIONS_MISSION = ["missions.read_assigned", "missions.report"] as con
 const PERMISSIONS_EXECUTION = [...PERMISSIONS_MISSION, "execution.write", "reception.write"] as const
 
 export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
+  // Compte propriétaire : toutes les permissions (effectives seulement en 2FA)
+  super_admin: PERMISSIONS,
   admin_systeme: ["admin.users", "admin.settings", "audit.read"],
   gerant: [
     ...PERMISSIONS_EXECUTION, ...PERMISSIONS_ACHATS, "achats.validate",

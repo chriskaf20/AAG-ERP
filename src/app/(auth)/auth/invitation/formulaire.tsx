@@ -11,7 +11,7 @@ export function FormulaireInvitation({ jeton }: { jeton?: string }) {
   return <form action={action} className="grid gap-3">
     {jeton ? <input type="hidden" name="token_hash" value={jeton} /> : <>
       <Field><FieldLabel htmlFor="password">Mot de passe</FieldLabel>
-        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={6} maxLength={72} required />
+        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required />
       </Field>
       <Field><FieldLabel htmlFor="confirmation">Confirmer le mot de passe</FieldLabel>
         <Input id="confirmation" name="confirmation" type="password" autoComplete="new-password" required />

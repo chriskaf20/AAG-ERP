@@ -2778,6 +2778,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           desactive_le: string | null
+          doit_changer_mot_de_passe: boolean
           email: string | null
           fonction: string | null
           id: string
@@ -2790,6 +2791,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           desactive_le?: string | null
+          doit_changer_mot_de_passe?: boolean
           email?: string | null
           fonction?: string | null
           id: string
@@ -2802,6 +2804,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           desactive_le?: string | null
+          doit_changer_mot_de_passe?: boolean
           email?: string | null
           fonction?: string | null
           id?: string
@@ -4204,6 +4207,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      compte_restreint: { Args: never; Returns: boolean }
       confirmer_envoi_point: {
         Args: { p_erreur?: string; p_ok: boolean; p_point: string }
         Returns: undefined
@@ -4248,6 +4252,7 @@ export type Database = {
         }
         Returns: string
       }
+      custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       decider_f03: {
         Args: {
           p_dossier: string
@@ -4358,6 +4363,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      domaine_test_tolere: { Args: never; Returns: boolean }
       donnees_accueil: { Args: { p_org: string }; Returns: Json }
       dossier_appliquer_statut: {
         Args: {
@@ -4428,6 +4434,7 @@ export type Database = {
       }
       droits_dossier: { Args: { p_dossier: string }; Returns: Json }
       effacer_tentatives: { Args: { p_cle: string }; Returns: undefined }
+      email_interne_valide: { Args: { p_email: string }; Returns: boolean }
       emettre_avoir: {
         Args: {
           p_facture: string
@@ -4681,6 +4688,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      forcer_reinitialisation: { Args: { p_user: string }; Returns: undefined }
       generer_facture_solde: { Args: { p_dossier: string }; Returns: string }
       has_dept_role: {
         Args: {
@@ -4704,6 +4712,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_role_global: {
+        Args: { p_role: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
+      }
       initialiser_permissions: { Args: { p_org: string }; Returns: undefined }
       initialiser_permissions_achats: {
         Args: { p_org: string }
@@ -4714,6 +4726,10 @@ export type Database = {
         Returns: undefined
       }
       initialiser_permissions_rh: {
+        Args: { p_org: string }
+        Returns: undefined
+      }
+      initialiser_permissions_super_admin: {
         Args: { p_org: string }
         Returns: undefined
       }
@@ -4837,6 +4853,7 @@ export type Database = {
         Args: { p_dossier: string }
         Returns: number
       }
+      mot_de_passe_change: { Args: never; Returns: undefined }
       normaliser_facture: {
         Args: {
           p_code_def: string
@@ -5112,6 +5129,10 @@ export type Database = {
           p_perm: Database["public"]["Enums"]["app_permission"]
           p_role: Database["public"]["Enums"]["app_role"]
         }
+        Returns: boolean
+      }
+      role_effectif: {
+        Args: { p_role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
       signer_par_lien: {
@@ -5435,6 +5456,7 @@ export type Database = {
         | "responsable_rh"
         | "agent_terrain"
         | "client"
+        | "super_admin"
       avoir_nature: "geste_commercial" | "correction"
       canal_reception: "visite" | "appel" | "whatsapp" | "email" | "site_web"
       client_type: "entreprise" | "particulier"
@@ -5684,6 +5706,7 @@ export const Constants = {
         "responsable_rh",
         "agent_terrain",
         "client",
+        "super_admin",
       ],
       avoir_nature: ["geste_commercial", "correction"],
       canal_reception: ["visite", "appel", "whatsapp", "email", "site_web"],

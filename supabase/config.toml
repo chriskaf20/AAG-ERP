@@ -257,6 +257,10 @@ otp_expiry = 3600
 subject = "Invitation à l’ERP Atlas"
 content_path = "./supabase/templates/invitation.html"
 
+[auth.email.template.recovery]
+subject = "Réinitialisation de votre mot de passe — ERP Atlas"
+content_path = "./supabase/templates/recuperation.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true

@@ -3,12 +3,13 @@
 -- Prérequis (sinon le script s'arrête sans rien modifier) :
 --   1. Sauvegarde complète faite et vérifiée (docs/EXPLOITATION.md § Sauvegarde) ;
 --   2. Fichiers Storage vidés (clients, dossiers, terrain, rh) : npx tsx supabase/scripts/vider-storage.mts --confirmer ;
---   3. Au moins un compte réel (hors @atlas-erp.test) avec le rôle gérant, connexion testée.
+--   3. Au moins un dirigeant réel (@atlasafricagroup.com) gérant ou super_admin, connexion et 2FA testées.
 --
 -- Effet : supprime toutes les données de démo et de test, les comptes @atlas-erp.test,
 -- remet les compteurs à zéro (AAG, DEV, FAC, REC, AV, BC, CTR…).
 -- Conserve : structure, organisation et paramètres, départements, matrice des rôles,
--- catalogue de services, articles et emplacements de stock, fournisseurs, comptes réels.
+-- catalogue de services, articles et emplacements de stock, fournisseurs, comptes réels
+-- (dont le compte propriétaire super_admin). Fin de la tolérance des adresses @atlas-erp.test.
 --
 -- Exécution : SQL Editor Supabase (rôle postgres), tout le fichier d'un bloc.
 
@@ -45,12 +46,12 @@ begin
     select 1
       from public.user_roles r
       join auth.users u on u.id = r.user_id
-     where r.role = 'gerant'
-       and u.email not ilike '%@atlas-erp.test'
+     where r.role in ('gerant', 'super_admin')
+       and u.email ilike '%@atlasafricagroup.com'
        and u.email_confirmed_at is not null
        and (u.banned_until is null or u.banned_until < now())
   ) then
-    raise exception 'Aucun gérant réel confirmé : invitez-le et testez sa connexion avant de lancer ce script.';
+    raise exception 'Aucun dirigeant réel confirmé (gérant ou super_admin @atlasafricagroup.com) : testez sa connexion avant de lancer ce script.';
   end if;
 
   select count(*) into v_fichiers from storage.objects where bucket_id in ('clients', 'dossiers', 'terrain', 'rh');
@@ -84,6 +85,10 @@ set local session_replication_role = origin;
 
 delete from atlas_prive.invitations_utilisateurs where email ilike '%@atlas-erp.test';
 delete from auth.users where email ilike '%@atlas-erp.test';
+
+-- Fin de la tolérance @atlas-erp.test (domaine_test_tolere() devient faux)
+update public.organizations
+   set parametres = parametres || jsonb_build_object('mise_en_production', to_char(current_date, 'YYYY-MM-DD'));
 
 -- Les suppressions de comptes ci-dessus ont été tracées : on repart d'un journal vide.
 set local session_replication_role = replica;

@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { ORG_COOKIE, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env"
 
 const PUBLIC_PATHS = ["/connexion", "/auth", "/signer"]
+const CHANGEMENT_MDP = "/changer-mot-de-passe"
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -39,6 +40,10 @@ export async function updateSession(request: NextRequest) {
     return redirect
   }
 
+  // Mot de passe à changer : seule la page de changement reste accessible
+  if (connecte && data?.claims?.doit_changer_mot_de_passe === true && pathname !== CHANGEMENT_MDP) {
+    return rediriger(CHANGEMENT_MDP)
+  }
   if (!connecte && !estPublic) {
     return rediriger("/connexion", pathname + search)
   }
@@ -49,6 +54,7 @@ export async function updateSession(request: NextRequest) {
     connecte &&
     !estPublic &&
     pathname !== "/choisir-organisation" &&
+    pathname !== CHANGEMENT_MDP &&
     !request.cookies.get(ORG_COOKIE)?.value
   ) {
     return rediriger("/choisir-organisation", pathname + search)

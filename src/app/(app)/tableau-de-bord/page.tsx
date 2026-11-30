@@ -55,7 +55,7 @@ export default async function TableauDeBord() {
     .select("id, objet, devise, total_ttc").eq("organization_id", orgId).eq("statut", "a_valider").order("created_at") : null
   if (bonsAValider?.error) throw bonsAValider.error
   // Sauvegarde hors site : dernier téléchargement de l'archive par un gérant (alerte au-delà de 8 jours)
-  const sauvegarde = ctx.roles.includes("gerant")
+  const sauvegarde = ctx.roles.includes("gerant") || ctx.roles.includes("super_admin")
     ? ((await supabase.rpc("etat_sauvegardes")).data?.[0] ?? null)
     : null
   const lit = aUne(p, ...LECTURE_DOSSIERS)

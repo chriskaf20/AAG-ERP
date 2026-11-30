@@ -11,14 +11,14 @@ test("admin_systeme : administration uniquement", () => {
   assert.deepEqual(permissionsDe(["admin_systeme"]), ["admin.users", "admin.settings", "audit.read"])
 })
 
-test("devis.send : gérant et responsable de département uniquement", () => {
+test("devis.send : super_admin, gérant et responsable de département uniquement", () => {
   const avec = ROLES.filter((r) => ROLE_PERMISSIONS[r].includes("devis.send"))
-  assert.deepEqual(avec, ["gerant", "responsable_departement"])
+  assert.deepEqual(avec, ["super_admin", "gerant", "responsable_departement"])
 })
 
-test("décision et validation : gérant uniquement", () => {
+test("décision et validation : super_admin et gérant uniquement", () => {
   for (const perm of ["dossiers.decide", "devis.validate"] as const) {
-    assert.deepEqual(ROLES.filter((r) => ROLE_PERMISSIONS[r].includes(perm)), ["gerant"])
+    assert.deepEqual(ROLES.filter((r) => ROLE_PERMISSIONS[r].includes(perm)), ["super_admin", "gerant"])
   }
 })
 
@@ -72,4 +72,9 @@ test("RH : données sensibles pour gérant, responsable RH et DAF ; écriture po
   assert.deepEqual(avec("rh.personnel"), ["gerant", "daf", "responsable_rh"])
   assert.deepEqual(avec("rh.write"), ["gerant", "responsable_rh"])
   assert.deepEqual(avec("rh.read"), ["gerant", "directeur_operations", "daf", "responsable_rh"])
+})
+
+test("super_admin : toutes les permissions ; admin_systeme reste technique", () => {
+  assert.equal(permissionsDe(["super_admin"]).length, PERMISSIONS.length)
+  assert.ok(!a(permissionsDe(["admin_systeme"]), "rh.personnel") && !a(permissionsDe(["admin_systeme"]), "factures.write"))
 })

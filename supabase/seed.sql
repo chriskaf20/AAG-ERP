@@ -198,3 +198,6 @@ from (values
   ('f0000000-0000-4000-8000-000000000009', 'nouveau', 'en_verification', null, '2026-11-06 09:00+01', '10000000-0000-4000-8000-000000000005'),
   ('f0000000-0000-4000-8000-000000000009', 'en_verification', 'accepte', null, '2026-11-12 16:00+01', '10000000-0000-4000-8000-000000000002')
 ) as h(dossier, ancien, nouveau, motif, le, par);
+
+-- Comptes de test : pas de changement de mot de passe imposé à la première connexion
+update public.profiles set doit_changer_mot_de_passe = false;

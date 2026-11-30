@@ -24,6 +24,7 @@ const env = Object.fromEntries(
 )
 
 const COMPTES: [string, AppRole[]][] = [
+  ["super", ["super_admin"]],
   ["admin", ["admin_systeme"]],
   ["gerant", ["gerant"]],
   ["associe", ["associe"]],
@@ -74,7 +75,7 @@ const MENU_SERVICES = (p: Permission[]) => aUne(p, "services.manage")
 
 // Mot de passe des comptes de test de la recette (jamais celui de la production)
 const MOT_DE_PASSE = process.env.TEST_PASSWORD ?? "AtlasTest2026!"
-const ROLES_2FA: AppRole[] = ["gerant", "daf", "admin_systeme"]
+const ROLES_2FA: AppRole[] = ["super_admin", "gerant", "daf", "admin_systeme"]
 
 /** Code TOTP (RFC 6238, SHA-1, 6 chiffres, 30 s) à partir d'une clé base32. */
 function totp(secret: string) {

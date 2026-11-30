@@ -17,15 +17,20 @@ import { creerUtilisateur } from "../actions"
 export function NouvelUtilisateur({
   departements,
   peutAdmin,
+  peutSuper,
   serviceRoleOk,
 }: {
   departements: { id: string; code: string; nom: string }[]
   peutAdmin: boolean
+  peutSuper: boolean
   serviceRoleOk: boolean
 }) {
   const t = useTranslations("roles")
   const [ouvert, setOuvert] = React.useState(false)
   const [role, setRole] = React.useState<AppRole>("responsable_dossier")
+  const [supplementaires, setSupplementaires] = React.useState<AppRole[]>([])
+  const permis = (r: AppRole) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")
+  const besoinDepartement = [role, ...supplementaires].some((r) => ROLES_DEPARTEMENT.includes(r))
   const [etat, dispatch, enCours] = useActionState(creerUtilisateur, null)
   const err = etat?.erreurs ?? {}
 
@@ -55,7 +60,10 @@ export function NouvelUtilisateur({
             >
               <DialogHeader>
                 <DialogTitle>Inviter un utilisateur</DialogTitle>
-                <DialogDescription>La personne recevra un lien pour activer son compte et choisir son mot de passe.</DialogDescription>
+                <DialogDescription>
+                  La personne recevra un lien pour activer son compte et choisir son mot de passe. Comptes internes :
+                  adresse @atlasafricagroup.com obligatoire ; le rôle client accepte toute adresse.
+                </DialogDescription>
               </DialogHeader>
               <FieldGroup className="py-4">
                 {!serviceRoleOk && (
@@ -85,22 +93,46 @@ export function NouvelUtilisateur({
                   <Input id="u-fonction" name="fonction" />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="u-role">Rôle initial</FieldLabel>
+                  <FieldLabel htmlFor="u-role">Rôle principal</FieldLabel>
                   <NativeSelect
                     id="u-role"
                     name="role"
                     value={role}
-                    onChange={(e) => setRole(e.target.value as AppRole)}
+                    onChange={(e) => {
+                      setRole(e.target.value as AppRole)
+                      setSupplementaires([])
+                    }}
                     className="w-full"
                   >
-                    {ROLES.filter((r) => peutAdmin || r !== "admin_systeme").map((r) => (
+                    {ROLES.filter(permis).map((r) => (
                       <NativeSelectOption key={r} value={r}>
                         {t(r)}
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
                 </Field>
-                {ROLES_DEPARTEMENT.includes(role) && (
+                {role !== "client" && (
+                  <Field>
+                    <FieldLabel>Rôles supplémentaires</FieldLabel>
+                    <div className="grid grid-cols-2 gap-1 text-sm">
+                      {ROLES.filter((r) => permis(r) && r !== role && r !== "client").map((r) => (
+                        <label key={r} className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            name="roles_sup"
+                            value={r}
+                            checked={supplementaires.includes(r)}
+                            onChange={(e) =>
+                              setSupplementaires((l) => (e.target.checked ? [...l, r] : l.filter((x) => x !== r)))
+                            }
+                          />
+                          {t(r)}
+                        </label>
+                      ))}
+                    </div>
+                  </Field>
+                )}
+                {besoinDepartement && (
                   <Field data-invalid={!!err.department_id}>
                     <FieldLabel htmlFor="u-dept">Département</FieldLabel>
                     <NativeSelect id="u-dept" name="department_id" className="w-full" defaultValue="">
