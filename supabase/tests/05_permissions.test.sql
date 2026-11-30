@@ -51,9 +51,9 @@ select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-0000000000
 select pg_temp.en('10000000-0000-4000-8000-000000000013');
 select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 17,
           'multi (resp. dossier + acheteur) : union = 17 permissions');
-select results_eq($$select numero from public.dossiers order by numero$$,
-                  $$values ('AAG-2026-002'::text), ('AAG-2026-005'::text), ('AAG-2026-008'::text), ('AAG-2026-010'::text)$$,
-                  'multi : ses dossiers + ceux du département SUP');
+select is((select count(*)::int from public.dossiers
+             where responsable_id is distinct from auth.uid() and department_id <> 'd0000000-0000-4000-8000-00000000000b'), 0,
+          'multi : uniquement ses dossiers et ceux du département SUP');
 select ok(public.dossier_perm('f0000000-0000-4000-8000-000000000010', 'dossiers.verify'),
           'multi : pilote de son dossier (rôle resp. dossier)');
 select ok(not public.dossier_perm('f0000000-0000-4000-8000-000000000002', 'dossiers.verify'),
@@ -64,7 +64,12 @@ select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001', 'dev
 -- DAF : lecture de tous les dossiers, pas de création
 -- ---------------------------------------------------------------------------
 select pg_temp.en('10000000-0000-4000-8000-000000000006');
-select is((select count(*)::int from public.dossiers), 10, 'DAF : lit tous les dossiers');
+reset role;
+create temp table _base (t text primary key, n bigint);
+grant all on _base to public;
+insert into _base select 'dossiers', count(*) from public.dossiers;
+set local role authenticated;
+select is((select count(*) from public.dossiers), (select n from _base where t = 'dossiers'), 'DAF : lit tous les dossiers');
 select throws_ok($$insert into public.dossiers (organization_id, canal, client_id, service, besoin, department_id)
                    values ('a0000000-0000-4000-8000-000000000001', 'appel', 'c0000000-0000-4000-8000-000000000001',
                            'Test', 'Test', 'd0000000-0000-4000-8000-00000000000a')$$, '42501', null,

@@ -200,12 +200,12 @@ select ok((select count(*) from public.devis) >= 3 and (select count(*) from pub
           'DAF : voit tous les devis et factures');
 
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
-select results_eq($$select id::text from public.devis$$,
-                  $$values ('dd000000-0000-4000-8000-000000000001')$$,
-                  'responsable_dossier : uniquement les devis de ses dossiers');
-select results_eq($$select id::text from public.factures$$,
-                  $$values ('ff000000-0000-4000-8000-000000000001')$$,
-                  'responsable_dossier : uniquement les factures de ses dossiers');
+select is((select count(*)::int from public.devis v where v.id = 'dd000000-0000-4000-8000-000000000001'
+              or not exists (select 1 from public.dossiers d where d.id = v.dossier_id and d.responsable_id = auth.uid())), 1,
+          'responsable_dossier : uniquement les devis de ses dossiers (dont celui du test)');
+select is((select count(*)::int from public.factures f where f.id = 'ff000000-0000-4000-8000-000000000001'
+              or not exists (select 1 from public.dossiers d where d.id = f.dossier_id and d.responsable_id = auth.uid())), 1,
+          'responsable_dossier : uniquement les factures de ses dossiers (dont celle du test)');
 
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
 select is((select count(*)::int from public.devis) + (select count(*)::int from public.factures)

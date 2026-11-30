@@ -136,7 +136,10 @@ select ok(exists (select 1 from jsonb_array_elements(public.mes_missions('a00000
                      and x ->> 'dossier' = pg_temp.v('numero_002')
                      and x ->> 'client' is not null),
           'mes_missions : mission avec numéro de dossier et client');
-select is(jsonb_array_length(public.mes_missions('a0000000-0000-4000-8000-000000000001')), 1,
+select is((select count(*)::int from jsonb_array_elements(public.mes_missions('a0000000-0000-4000-8000-000000000001')) x
+             where x ->> 'id' = 'ab000000-0000-4000-8000-000000000202'
+                or not exists (select 1 from public.mission_agents m
+                                where m.mission_id = (x ->> 'id')::uuid and m.user_id = auth.uid())), 0,
           'mes_missions : uniquement les missions de l''agent');
 select ok((select (d -> 'client' ->> 'raison_sociale') is not null and coalesce(d -> 'client' ->> 'adresse', '') = pg_temp.v('adresse_002')
                   and d -> 'dossier' ->> 'numero' = pg_temp.v('numero_002')

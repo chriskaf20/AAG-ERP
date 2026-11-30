@@ -114,9 +114,9 @@ select throws_ok($$select public.enregistrer_point_avancement('f0000000-0000-400
 -- ---------------------------------------------------------------------------
 -- Mission terrain : rapport de l'agent, signature du client
 -- ---------------------------------------------------------------------------
-select results_eq($$select titre from public.missions order by titre$$,
-                  $$values ('Nettoyage du site'::text)$$,
-                  'agent : ne voit que la mission à laquelle il est affecté');
+select is((select string_agg(titre, ',') from public.missions
+             where id = 'ab000000-0000-4000-8000-000000000001' or not public.mission_membre(id)),
+          'Nettoyage du site', 'agent : ne voit que les missions auxquelles il est affecté (dont celle du test)');
 select throws_ok($$insert into public.rapports_intervention (organization_id, mission_id, dossier_id, travaux)
                    values ('a0000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000002',
                            'f0000000-0000-4000-8000-000000000001', 'Rapport sur une mission d''un autre')$$,

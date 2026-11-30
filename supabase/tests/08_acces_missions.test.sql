@@ -89,7 +89,9 @@ select throws_ok($$select public.nouvelle_version_rapport('ac000000-0000-4000-80
   'directeur non affecté : reprise en nouveau brouillon interdite');
 
 select pg_temp.en(2);
-select is((select count(*) from public.rapports_intervention), 2::bigint, 'gérant : lecture des rapports du dossier');
+select is((select count(*) from public.rapports_intervention
+             where id in ('ac000000-0000-4000-8000-000000000031', 'ac000000-0000-4000-8000-000000000032')),
+          2::bigint, 'gérant : lecture des rapports créés par le test');
 select results_eq($$update public.rapports_intervention set observations = 'Interdit'
 where id = 'ac000000-0000-4000-8000-000000000032' returning id$$, $$select null::uuid where false$$,
   'gérant non affecté : le brouillon ne peut pas être modifié');
@@ -97,7 +99,8 @@ select ok(exists(select 1 from public.audit_log where table_name = 'rapports_int
   'gérant habilité à l’audit : accès aux traces des rapports');
 
 select pg_temp.en(8);
-select is((select count(*) from public.missions), 3::bigint, 'responsable désigné : lecture des missions de son dossier');
+select is((select count(*) from public.missions where id::text like 'ab000000-0000-4000-8000-00000000003_'), 3::bigint,
+          'responsable désigné : lecture des missions créées par le test');
 select results_eq($$update public.rapports_intervention set observations = 'Interdit'
 where id = 'ac000000-0000-4000-8000-000000000032' returning id$$, $$select null::uuid where false$$,
   'responsable désigné non affecté : le brouillon ne peut pas être modifié');

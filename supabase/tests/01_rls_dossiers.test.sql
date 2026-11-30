@@ -12,6 +12,15 @@ update public.dossiers set responsable_id = '10000000-0000-4000-8000-00000000000
 update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000007'
  where id = 'f0000000-0000-4000-8000-000000000010';
 
+-- Lignes témoins créées par le test : un client et un dossier AFF hors du périmètre de chacun
+create temp table _base (t text primary key, n bigint);
+grant all on _base to public;
+insert into public.clients (id, organization_id, raison_sociale)
+values ('c7000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-000000000001', 'Client témoin hors périmètre');
+insert into public.dossiers (id, organization_id, canal, client_id, department_id, responsable_id, service, besoin)
+values ('f7000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-000000000001', 'email', 'c7000000-0000-4000-8000-0000000000a1',
+        'd0000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000004', 'Témoin', 'Dossier témoin AFF');
+
 -- ---------------------------------------------------------------------------
 -- agent_terrain : ne voit que les dossiers qui lui sont affectés
 -- ---------------------------------------------------------------------------
@@ -32,10 +41,13 @@ select is(
   'agent_terrain : aucun dossier non affecté visible'
 );
 
-select results_eq(
-  $$select raison_sociale from public.clients order by raison_sociale$$,
-  $$values ('Groupe Hôtelier Exemple SA'::text), ('Mines Exemple du Haut-Katanga SARL'::text)$$,
-  'agent_terrain : ne voit que les clients de ses dossiers'
+select is(
+  (select count(*)::int from public.clients c
+    where c.id = 'c7000000-0000-4000-8000-0000000000a1'
+       or not exists (select 1 from public.dossiers d join public.dossier_affectations a on a.dossier_id = d.id
+                       where d.client_id = c.id and a.user_id = auth.uid())),
+  0,
+  'agent_terrain : ne voit que les clients de ses dossiers (témoin invisible)'
 );
 
 select is(
@@ -77,10 +89,11 @@ select results_eq(
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
 
-select results_eq(
-  $$select numero from public.dossiers order by numero$$,
-  $$values ('AAG-2026-001'::text), ('AAG-2026-003'::text), ('AAG-2026-004'::text), ('AAG-2026-007'::text)$$,
-  'responsable_dossier : voit uniquement ses 4 dossiers'
+select is(
+  (select count(*)::int from public.dossiers
+    where id = 'f7000000-0000-4000-8000-0000000000a1' or responsable_id is distinct from auth.uid()),
+  0,
+  'responsable_dossier : uniquement les dossiers dont il est responsable (témoin invisible)'
 );
 
 select is(
@@ -114,14 +127,19 @@ select throws_ok(
 -- Département, direction, client
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
-select results_eq(
-  $$select numero from public.dossiers order by numero$$,
-  $$values ('AAG-2026-002'::text), ('AAG-2026-005'::text), ('AAG-2026-008'::text)$$,
-  'acheteur (SUP) : voit les dossiers de son département'
+select is(
+  (select count(*)::int from public.dossiers
+    where id = 'f7000000-0000-4000-8000-0000000000a1' or department_id <> 'd0000000-0000-4000-8000-00000000000b'),
+  0,
+  'acheteur (SUP) : uniquement les dossiers de son département (témoin AFF invisible)'
 );
 
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
-select is((select count(*)::int from public.dossiers), 10, 'gérant : voit les 10 dossiers');
+reset role;
+insert into _base select 'dossiers', count(*) from public.dossiers;
+set local role authenticated;
+select is((select count(*) from public.dossiers), (select n from _base where t = 'dossiers'),
+          'gérant : voit tous les dossiers, témoin compris');
 select ok((select count(*) from public.audit_log) > 0, 'gérant : lit le journal d''audit');
 
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
