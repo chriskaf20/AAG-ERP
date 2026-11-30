@@ -84,7 +84,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     "admin.users", "admin.settings", "audit.read", "reports.read",
     "rh.read", "rh.write", "rh.personnel",
   ],
-  associe: ["marges.read", "reports.read", "rh.read"],
+  associe: ["marges.read", "reports.read"],
   directeur_commercial: [
     ...PERMISSIONS_MISSION,
     "dossiers.read_all", "dossiers.create", "dossiers.verify",

@@ -28,7 +28,7 @@ test("agent terrain : périmètre affecté ; client : aucun accès interne", () 
 })
 
 test("associé : rapports agrégés, marges et missions affectées", () => {
-  assert.deepEqual(permissionsDe(["associe"]), ["marges.read", "reports.read", "rh.read"])
+  assert.deepEqual(permissionsDe(["associe"]), ["marges.read", "reports.read"])
 })
 
 test("DAF : lit tous les dossiers sans les modifier", () => {
@@ -71,5 +71,5 @@ test("RH : données sensibles pour gérant, responsable RH et DAF ; écriture po
     (["gerant", "associe", "directeur_operations", "daf", "responsable_rh", "agent_terrain"] as const).filter((r) => a(permissionsDe([r]), perm))
   assert.deepEqual(avec("rh.personnel"), ["gerant", "daf", "responsable_rh"])
   assert.deepEqual(avec("rh.write"), ["gerant", "responsable_rh"])
-  assert.deepEqual(avec("rh.read"), ["gerant", "associe", "directeur_operations", "daf", "responsable_rh"])
+  assert.deepEqual(avec("rh.read"), ["gerant", "directeur_operations", "daf", "responsable_rh"])
 })

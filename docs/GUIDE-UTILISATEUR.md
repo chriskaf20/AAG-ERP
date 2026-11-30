@@ -56,7 +56,7 @@ le message affiché indique ce qui manque.
 
 - **Employés** : créer la fiche (matricule EMP-0001 attribué automatiquement), poste, département,
   compte utilisateur lié (facultatif).
-- **Données sensibles** (salaire, CNSS, contrats, documents) : visibles uniquement par le gérant, la RH et la DAF ;
+- **Annuaire** : gérant, directeur des opérations, DAF, RH. **Données sensibles** (salaire, CNSS, contrats, documents) : gérant, RH et DAF ;
   chaque employé voit sa propre fiche depuis « Mon profil ».
 - **Permis de conduire et aptitude médicale** : date d'expiration obligatoire ; alerte en tête de la liste
   30 jours avant l'échéance ; « Apte à conduire » exige les deux documents valides.

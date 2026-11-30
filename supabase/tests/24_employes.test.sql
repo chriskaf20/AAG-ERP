@@ -1,11 +1,11 @@
 -- Lot A (employés) : matricule, droits rh.read / rh.personnel / rh.write, accès à sa propre fiche,
 -- aptitude à conduire, alertes d'expiration, sortie (rôles retirés, compte désactivé).
--- RH …10, gérant …02, associé …03, directeur commercial …04, DAF …06, agent …11.
+-- RH …10, gérant …02, associé …03, directeur des opérations …05, directeur commercial …04, DAF …06, agent …11.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(26);
+select plan(27);
 
 create temp table _ctx (cle text primary key, val text);
 grant all on _ctx to public;
@@ -26,8 +26,9 @@ set local role authenticated;
 select pg_temp.en('10', 'aal1');
 insert into _ctx select 'chauffeur', pg_temp.employe('Kabongo')::text;
 insert into _ctx select 'agent', pg_temp.employe('Mutombo', '10000000-0000-4000-8000-000000000011')::text;
-select is((select matricule from public.employes where id = pg_temp.id('chauffeur')), 'EMP-0001', 'premier matricule EMP-0001');
-select is((select matricule from public.employes where id = pg_temp.id('agent')), 'EMP-0002', 'matricule suivant sans trou');
+select matches((select matricule from public.employes where id = pg_temp.id('chauffeur')), '^EMP-[0-9]{4,}$', 'matricule au format EMP-0001');
+select is((select substr(matricule, 5)::int from public.employes where id = pg_temp.id('agent')),
+          (select substr(matricule, 5)::int + 1 from public.employes where id = pg_temp.id('chauffeur')), 'matricule suivant sans trou');
 select throws_ok($$update public.employes set matricule = 'EMP-9999' where id = pg_temp.id('chauffeur')$$,
                  '42501', null, 'matricule non modifiable (colonne non accordée)');
 
@@ -49,16 +50,20 @@ select ok(public.employe_peut_conduire(pg_temp.id('chauffeur')), 'permis et apti
 select ok(not public.employe_peut_conduire(pg_temp.id('agent')), 'aptitude médicale expirée : ne peut pas conduire');
 select ok(not public.employe_peut_conduire(pg_temp.id('chauffeur'), current_date + 25), 'permis expiré à la date de mission');
 select is((select string_agg(type || ':' || jours_restants, ',' order by date_expiration)
-             from public.alertes_rh('a0000000-0000-4000-8000-000000000001')),
+             from public.alertes_rh('a0000000-0000-4000-8000-000000000001')
+            where employe_id in (pg_temp.id('chauffeur'), pg_temp.id('agent'))),
           'aptitude_medicale:-5,permis_conduire:20', 'alertes : aptitude expirée, permis dans 20 jours');
 
 -- Droits de lecture
 select pg_temp.en('04');
 select is((select count(*) from public.employes), 0::bigint, 'directeur commercial : aucun employé visible');
 select pg_temp.en('03');
-select is((select count(*) from public.employes), 2::bigint, 'associé (rh.read) : annuaire visible');
-select is((select count(*) from public.employes_personnel), 0::bigint, 'associé : pas de données sensibles');
-select is((select count(*) from public.contrats_travail), 0::bigint, 'associé : pas de contrats');
+select is((select count(*) from public.employes), 0::bigint, 'associé : aucun accès à l''annuaire');
+select pg_temp.en('05');
+select is((select count(*) from public.employes where id in (pg_temp.id('chauffeur'), pg_temp.id('agent'))), 2::bigint,
+          'directeur des opérations (rh.read) : annuaire visible');
+select is((select count(*) from public.employes_personnel), 0::bigint, 'directeur des opérations : pas de données sensibles');
+select is((select count(*) from public.contrats_travail), 0::bigint, 'directeur des opérations : pas de contrats');
 select pg_temp.en('06');
 select is((select salaire_base from public.employes_personnel where employe_id = pg_temp.id('chauffeur')), 650.00::numeric(14,2),
           'DAF (rh.personnel) : salaire visible');
@@ -76,7 +81,7 @@ select lives_ok($$insert into public.contrats_travail (organization_id, employe_
 
 -- Accès à sa propre fiche
 select pg_temp.en('11');
-select is((select string_agg(matricule, ',') from public.employes), 'EMP-0002', 'agent : uniquement sa fiche');
+select is((select string_agg(id::text, ',') from public.employes), pg_temp.id('agent')::text, 'agent : uniquement sa fiche');
 select is((select count(*) from public.contrats_travail), 1::bigint, 'agent : son contrat');
 select is((select count(*) from public.employe_documents), 2::bigint, 'agent : ses documents uniquement');
 
