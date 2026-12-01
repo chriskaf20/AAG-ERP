@@ -12,7 +12,7 @@ import { libelleFonctions, type Fonction } from "@/lib/organigramme"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
-import { ajouterRole, definirFonctions, retirerRole } from "../actions"
+import { ajouterRole, definirFonctions, remplacerRole, retirerRole } from "../actions"
 
 type Utilisateur = {
   id: string
@@ -26,17 +26,19 @@ export function MatriceRoles({
   utilisateurs,
   departements,
   peutAdmin,
+  peutSuper,
   moi,
 }: {
   utilisateurs: Utilisateur[]
   departements: { id: string; code: string; nom: string }[]
   peutAdmin: boolean
+  peutSuper: boolean
   moi: string
 }) {
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {utilisateurs.map((u) => (
-        <CarteUtilisateur key={u.id} u={u} departements={departements} peutAdmin={peutAdmin} estMoi={u.id === moi} />
+        <CarteUtilisateur key={u.id} u={u} departements={departements} peutAdmin={peutAdmin} peutSuper={peutSuper} estMoi={u.id === moi} />
       ))}
     </div>
   )
@@ -46,16 +48,19 @@ function CarteUtilisateur({
   u,
   departements,
   peutAdmin,
+  peutSuper,
   estMoi,
 }: {
   u: Utilisateur
   departements: { id: string; code: string; nom: string }[]
   peutAdmin: boolean
+  peutSuper: boolean
   estMoi: boolean
 }) {
   const t = useTranslations("roles")
   const [role, setRole] = React.useState<AppRole | "">("")
   const [dept, setDept] = React.useState("")
+  const [remplacement, setRemplacement] = React.useState("")
   const [enCours, setEnCours] = React.useState(false)
   const avecDept = role !== "" && ROLES_DEPARTEMENT.includes(role)
 
@@ -63,7 +68,7 @@ function CarteUtilisateur({
     r?.ok ? toast.success(r.message) : toast.error(r?.message ?? "Erreur")
 
   return (
-    <Card>
+    <Card id={`membre-${u.id}`} className="scroll-mt-20 target:ring-2 target:ring-primary">
       <CardHeader>
         <CardTitle className="text-base">
           {u.nom} {estMoi && <span className="text-xs font-normal text-muted-foreground">(vous)</span>}
@@ -86,12 +91,12 @@ function CarteUtilisateur({
         <p className="text-sm font-medium">Rôles d’accès</p>
         <ul className="flex flex-wrap gap-1.5">
           {u.roles.map((r) => {
-            const protege = r.role === "admin_systeme" && !peutAdmin
+            const protege = (r.role === "admin_systeme" && !peutAdmin) || (r.role === "super_admin" && !peutSuper)
             return (
               <li key={r.id} className="flex items-center gap-1 rounded-full border bg-muted px-2.5 py-0.5 text-xs">
                 {t(r.role)}
                 {r.dept && <span className="text-muted-foreground">· {r.dept}</span>}
-                {!protege && (
+                {!protege && u.roles.length > 1 && (
                   <button
                     type="button"
                     className="rounded-full p-0.5 hover:bg-background"
@@ -105,6 +110,11 @@ function CarteUtilisateur({
             )
           })}
         </ul>
+        <NativeSelect aria-label={`Attribution à modifier pour ${u.nom}`} value={remplacement}
+          onChange={(e) => { setRemplacement(e.target.value); setRole(""); setDept("") }} size="sm">
+          <NativeSelectOption value="">Ajouter une attribution</NativeSelectOption>
+          {u.roles.map((r) => <NativeSelectOption key={r.id} value={r.id}>Remplacer {t(r.role)} {r.dept && `(${r.dept})`}</NativeSelectOption>)}
+        </NativeSelect>
         <div className="flex flex-wrap gap-2">
           <NativeSelect
             aria-label={`Rôle à ajouter pour ${u.nom}`}
@@ -114,7 +124,7 @@ function CarteUtilisateur({
             className="min-w-0 flex-1"
           >
             <NativeSelectOption value="">Ajouter un rôle…</NativeSelectOption>
-            {ROLES.filter((r) => peutAdmin || r !== "admin_systeme").map((r) => (
+            {ROLES.filter((r) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")).map((r) => (
               <NativeSelectOption key={r} value={r}>
                 {t(r)}
               </NativeSelectOption>
@@ -142,13 +152,16 @@ function CarteUtilisateur({
             onClick={async () => {
               if (!role) return
               setEnCours(true)
-              notifier(await ajouterRole(u.id, role, dept || null))
+              const r = remplacement ? await remplacerRole(remplacement, role, dept || null) : await ajouterRole(u.id, role, dept || null)
+              notifier(r)
               setEnCours(false)
+              if (!r?.ok) return
+              setRemplacement("")
               setRole("")
               setDept("")
             }}
           >
-            <PlusIcon /> Ajouter
+            {!remplacement && <PlusIcon />} {remplacement ? "Remplacer" : "Ajouter"}
           </Button>
         </div>
       </CardContent>

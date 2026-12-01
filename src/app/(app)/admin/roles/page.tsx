@@ -46,6 +46,7 @@ export default async function PageRoles() {
             utilisateurs={[...parId.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"))}
             departements={departements ?? []}
             peutAdmin={ctx.roles.includes("admin_systeme")}
+            peutSuper={ctx.roles.includes("super_admin")}
             moi={ctx.userId}
           />
         </Section>

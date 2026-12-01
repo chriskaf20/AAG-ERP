@@ -69,3 +69,8 @@ on conflict do nothing;
 
 update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000008'
  where id = 'f0000000-0000-4000-8000-000000000005';
+
+-- Comme les comptes de seed.sql, ces trois identités fictives représentent des membres déjà activés.
+update public.profiles set doit_changer_mot_de_passe=false
+ where id in ('10000000-0000-4000-8000-000000000013','10000000-0000-4000-8000-000000000014','10000000-0000-4000-8000-000000000015')
+   and email in ('multi@atlas-erp.test','multi.direction@atlas-erp.test','resp.sup@atlas-erp.test');

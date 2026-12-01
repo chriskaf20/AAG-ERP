@@ -4261,6 +4261,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      compte_desactive: { Args: Record<PropertyKey, never>; Returns: boolean }
       compte_restreint: { Args: never; Returns: boolean }
       confirmer_envoi_point: {
         Args: { p_erreur?: string; p_ok: boolean; p_point: string }
@@ -5071,6 +5072,15 @@ export type Database = {
           p_nom: string
           p_org: string
           p_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: string
+      }
+      preparer_modification_compte: {
+        Args: {
+          p_operation: string
+          p_org: string
+          p_profil?: Json
+          p_user: string
         }
         Returns: string
       }

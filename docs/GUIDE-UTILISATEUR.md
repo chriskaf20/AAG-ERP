@@ -19,7 +19,9 @@ le message affiché indique ce qui manque.
 - **Tableau de bord** : indicateurs, alertes, devis et bons de commande à valider.
 - **Dossiers** : valider la décision de vérification (F-02) pour passer un dossier en « Accepté ».
 - **Validation** : devis et bons de commande au-delà du seuil (Paramètres) attendent votre accord.
-- Dans **Administration**, ajoutez un utilisateur avec un mot de passe temporaire, attribuez les rôles ou désactivez un employé parti.
+- Dans **Administration → Utilisateurs**, le crayon modifie le nom, l’adresse de connexion, le téléphone et l’intitulé du poste. Le lien **Modifier les fonctions, rôles et départements** ouvre les attributions du membre.
+- La clé permet de définir un mot de passe temporaire à transmettre en privé. Le titulaire doit le remplacer à sa prochaine connexion.
+- **Désactiver** coupe l’accès. **Réactiver** permet une nouvelle connexion avec les rôles conservés. **Supprimer** exige une confirmation et retire définitivement la connexion, les fonctions, les rôles et l’accès au portail. Les documents signés et le nom de leur auteur restent consultables dans l’historique.
   Vous pouvez aussi y modifier les paramètres de l’entreprise (RCCM, NIF, Id. Nat., logo, TVA, seuil, acompte, garantie, taux CDF,
   délai de réception tacite) et consulter le journal d’audit et les erreurs serveur.
 - Activer l'envoi réel des relances et des points d'avancement (Paramètres, mode « simulation » par défaut).

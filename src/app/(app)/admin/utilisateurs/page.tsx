@@ -61,7 +61,7 @@ export default async function PageUtilisateurs() {
       />
       <PageBody>
         <Section>
-          <UtilisateursTable utilisateurs={utilisateurs} />
+          <UtilisateursTable utilisateurs={utilisateurs} moi={ctx.userId} />
         </Section>
       </PageBody>
     </>

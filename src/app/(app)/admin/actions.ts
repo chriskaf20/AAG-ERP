@@ -6,6 +6,7 @@ import { z } from "zod"
 import { messageErreur, nul, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 import { creerCompteAvecMotDePasse } from "@/lib/creation-compte"
+import { gererCompte, motDePasseTemporaire, profilCompte } from "@/lib/gestion-compte"
 import { lireFonctions } from "@/lib/organigramme"
 import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { organisationSchema } from "@/lib/schemas"
@@ -16,8 +17,7 @@ const roleSchema = z.enum(ROLES as [AppRole, ...AppRole[]])
 const nouvelUtilisateur = z.object({
   email: z.email("Email invalide").max(254),
   nom_complet: z.string().trim().min(2, "Nom requis").max(150),
-  password: z.string().min(12, "12 caractères minimum").refine(
-    (v) => new TextEncoder().encode(v).length <= 72, "72 octets maximum"),
+  password: motDePasseTemporaire,
   role: roleSchema,
   department_id: z.uuid().nullable(),
 })
@@ -76,22 +76,33 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   return resultat
 }
 
-export async function modifierProfil(userId: string, _: EtatAction, fd: FormData): Promise<EtatAction> {
+async function appliquerModification(userId: string, demande: Parameters<typeof gererCompte>[4]) {
   const { ctx, refus } = await autoriser("admin.users")
   if (refus) return refus
-  const nom = String(fd.get("nom_complet") ?? "").trim()
-  if (nom.length < 2) return { erreurs: { nom_complet: ["Nom requis"] } }
-  const { error } = await ctx.supabase
-    .from("profiles")
-    .update({
-      nom_complet: nom,
-      fonction: String(fd.get("fonction") ?? "").trim() || null,
-      telephone: String(fd.get("telephone") ?? "").trim() || null,
-    })
-    .eq("id", userId)
-  if (error) return { message: messageErreur(error) }
-  revalidatePath("/admin/utilisateurs")
-  return { ok: true, message: "Profil enregistré" }
+  if (!z.uuid().safeParse(userId).success) return { message: "Compte invalide" }
+  if (userId === ctx.userId) return { message: "Utilisez Mon profil pour votre propre compte." }
+  const resultat = await gererCompte(ctx.supabase, createAdminClient().auth.admin, ctx.organisation.id, userId, demande)
+  if (resultat.ok) {
+    revalidatePath("/admin/utilisateurs")
+    revalidatePath("/admin/roles")
+  }
+  return resultat
+}
+
+export async function modifierProfil(userId: string, _: EtatAction, fd: FormData): Promise<EtatAction> {
+  const profil = profilCompte.safeParse(Object.fromEntries(fd))
+  if (!profil.success) return { erreurs: z.flattenError(profil.error).fieldErrors }
+  return appliquerModification(userId, { operation: "profil", profil: profil.data })
+}
+
+export async function modifierMotDePasse(userId: string, _: EtatAction, fd: FormData): Promise<EtatAction> {
+  const password = motDePasseTemporaire.safeParse(fd.get("password"))
+  if (!password.success) return { erreurs: { password: password.error.issues.map((i) => i.message) } }
+  return appliquerModification(userId, { operation: "mot_de_passe", password: password.data })
+}
+
+export async function supprimerCompte(userId: string): Promise<EtatAction> {
+  return appliquerModification(userId, { operation: "supprimer" })
 }
 
 export async function definirFonctions(userId: string, fd: FormData): Promise<EtatAction> {
@@ -117,9 +128,12 @@ export async function ajouterRole(
   const { ctx, refus } = await autoriser("admin.users")
   if (refus) return refus
   if (!roleSchema.safeParse(role).success) return { message: "Rôle invalide" }
-  if (role === "responsable_departement" && !departmentId) {
+  if (ROLES_DEPARTEMENT.includes(role) && !departmentId) {
     return { message: "Choisissez le département" }
   }
+  const { count: membre, error: lecture } = await ctx.supabase.from("user_roles").select("id", { head: true, count: "exact" })
+    .eq("organization_id", ctx.organisation.id).eq("user_id", userId)
+  if (lecture || !membre) return { message: "Membre introuvable dans cette organisation" }
   const { error } = await ctx.supabase.from("user_roles").insert({
     organization_id: ctx.organisation.id,
     user_id: userId,
@@ -135,16 +149,31 @@ export async function ajouterRole(
 export async function retirerRole(roleId: string): Promise<EtatAction> {
   const { ctx, refus } = await autoriser("admin.users")
   if (refus) return refus
-  const { data: r } = await ctx.supabase.from("user_roles").select("user_id, role").eq("id", roleId).maybeSingle()
-  if (r?.user_id === ctx.userId && (r.role === "admin_systeme" || r.role === "gerant")) {
+  const { data: r } = await ctx.supabase.from("user_roles").select("user_id, role").eq("organization_id", ctx.organisation.id).eq("id", roleId).maybeSingle()
+  if (r?.user_id === ctx.userId && (r.role === "admin_systeme" || r.role === "gerant" || r.role === "super_admin")) {
     return { message: "Vous ne pouvez pas retirer votre propre rôle d'administration" }
   }
-  const { error, count } = await ctx.supabase.from("user_roles").delete({ count: "exact" }).eq("id", roleId)
+  const { error, count } = await ctx.supabase.from("user_roles").delete({ count: "exact" }).eq("organization_id", ctx.organisation.id).eq("id", roleId)
   if (error) return { message: messageErreur(error) }
   if (!count) return { message: "Action non autorisée pour votre rôle" }
   revalidatePath("/admin/roles")
   revalidatePath("/admin/utilisateurs")
   return { ok: true, message: "Rôle retiré" }
+}
+
+export async function remplacerRole(roleId: string, role: AppRole, departmentId: string | null): Promise<EtatAction> {
+  const { ctx, refus } = await autoriser("admin.users")
+  if (refus) return refus
+  if (!z.uuid().safeParse(roleId).success || !roleSchema.safeParse(role).success) return { message: "Rôle invalide" }
+  const avecDepartement = ROLES_DEPARTEMENT.includes(role)
+  if (avecDepartement && !z.uuid().safeParse(departmentId).success) return { message: "Choisissez un département" }
+  const { count, error } = await ctx.supabase.from("user_roles")
+    .update({ role, department_id: avecDepartement ? departmentId : null }, { count: "exact" })
+    .eq("organization_id", ctx.organisation.id).eq("id", roleId)
+  if (error || !count) return { message: error ? messageErreur(error) : "Modification non autorisée" }
+  revalidatePath("/admin/roles")
+  revalidatePath("/admin/utilisateurs")
+  return { ok: true, message: "Attribution modifiée" }
 }
 
 export async function enregistrerParametres(_: EtatAction, fd: FormData): Promise<EtatAction> {
@@ -241,28 +270,8 @@ export async function deposerLogo(fd: FormData): Promise<EtatAction> {
 
 /** Désactive (employé parti) ou réactive un compte : connexion bloquée, rôles et historique conservés. */
 export async function changerAcces(userId: string, actif: boolean): Promise<EtatAction> {
-  const { ctx, refus } = await autoriser("admin.users")
-  if (refus) return refus
-  if (!z.uuid().safeParse(userId).success || typeof actif !== "boolean") return { message: "Demande invalide" }
-  if (userId === ctx.userId) return { message: "Vous ne pouvez pas désactiver votre propre compte" }
-  const { data: membre } = await ctx.supabase
-    .from("user_roles").select("role").eq("organization_id", ctx.organisation.id).eq("user_id", userId)
-  if (!membre?.length) return { message: "Utilisateur introuvable dans cette organisation" }
-  if (membre.some((r) => r.role === "admin_systeme") && !ctx.roles.includes("admin_systeme")) {
-    return { message: "Seul un administrateur système peut désactiver ce compte" }
-  }
-  const { error, count } = await ctx.supabase
-    .from("profiles")
-    .update({ desactive_le: actif ? null : new Date().toISOString() }, { count: "exact" })
-    .eq("id", userId)
-  if (error) return { message: messageErreur(error) }
-  if (!count) return { message: "Action non autorisée pour votre rôle" }
-  const { error: ban } = await createAdminClient().auth.admin.updateUserById(userId, {
-    ban_duration: actif ? "none" : "876000h",
-  })
-  if (ban) return { message: messageErreur(ban) }
-  revalidatePath("/admin/utilisateurs")
-  return { ok: true, message: actif ? "Compte réactivé" : "Compte désactivé : la connexion est bloquée" }
+  if (typeof actif !== "boolean") return { message: "Demande invalide" }
+  return appliquerModification(userId, { operation: actif ? "reactiver" : "desactiver" })
 }
 
 /** Réinitialisation forcée : changement de mot de passe exigé à la prochaine connexion, lien envoyé par email. */
@@ -270,6 +279,9 @@ export async function forcerReinitialisation(userId: string): Promise<EtatAction
   const { ctx, refus } = await autoriser("admin.users")
   if (refus) return refus
   if (!z.uuid().safeParse(userId).success) return { message: "Utilisateur introuvable" }
+  const { count, error: lecture } = await ctx.supabase.from("user_roles").select("id", { count: "exact", head: true })
+    .eq("organization_id", ctx.organisation.id).eq("user_id", userId)
+  if (lecture || !count) return { message: "Membre introuvable dans cette organisation" }
   const { error } = await ctx.supabase.rpc("forcer_reinitialisation", { p_user: userId })
   if (error) return { message: messageErreur(error) }
   const admin = createAdminClient()

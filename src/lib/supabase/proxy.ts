@@ -40,6 +40,15 @@ export async function updateSession(request: NextRequest) {
     return redirect
   }
 
+  // Après désactivation ou reset, une session déjà ouverte doit pouvoir revenir au formulaire de connexion.
+  if (connecte && ["/connexion", "/choisir-organisation", CHANGEMENT_MDP].includes(pathname)) {
+    const { data: terminee } = await supabase.rpc("compte_desactive")
+    if (terminee) {
+      await supabase.auth.signOut({ scope: "local" })
+      return pathname === "/connexion" ? response : rediriger("/connexion")
+    }
+  }
+
   // Mot de passe à changer : seule la page de changement reste accessible
   if (connecte && data?.claims?.doit_changer_mot_de_passe === true && pathname !== CHANGEMENT_MDP) {
     return rediriger(CHANGEMENT_MDP)

@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { KeyRoundIcon, PencilIcon, SearchIcon, UserCheckIcon, UserXIcon } from "lucide-react"
+import { KeyRoundIcon, PencilIcon, SearchIcon, Trash2Icon, UserCheckIcon, UserXIcon } from "lucide-react"
+import Link from "next/link"
 
 import { colonnes, DataTable } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
@@ -11,7 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useFormAction } from "@/hooks/use-form-action"
-import { changerAcces, forcerReinitialisation, modifierProfil } from "../actions"
+import { changerAcces, forcerReinitialisation, modifierMotDePasse, modifierProfil, supprimerCompte } from "../actions"
 
 type Utilisateur = {
   id: string
@@ -26,19 +27,20 @@ type Utilisateur = {
 
 const col = colonnes<Utilisateur>()
 
-export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[] }) {
+export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisateur[]; moi: string }) {
   const [recherche, setRecherche] = React.useState("")
   const [edition, setEdition] = React.useState<Utilisateur | null>(null)
+  const [secret, setSecret] = React.useState<Utilisateur | null>(null)
+  const supprimer = React.useCallback(async (u: Utilisateur) => {
+    if (!window.confirm(`Supprimer définitivement le compte de ${u.nom} (${u.email}) ? La connexion et les rôles seront supprimés. Les documents et leur historique seront conservés.`)) return
+    const r = await supprimerCompte(u.id)
+    if (r?.ok) toast.success(r.message)
+    else toast.error(r?.message ?? "Suppression non confirmée")
+  }, [])
   const basculer = React.useCallback(async (u: Utilisateur) => {
     const actif = u.desactive
     if (!actif && !window.confirm(`Désactiver ${u.nom} ? La connexion sera bloquée ; l’historique est conservé.`)) return
     const r = await changerAcces(u.id, actif)
-    if (r?.ok) toast.success(r.message)
-    else if (r?.message) toast.error(r.message)
-  }, [])
-  const reinitialiser = React.useCallback(async (u: Utilisateur) => {
-    if (!window.confirm(`Exiger un nouveau mot de passe pour ${u.nom} à sa prochaine connexion ?`)) return
-    const r = await forcerReinitialisation(u.id)
     if (r?.ok) toast.success(r.message)
     else if (r?.message) toast.error(r.message)
   }, [])
@@ -77,23 +79,27 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
           header: () => <span className="sr-only">Actions</span>,
           cell: ({ row }) => (
             <div className="flex justify-end gap-1">
-              <Button variant="ghost" size="icon-sm" onClick={() => setEdition(row.original)}>
+              {row.original.id === moi ? <Link href="/profil" className="text-sm underline">Mon profil</Link> : <>
+              <Button variant="ghost" size="icon-sm" title="Modifier les coordonnées et les attributions" onClick={() => setEdition(row.original)}>
                 <PencilIcon />
                 <span className="sr-only">Modifier {row.original.nom}</span>
               </Button>
-              <Button variant="ghost" size="icon-sm" onClick={() => reinitialiser(row.original)}>
+              <Button variant="ghost" size="icon-sm" title="Changer le mot de passe" onClick={() => setSecret(row.original)}>
                 <KeyRoundIcon />
                 <span className="sr-only">Réinitialiser le mot de passe de {row.original.nom}</span>
               </Button>
-              <Button variant="ghost" size="icon-sm" onClick={() => basculer(row.original)}>
+              <Button variant="ghost" size="icon-sm" title={row.original.desactive ? "Réactiver le compte" : "Désactiver le compte"} onClick={() => basculer(row.original)}>
                 {row.original.desactive ? <UserCheckIcon /> : <UserXIcon />}
                 <span className="sr-only">{row.original.desactive ? "Réactiver" : "Désactiver"} {row.original.nom}</span>
               </Button>
+              <Button variant="destructive" size="icon-sm" title="Supprimer le compte" aria-label={`Supprimer ${row.original.nom}`} onClick={() => supprimer(row.original)}>
+                <Trash2Icon />
+              </Button></>}
             </div>
           ),
         }),
       ]),
-    [basculer, reinitialiser]
+    [basculer, supprimer, moi]
   )
 
   const filtres = utilisateurs.filter((u) => {
@@ -120,6 +126,11 @@ export function UtilisateursTable({ utilisateurs }: { utilisateurs: Utilisateur[
           {edition && <EditionProfil key={edition.id} u={edition} onFini={() => setEdition(null)} />}
         </DialogContent>
       </Dialog>
+      <Dialog open={secret !== null} onOpenChange={(o) => !o && setSecret(null)}>
+        <DialogContent>
+          {secret && <EditionMotDePasse key={secret.id} u={secret} onFini={() => setSecret(null)} />}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
@@ -135,9 +146,14 @@ function EditionProfil({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
   return (
     <form onSubmit={onSubmit} noValidate>
       <DialogHeader>
-        <DialogTitle>{u.email}</DialogTitle>
+        <DialogTitle>Modifier {u.nom}</DialogTitle>
       </DialogHeader>
       <FieldGroup className="py-4">
+        <Field data-invalid={!!etat?.erreurs?.email}>
+          <FieldLabel htmlFor="p-email">Adresse de connexion</FieldLabel>
+          <Input id="p-email" type="email" name="email" defaultValue={u.email} required />
+          <FieldError>{etat?.erreurs?.email?.[0]}</FieldError>
+        </Field>
         <Field data-invalid={!!etat?.erreurs?.nom_complet}>
           <FieldLabel htmlFor="p-nom">Nom complet</FieldLabel>
           <Input id="p-nom" name="nom_complet" defaultValue={u.nom} />
@@ -145,12 +161,15 @@ function EditionProfil({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
         </Field>
         <Field>
           <FieldLabel htmlFor="p-fonction">Intitulé libre du profil</FieldLabel>
-          <Input id="p-fonction" name="fonction" defaultValue={u.fonction ?? ""} />
+          <Input id="p-fonction" name="fonction" maxLength={150} defaultValue={u.fonction ?? ""} />
+          <FieldError>{etat?.erreurs?.fonction?.[0]}</FieldError>
         </Field>
         <Field>
           <FieldLabel htmlFor="p-tel">Téléphone</FieldLabel>
-          <Input id="p-tel" name="telephone" type="tel" defaultValue={u.telephone ?? ""} />
+          <Input id="p-tel" name="telephone" type="tel" maxLength={50} defaultValue={u.telephone ?? ""} />
+          <FieldError>{etat?.erreurs?.telephone?.[0]}</FieldError>
         </Field>
+        <Link href={`/admin/roles#membre-${u.id}`} className="text-sm underline">Modifier les fonctions, rôles et départements de {u.nom}</Link>
       </FieldGroup>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onFini}>
@@ -159,6 +178,32 @@ function EditionProfil({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
         <Button type="submit" disabled={enCours}>
           Enregistrer
         </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+function EditionMotDePasse({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
+  const [etat, soumettre, attente] = useFormAction(modifierMotDePasse.bind(null, u.id))
+  React.useEffect(() => {
+    if (etat?.ok) { toast.success(etat.message); onFini() }
+  }, [etat, onFini])
+  return (
+    <form onSubmit={soumettre}>
+      <DialogHeader><DialogTitle>Mot de passe de {u.nom}</DialogTitle></DialogHeader>
+      <Field className="my-4">
+        <FieldLabel htmlFor="p-secret">Nouveau mot de passe temporaire</FieldLabel>
+        <Input id="p-secret" name="password" type="password" autoComplete="new-password" minLength={12} required />
+        <p className="text-sm text-muted-foreground">12 caractères minimum. Le titulaire choisira son mot de passe à la prochaine connexion.</p>
+        <FieldError>{etat?.erreurs?.password?.[0] ?? (!etat?.ok && etat?.message)}</FieldError>
+      </Field>
+      <DialogFooter>
+        <Button type="button" variant="outline" disabled={attente} onClick={async () => {
+          if (!window.confirm(`Envoyer un lien de réinitialisation à ${u.email} ?`)) return
+          const r = await forcerReinitialisation(u.id)
+          if (r?.ok) { toast.success(r.message); onFini() } else toast.error(r?.message)
+        }}>Envoyer un lien par email</Button>
+        <Button type="submit" disabled={attente}>Enregistrer le mot de passe</Button>
       </DialogFooter>
     </form>
   )
