@@ -6,13 +6,12 @@ import { useTranslations } from "next-intl"
 import { UserPlusIcon } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { ChoixFonctions } from "@/components/choix-fonctions"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
+import { GROUPES_ROLES, ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { creerUtilisateur } from "../actions"
 
 export function NouvelUtilisateur({
@@ -62,8 +61,8 @@ export function NouvelUtilisateur({
               <DialogHeader>
                 <DialogTitle>Ajouter un utilisateur</DialogTitle>
                 <DialogDescription>
-                  La personne se connectera avec son adresse et le mot de passe temporaire que vous lui communiquerez.
-                  Elle devra le remplacer dès sa première connexion.
+                  Le compte utilisera le mot de passe initial Atlas.
+                  Le titulaire devra le remplacer à sa première connexion.
                 </DialogDescription>
               </DialogHeader>
               <FieldGroup className="py-4">
@@ -85,16 +84,10 @@ export function NouvelUtilisateur({
                   <FieldError>{err.nom_complet?.[0]}</FieldError>
                 </Field>
                 <Field data-invalid={!!err.email}>
-                  <FieldLabel htmlFor="u-email">Email</FieldLabel>
-                  <Input id="u-email" name="email" type="email" inputMode="email" />
+                  <FieldLabel htmlFor="u-email">Adresse de connexion Atlas</FieldLabel>
+                  <Input id="u-email" name="email" type="email" inputMode="email" placeholder="prenom.nom@atlasafricagroup.com" required />
                   <FieldError>{err.email?.[0]}</FieldError>
                 </Field>
-                <Field data-invalid={!!err.password}>
-                  <FieldLabel htmlFor="u-password">Mot de passe temporaire (12 caractères minimum)</FieldLabel>
-                  <Input id="u-password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required />
-                  <FieldError>{err.password?.[0]}</FieldError>
-                </Field>
-                {role !== "client" && <ChoixFonctions />}
                 <Field>
                   <FieldLabel htmlFor="u-role">Rôle d’accès principal</FieldLabel>
                   <NativeSelect
@@ -108,10 +101,10 @@ export function NouvelUtilisateur({
                     className="w-full"
                   >
                     <NativeSelectOption value="">Choisir un rôle d’accès…</NativeSelectOption>
-                    {ROLES.filter(permis).map((r) => (
-                      <NativeSelectOption key={r} value={r}>
-                        {t(r)}
-                      </NativeSelectOption>
+                    {GROUPES_ROLES.filter((g) => g.roles.some(permis)).map((g) => (
+                      <optgroup label={g.nom} key={g.nom}>
+                        {g.roles.filter(permis).map((r) => <NativeSelectOption key={r} value={r}>{t(r)}</NativeSelectOption>)}
+                      </optgroup>
                     ))}
                   </NativeSelect>
                 </Field>

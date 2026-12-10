@@ -6,11 +6,12 @@ import type { Database } from "./database.types"
 type Client = SupabaseClient<Database>
 export const motDePasseTemporaire = z.string().min(12, "12 caractères minimum").refine(
   (valeur) => new TextEncoder().encode(valeur).length <= 72, "72 octets maximum")
+export const emailAtlas = z.email("Adresse email invalide").max(254).toLowerCase()
+  .refine((email) => email.endsWith("@atlasafricagroup.com"), "Utilisez une adresse @atlasafricagroup.com")
 export const profilCompte = z.object({
   nom_complet: z.string().trim().min(2, "Nom requis").max(150),
-  email: z.email("Adresse email invalide").max(254).toLowerCase(),
+  email: emailAtlas,
   telephone: z.string().trim().max(50),
-  fonction: z.string().trim().max(150),
 })
 type Modification =
   | { operation: "profil"; profil: z.infer<typeof profilCompte> }

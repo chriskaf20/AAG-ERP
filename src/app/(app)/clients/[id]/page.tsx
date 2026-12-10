@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { exiger } from "@/lib/contexte"
 import { toutesLesLignes } from "@/lib/pagination"
 import { formatDate } from "@/lib/format"
-import { a } from "@/lib/permissions"
+import { aRoleDeGestion, a } from "@/lib/permissions"
 import { modifierClient } from "../actions"
 import { ClientForm } from "../client-form"
 import { Contacts } from "./contacts"
@@ -38,8 +38,8 @@ export default async function FicheClient({ params }: PageProps<"/clients/[id]">
         .select("id, numero, service, statut, date_reception")
         .eq("client_id", id)
         .order("date_reception", { ascending: false }),
-      roles.includes("gerant") ? supabase.rpc("portail_comptes_gerant", { p_org: organisation.id }) : null,
-      roles.includes("gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
+      aRoleDeGestion(roles, "gerant") ? supabase.rpc("portail_comptes_gerant", { p_org: organisation.id }) : null,
+      aRoleDeGestion(roles, "gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
         .eq("organization_id", organisation.id).eq("client_id", id).order("id").range(de, a)) : null,
     ])
   if (comptesPortail?.error) throw comptesPortail.error

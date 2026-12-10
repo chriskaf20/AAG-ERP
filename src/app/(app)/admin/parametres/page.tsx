@@ -1,3 +1,4 @@
+import { aRoleDeGestion } from "@/lib/permissions"
 import type { Metadata } from "next"
 
 import { PageBody, Section } from "@/components/page-body"
@@ -41,13 +42,13 @@ export default async function PageParametres() {
             type="relances"
             actives={p.relances_actives === true}
             mode={p.relances_mode === "reel" ? "reel" : "simulation"}
-            gerant={roles.includes("gerant")}
+            gerant={aRoleDeGestion(roles, "gerant")}
           />
           <ParametresEmails
             type="points"
             actives={p.points_avancement_email_actifs === true}
             mode={p.points_avancement_email_mode === "reel" ? "reel" : "simulation"}
-            gerant={roles.includes("gerant")}
+            gerant={aRoleDeGestion(roles, "gerant")}
           />
         </Section>
       </PageBody>

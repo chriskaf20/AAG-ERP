@@ -6,19 +6,15 @@ import { toast } from "sonner"
 import { PlusIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { ChoixFonctions } from "@/components/choix-fonctions"
-import { FormulaireOperation } from "@/components/formulaire-operation"
-import { libelleFonctions, type Fonction } from "@/lib/organigramme"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
-import { ajouterRole, definirFonctions, remplacerRole, retirerRole } from "../actions"
+import { GROUPES_ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
+import { ajouterRole, remplacerRole, retirerRole } from "../actions"
 
 type Utilisateur = {
   id: string
   nom: string
   email: string
-  fonctions: Fonction[]
   roles: { id: string; role: string; dept: string | null }[]
 }
 
@@ -62,6 +58,7 @@ function CarteUtilisateur({
   const [dept, setDept] = React.useState("")
   const [remplacement, setRemplacement] = React.useState("")
   const [enCours, setEnCours] = React.useState(false)
+  const permis = (r: AppRole) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")
   const avecDept = role !== "" && ROLES_DEPARTEMENT.includes(role)
 
   const notifier = (r: { ok?: boolean; message?: string } | null) =>
@@ -76,18 +73,6 @@ function CarteUtilisateur({
         <CardDescription>{u.email}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {!u.roles.some((r) => r.role === "client") && (
-          <details>
-            <summary className="cursor-pointer text-sm font-medium">
-              {libelleFonctions(u.fonctions, { avecDepartement: true }) || "Attribuer des fonctions"}
-            </summary>
-            <div className="pt-2">
-              <FormulaireOperation bouton="Enregistrer les fonctions" enregistrer={definirFonctions.bind(null, u.id)} reinitialiser={false}>
-                <ChoixFonctions key={u.fonctions.join(",")} selection={u.fonctions} />
-              </FormulaireOperation>
-            </div>
-          </details>
-        )}
         <p className="text-sm font-medium">Rôles d’accès</p>
         <ul className="flex flex-wrap gap-1.5">
           {u.roles.map((r) => {
@@ -124,10 +109,10 @@ function CarteUtilisateur({
             className="min-w-0 flex-1"
           >
             <NativeSelectOption value="">Ajouter un rôle…</NativeSelectOption>
-            {ROLES.filter((r) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")).map((r) => (
-              <NativeSelectOption key={r} value={r}>
-                {t(r)}
-              </NativeSelectOption>
+            {GROUPES_ROLES.filter((g) => g.roles.some(permis)).map((g) => (
+              <optgroup label={g.nom} key={g.nom}>
+                {g.roles.filter(permis).map((r) => <NativeSelectOption key={r} value={r}>{t(r)}</NativeSelectOption>)}
+              </optgroup>
             ))}
           </NativeSelect>
           {avecDept && (

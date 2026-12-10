@@ -11,7 +11,7 @@ export async function modifierMonProfil(_: EtatAction, fd: FormData): Promise<Et
   if (!nom || nom.length < 2) return { erreurs: { nom_complet: ["Nom requis"] } }
   const { error } = await supabase
     .from("profiles")
-    .update({ nom_complet: nom, fonction: texte(fd, "fonction"), telephone: texte(fd, "telephone") })
+    .update({ nom_complet: nom, telephone: texte(fd, "telephone") })
     .eq("id", userId)
   if (error) return { message: messageErreur(error) }
   revalidatePath("/", "layout")

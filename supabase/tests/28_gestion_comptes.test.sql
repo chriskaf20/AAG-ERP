@@ -38,12 +38,12 @@ select throws_ok($$select pg_temp.demande('desactiver')$$,'42501',null,'un compt
 reset role;
 delete from public.user_roles where organization_id='a2000000-1111-4000-8000-000000000001' and user_id=pg_temp.m(11);
 set local role authenticated;
-select pg_temp.reserver('profil','{"nom_complet":"Nouveau nom","email":"test-modifie@atlasafricagroup.com","telephone":"123","fonction":"Technicien"}');
+select pg_temp.reserver('profil','{"nom_complet":"Nouveau nom","email":"test-modifie@atlasafricagroup.com","telephone":"123"}');
 reset role;
 update auth.users set raw_app_meta_data=pg_temp.marqueur(),email='test-modifie@atlasafricagroup.com' where id=pg_temp.m(11);
 set constraints all immediate;
 select is((select concat_ws('|',nom_complet,email,telephone,fonction) from public.profiles where id=pg_temp.m(11)),
- 'Nouveau nom|test-modifie@atlasafricagroup.com|123|Technicien','Auth et profil mis à jour');
+ 'Nouveau nom|test-modifie@atlasafricagroup.com|123','Auth et profil mis à jour');
 select throws_ok($$update auth.users set raw_app_meta_data=jsonb_build_object('atlas_operation',gen_random_uuid()) where id=pg_temp.m(11)$$,
  '42501',null,'autorisation inconnue rejetée dans la transaction Auth');
 set constraints all deferred;
@@ -54,7 +54,11 @@ update public.profiles set doit_changer_mot_de_passe=true where id=pg_temp.m(11)
 update auth.users set encrypted_password='verificateur-de-test-temporaire' where id=pg_temp.m(11);
 update auth.users set raw_app_meta_data=pg_temp.marqueur() where id=pg_temp.m(11);
 set constraints all immediate;
-insert into auth.sessions(id,user_id,created_at,updated_at) values(pg_temp.m(111),pg_temp.m(11),clock_timestamp(),clock_timestamp());
+-- La première nouvelle session précède nécessairement la désactivation suivante.
+update atlas_prive.connexions_invalidees set avant=clock_timestamp()-interval '1 second' where user_id=pg_temp.m(11);
+insert into auth.sessions(id,user_id,created_at,updated_at)
+  select pg_temp.m(111),user_id,avant+interval '1 microsecond',avant+interval '1 microsecond'
+  from atlas_prive.connexions_invalidees where user_id=pg_temp.m(11);
 set local role authenticated;
 select pg_temp.session(11);
 select ok(public.compte_restreint(),'mot de passe temporaire à remplacer');
@@ -80,14 +84,15 @@ set local role authenticated;
 select pg_temp.session(11);
 select ok(not public.has_permission(pg_temp.org(),'missions.report'),'la réactivation ne rouvre pas une ancienne session');
 reset role;
-insert into auth.sessions(id,user_id,created_at,updated_at) values(pg_temp.m(112),pg_temp.m(11),clock_timestamp(),clock_timestamp());
+insert into auth.sessions(id,user_id,created_at,updated_at)
+  select pg_temp.m(112),user_id,avant+interval '1 microsecond',avant+interval '1 microsecond'
+  from atlas_prive.connexions_invalidees where user_id=pg_temp.m(11);
 set local role authenticated;
 select set_config('request.jwt.claims',(auth.jwt()||jsonb_build_object('session_id',pg_temp.m(112)))::text,true);
 select ok(public.has_permission(pg_temp.org(),'missions.report'),'rôle restauré avec une nouvelle connexion');
 select pg_temp.session(1);
 select lives_ok($$update public.user_roles set role='responsable_dossier' where organization_id=pg_temp.org() and user_id=pg_temp.m(11)$$,'remplacement du seul rôle sur place');
 select is((select role::text from public.user_roles where user_id=pg_temp.m(11)),'responsable_dossier','nouveau rôle enregistré');
-select public.definir_fonctions_membre(pg_temp.org(),pg_temp.m(11),'{chauffeur}');
 select pg_temp.reserver('supprimer');
 reset role;
 select set_config('request.jwt.claims','{}',true);
@@ -99,7 +104,7 @@ select ok(exists(select from public.audit_log where table_name='comptes' and mot
 select throws_ok($$insert into public.user_roles(user_id,organization_id,role) values(pg_temp.m(11),pg_temp.org(),'agent_terrain')$$,
   '23514',null,'un compte supprimé ne peut plus recevoir de rôle');
 
-insert into auth.users(id,email) values(pg_temp.m(98),'portail-gestion@example.test');
+insert into auth.users(id,email) values(pg_temp.m(98),'recette.portail-gestion@atlasafricagroup.com');
 insert into public.user_roles(organization_id,user_id,role) values(pg_temp.org(),pg_temp.m(98),'client');
 insert into public.portail_comptes(organization_id,client_id,user_id)
   select pg_temp.org(),id,pg_temp.m(98) from public.clients where organization_id=pg_temp.org() order by id limit 1;

@@ -15,7 +15,7 @@ import { exiger } from "@/lib/contexte"
 import { toutesLesLignes } from "@/lib/pagination"
 import { formatDate, formatDateHeure, formatMontant } from "@/lib/format"
 import { membresOrganisation } from "@/lib/membres"
-import { LECTURE_DOSSIERS, transitionsManuelles, type DroitsDossier } from "@/lib/permissions"
+import { aRoleDeGestion, LECTURE_DOSSIERS, transitionsManuelles, type DroitsDossier } from "@/lib/permissions"
 import { ActionsStatut } from "./actions-statut"
 import { Affectations } from "./affectations"
 import { VerificationF02 } from "./verification-f02"
@@ -80,7 +80,7 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
       .order("created_at", { ascending: false }),
     supabase.from("dossier_affectations").select("id, user_id").eq("dossier_id", id),
     membresOrganisation(ctx),
-    ctx.roles.includes("gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
+    aRoleDeGestion(ctx.roles, "gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
       .eq("organization_id", organisation.id).eq("client_id", d.client_id).order("id").range(de, a)) : null,
   ])
   if (partagesPortail?.error) throw partagesPortail.error

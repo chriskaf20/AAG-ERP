@@ -1,5 +1,6 @@
 "use server"
 
+import { aRoleDeGestion } from "@/lib/permissions"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
@@ -35,7 +36,7 @@ export async function ajouterEmplacement(fd: FormData) {
 
 export async function definirDefaut(fd: FormData) {
   const { ctx, refus } = await autoriser("achats.write")
-  if (refus || !ctx.roles.includes("gerant")) return { message: "Choix de l’emplacement par défaut réservé au gérant." }
+  if (refus || !aRoleDeGestion(ctx.roles, "gerant")) return { message: "Choix de l’emplacement par défaut réservé au gérant." }
   const v = z.uuid().safeParse(fd.get("emplacement"))
   if (!v.success) return { message: "Choisissez un emplacement." }
   const { error } = await ctx.supabase.rpc("stock_choisir_emplacement_defaut", { p_org: ctx.organisation.id, p_emplacement: v.data })

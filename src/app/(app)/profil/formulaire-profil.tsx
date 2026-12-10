@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { useFormAction } from "@/hooks/use-form-action"
 import { modifierMonProfil } from "./actions"
 
-export function FormulaireProfil({ valeurs }: { valeurs: { nom_complet: string; fonction: string; telephone: string } }) {
+export function FormulaireProfil({ valeurs }: { valeurs: { nom_complet: string; telephone: string } }) {
   const [etat, onSubmit, enCours] = useFormAction(modifierMonProfil)
   React.useEffect(() => {
     if (etat?.ok) toast.success(etat.message)
@@ -28,10 +28,6 @@ export function FormulaireProfil({ valeurs }: { valeurs: { nom_complet: string; 
               <FieldLabel htmlFor="pr-nom">Nom complet</FieldLabel>
               <Input id="pr-nom" name="nom_complet" defaultValue={valeurs.nom_complet} autoComplete="name" />
               <FieldError>{etat?.erreurs?.nom_complet?.[0]}</FieldError>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="pr-fonction">Fonction</FieldLabel>
-              <Input id="pr-fonction" name="fonction" defaultValue={valeurs.fonction} />
             </Field>
             <Field>
               <FieldLabel htmlFor="pr-tel">Téléphone</FieldLabel>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { a, permissionsDe, PERMISSIONS, ROLE_PERMISSIONS, ROLES, transitionsManuelles } from "../src/lib/permissions"
+import { a, aRoleDeGestion, permissionsDe, PERMISSIONS, ROLE_PERMISSIONS, ROLES, transitionsManuelles } from "../src/lib/permissions"
 
 test("chaque permission de la matrice existe", () => {
   for (const r of ROLES) for (const p of ROLE_PERMISSIONS[r]) assert.ok(PERMISSIONS.includes(p), `${r} → ${p}`)
@@ -77,4 +77,11 @@ test("RH : données sensibles pour gérant, responsable RH et DAF ; écriture po
 test("super_admin : toutes les permissions ; admin_systeme reste technique", () => {
   assert.equal(permissionsDe(["super_admin"]).length, PERMISSIONS.length)
   assert.ok(!a(permissionsDe(["admin_systeme"]), "rh.personnel") && !a(permissionsDe(["admin_systeme"]), "factures.write"))
+})
+
+test("héritage des droits de gestion pour chacun des treize rôles", () => {
+  for (const role of ROLES) {
+    assert.equal(aRoleDeGestion([role], "gerant"), ["super_admin", "gerant"].includes(role), role)
+    assert.equal(aRoleDeGestion([role], "admin_systeme"), ["super_admin", "admin_systeme"].includes(role), role)
+  }
 })

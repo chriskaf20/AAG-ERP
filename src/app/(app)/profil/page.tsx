@@ -42,7 +42,6 @@ export default async function MonProfil() {
           <FormulaireProfil
             valeurs={{
               nom_complet: ctx.profil?.nom_complet ?? "",
-              fonction: ctx.profil?.fonction ?? "",
               telephone: ctx.profil?.telephone ?? "",
             }}
           />

@@ -1,3 +1,4 @@
+import { aRoleDeGestion } from "@/lib/permissions"
 import type { Metadata } from "next"
 import { ButtonLink } from "@/components/button-link"
 import { PageBody, Section } from "@/components/page-body"
@@ -12,7 +13,7 @@ export default async function Achats() {
   const ctx = await exiger("achats.read")
   const { supabase, organisation, permissions, roles, departements, departementsOrg, userId } = ctx
   const gestion = permissions.includes("achats.write")
-  const porteeGlobale = roles.includes("gerant") || roles.includes("directeur_operations")
+  const porteeGlobale = aRoleDeGestion(roles, "gerant") || roles.includes("directeur_operations")
   const [commandes, lignes, receptions, quantites, fournisseurs, dossiers, acheteur, articles, emplacements] = await Promise.all([
     toutesLesLignes((de, a) => supabase.from("bons_commande").select("*").eq("organization_id", organisation.id)
       .order("created_at", { ascending: false }).order("id").range(de, a)),

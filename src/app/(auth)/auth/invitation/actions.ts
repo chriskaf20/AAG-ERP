@@ -32,6 +32,9 @@ export async function definirMotDePasse(_: EtatAction, fd: FormData): Promise<Et
   if (!v.success || v.data.motDePasse !== v.data.confirmation) {
     return { message: "Saisissez deux fois le même mot de passe de 12 à 72 caractères." }
   }
+  if (v.data.motDePasse === process.env.ATLAS_INITIAL_PASSWORD) {
+    return { message: "Choisissez un mot de passe personnel différent du mot de passe initial Atlas." }
+  }
   const supabase = await sessionInvitation()
   if (!supabase) return { message: "Votre session d’activation a expiré." }
   const { error } = await supabase.auth.updateUser({ password: v.data.motDePasse })

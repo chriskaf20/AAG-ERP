@@ -5033,26 +5033,6 @@ export type Database = {
         Args: { p_actif: boolean; p_document: string; p_org: string }
         Returns: undefined
       }
-      definir_fonctions_membre: {
-        Args: {
-          p_fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
-          p_org: string
-          p_user: string
-        }
-        Returns: undefined
-      }
-      preparer_invitation_fonctions: {
-        Args: {
-          p_departement: string
-          p_email: string
-          p_fonction: string
-          p_fonctions: Database["public"]["Enums"]["fonction_organigramme"][]
-          p_nom: string
-          p_org: string
-          p_role: Database["public"]["Enums"]["app_role"]
-        }
-        Returns: string
-      }
       preparer_creation_compte: {
         Args: {
           p_departement: string

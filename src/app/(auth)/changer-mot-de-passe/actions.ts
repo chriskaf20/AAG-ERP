@@ -13,6 +13,9 @@ export async function changerMotDePasse(_: EtatAction, fd: FormData): Promise<Et
   const v = schema.safeParse({ motDePasse: fd.get("password"), confirmation: fd.get("confirmation") })
   if (!v.success) return { message: "Le mot de passe doit contenir 12 à 72 caractères." }
   if (v.data.motDePasse !== v.data.confirmation) return { message: "Les deux saisies ne correspondent pas." }
+  if (v.data.motDePasse === process.env.ATLAS_INITIAL_PASSWORD) {
+    return { message: "Choisissez un mot de passe personnel différent du mot de passe initial Atlas." }
+  }
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   if (!data?.claims) redirect("/connexion")

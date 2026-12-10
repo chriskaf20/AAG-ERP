@@ -23,18 +23,19 @@ insert into public.departments (id, organization_id, code, nom) values
 -- Utilisateurs (un par rôle)
 -- ---------------------------------------------------------------------------
 with u(id, email, nom) as (values
-  ('10000000-0000-4000-8000-000000000001'::uuid, 'admin@atlas-erp.test',          'Admin Système'),
-  ('10000000-0000-4000-8000-000000000002'::uuid, 'gerant@atlas-erp.test',         'Gérant Test'),
-  ('10000000-0000-4000-8000-000000000003'::uuid, 'associe@atlas-erp.test',        'Associé Test'),
-  ('10000000-0000-4000-8000-000000000004'::uuid, 'dir.commercial@atlas-erp.test', 'Directeur Commercial Test'),
-  ('10000000-0000-4000-8000-000000000005'::uuid, 'dir.operations@atlas-erp.test', 'Directeur Opérations Test'),
-  ('10000000-0000-4000-8000-000000000006'::uuid, 'daf@atlas-erp.test',            'DAF Test'),
-  ('10000000-0000-4000-8000-000000000007'::uuid, 'resp.aff@atlas-erp.test',       'Responsable AFF Test'),
-  ('10000000-0000-4000-8000-000000000008'::uuid, 'resp.dossier@atlas-erp.test',   'Responsable Dossier Test'),
-  ('10000000-0000-4000-8000-000000000009'::uuid, 'acheteur@atlas-erp.test',       'Acheteur Test'),
-  ('10000000-0000-4000-8000-000000000010'::uuid, 'rh@atlas-erp.test',             'Responsable RH Test'),
-  ('10000000-0000-4000-8000-000000000011'::uuid, 'agent@atlas-erp.test',          'Agent Terrain Test'),
-  ('10000000-0000-4000-8000-000000000012'::uuid, 'client@atlas-erp.test',         'Client Portail Test')
+  ('10000000-0000-4000-8000-000000000001'::uuid, 'recette.admin@atlasafricagroup.com',          'Admin Système'),
+  ('10000000-0000-4000-8000-000000000002'::uuid, 'recette.gerant@atlasafricagroup.com',         'Gérant Test'),
+  ('10000000-0000-4000-8000-000000000003'::uuid, 'recette.associe@atlasafricagroup.com',        'Associé Test'),
+  ('10000000-0000-4000-8000-000000000004'::uuid, 'recette.dir.commercial@atlasafricagroup.com', 'Directeur Commercial Test'),
+  ('10000000-0000-4000-8000-000000000005'::uuid, 'recette.dir.operations@atlasafricagroup.com', 'Directeur Opérations Test'),
+  ('10000000-0000-4000-8000-000000000006'::uuid, 'recette.daf@atlasafricagroup.com',            'DAF Test'),
+  ('10000000-0000-4000-8000-000000000007'::uuid, 'recette.resp.aff@atlasafricagroup.com',       'Responsable AFF Test'),
+  ('10000000-0000-4000-8000-000000000008'::uuid, 'recette.resp.dossier@atlasafricagroup.com',   'Responsable Dossier Test'),
+  ('10000000-0000-4000-8000-000000000009'::uuid, 'recette.acheteur@atlasafricagroup.com',       'Acheteur Test'),
+  ('10000000-0000-4000-8000-000000000010'::uuid, 'recette.rh@atlasafricagroup.com',             'Responsable RH Test'),
+  ('10000000-0000-4000-8000-000000000011'::uuid, 'recette.agent@atlasafricagroup.com',          'Agent Terrain Test'),
+  ('10000000-0000-4000-8000-000000000012'::uuid, 'recette.client@atlasafricagroup.com',         'Client Portail Test'),
+  ('10000000-0000-4000-8000-000000000016'::uuid, 'recette.super@atlasafricagroup.com', 'Propriétaire de recette')
 )
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -54,11 +55,11 @@ insert into auth.identities (id, user_id, provider_id, identity_data, provider, 
 select gen_random_uuid(), id, id::text,
        jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true),
        'email', now(), now(), now()
-from auth.users where email like '%@atlas-erp.test';
+from auth.users where email like 'recette.%@atlasafricagroup.com';
 
 update public.profiles
    set organization_id = 'a0000000-0000-4000-8000-000000000001'
- where email like '%@atlas-erp.test';
+ where email like 'recette.%@atlasafricagroup.com';
 
 insert into public.user_roles (organization_id, user_id, role, department_id) values
   ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'admin_systeme', null),
@@ -72,7 +73,8 @@ insert into public.user_roles (organization_id, user_id, role, department_id) va
   ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000009', 'acheteur', 'd0000000-0000-4000-8000-00000000000b'),
   ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000010', 'responsable_rh', 'd0000000-0000-4000-8000-00000000000c'),
   ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000011', 'agent_terrain', null),
-  ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000012', 'client', null);
+  ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000012', 'client', null),
+  ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000016', 'super_admin', null);
 
 -- ---------------------------------------------------------------------------
 -- Clients fictifs et contacts
@@ -200,4 +202,5 @@ from (values
 ) as h(dossier, ancien, nouveau, motif, le, par);
 
 -- Comptes de test : pas de changement de mot de passe imposé à la première connexion
-update public.profiles set doit_changer_mot_de_passe = false;
+update public.profiles set doit_changer_mot_de_passe = false
+ where email like 'recette.%@atlasafricagroup.com' and id between '10000000-0000-4000-8000-000000000001' and '10000000-0000-4000-8000-000000000016';

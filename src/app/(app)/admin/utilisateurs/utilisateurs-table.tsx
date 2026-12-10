@@ -18,8 +18,6 @@ type Utilisateur = {
   id: string
   nom: string
   email: string
-  fonction: string | null
-  organigramme: string
   telephone: string | null
   desactive: boolean
   roles: string[]
@@ -60,7 +58,6 @@ export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisa
             </div>
           ),
         }),
-        col.accessor("organigramme", { header: "Fonctions", cell: ({ row }) => row.original.organigramme || row.original.fonction || "—" }),
         col.display({
           id: "roles",
           header: "Rôles",
@@ -104,7 +101,7 @@ export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisa
 
   const filtres = utilisateurs.filter((u) => {
     const q = recherche.trim().toLowerCase()
-    return !q || [u.nom, u.email, u.organigramme, u.fonction ?? "", ...u.roles].some((v) => v.toLowerCase().includes(q))
+    return !q || [u.nom, u.email, ...u.roles].some((v) => v.toLowerCase().includes(q))
   })
 
   return (
@@ -113,7 +110,7 @@ export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisa
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           type="search"
-          placeholder="Nom, email, fonction, rôle…"
+          placeholder="Nom, email, rôle…"
           aria-label="Rechercher un utilisateur"
           className="pl-8"
           value={recherche}
@@ -160,16 +157,11 @@ function EditionProfil({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
           <FieldError>{etat?.erreurs?.nom_complet?.[0]}</FieldError>
         </Field>
         <Field>
-          <FieldLabel htmlFor="p-fonction">Intitulé libre du profil</FieldLabel>
-          <Input id="p-fonction" name="fonction" maxLength={150} defaultValue={u.fonction ?? ""} />
-          <FieldError>{etat?.erreurs?.fonction?.[0]}</FieldError>
-        </Field>
-        <Field>
           <FieldLabel htmlFor="p-tel">Téléphone</FieldLabel>
           <Input id="p-tel" name="telephone" type="tel" maxLength={50} defaultValue={u.telephone ?? ""} />
           <FieldError>{etat?.erreurs?.telephone?.[0]}</FieldError>
         </Field>
-        <Link href={`/admin/roles#membre-${u.id}`} className="text-sm underline">Modifier les fonctions, rôles et départements de {u.nom}</Link>
+        <Link href={`/admin/roles#membre-${u.id}`} className="text-sm underline">Modifier les rôles et départements de {u.nom}</Link>
       </FieldGroup>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onFini}>

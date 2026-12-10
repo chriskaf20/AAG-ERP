@@ -1,5 +1,6 @@
 "use server"
 
+import { aRoleDeGestion } from "@/lib/permissions"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
@@ -8,7 +9,7 @@ import { getContexte } from "@/lib/contexte"
 
 async function lier(client: string, compte: FormDataEntryValue | null, actif: boolean) {
   const ctx = await getContexte()
-  if (!ctx.roles.includes("gerant")) return { message: "Gestion réservée au gérant." }
+  if (!aRoleDeGestion(ctx.roles, "gerant")) return { message: "Gestion réservée au gérant." }
   const v = z.object({ client: z.uuid(), compte: z.uuid() }).safeParse({ client, compte })
   if (!v.success) return { message: "Choisissez un compte client." }
   const { error } = await ctx.supabase.rpc("portail_lier_compte", {
@@ -30,7 +31,7 @@ export async function retirerCompte(client: string, compte: string) {
 
 export async function partagerDocumentPortail(document: string, actif: boolean) {
   const ctx = await getContexte()
-  if (!ctx.roles.includes("gerant")) return { message: "Partage réservé au gérant." }
+  if (!aRoleDeGestion(ctx.roles, "gerant")) return { message: "Partage réservé au gérant." }
   const id = z.uuid().safeParse(document)
   if (!id.success) return { message: "Document invalide." }
   const { error } = await ctx.supabase.rpc("portail_partager_document", {

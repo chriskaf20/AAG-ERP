@@ -5,11 +5,12 @@ import { z } from "zod"
 
 import type { EtatAction } from "@/lib/actions"
 import { effacerEssais, essaiAutorise, ipClient } from "@/lib/limitation"
+import { emailAtlas } from "@/lib/gestion-compte"
 import { cheminSur } from "@/lib/redirection"
 import { createClient } from "@/lib/supabase/server"
 
 const schema = z.object({
-  email: z.email("Adresse email invalide"),
+  email: emailAtlas,
   password: z.string().min(1, "Mot de passe requis"),
 })
 

@@ -1,8 +1,9 @@
 /**
  * Vérifie, pour chaque compte de test, le menu affiché et le code HTTP de chaque page.
- * Usage : BASE_URL=http://localhost:3001 npm run test:acces   (serveur démarré)
+ * Démarrer la copie locale sur la branche configurée dans .env.recette.local, puis lancer npm run test:acces.
  */
 import { createHmac } from "node:crypto"
+import { parseEnv } from "node:util"
 import { readFileSync } from "node:fs"
 import { createServerClient } from "@supabase/ssr"
 import { createClient } from "@supabase/supabase-js"
@@ -16,12 +17,18 @@ const { aUne, LECTURE_DOSSIERS, LECTURE_FOURNISSEURS, LECTURE_MISSIONS, permissi
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3001"
 const ORG = "a0000000-0000-4000-8000-000000000001"
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split(/\r?\n/)
-    .filter((l) => l.includes("="))
-    .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim().replace(/^"|"$/g, "")])
-)
+// Cette suite se connecte à Auth et recrée les facteurs MFA de ses comptes de recette.
+const config = parseEnv(readFileSync(".env.recette.local", "utf8"))
+const projet = config.ATLAS_RECETTE_PROJECT_REF
+const urlRecette = config.NEXT_PUBLIC_SUPABASE_URL
+const clePublique = config.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? config.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const cleServeur = config.SUPABASE_SERVICE_ROLE_KEY
+if (!projet || !/^[a-z]{20}$/.test(projet) || projet === "washvttijowldzckfamu" ||
+    urlRecette !== `https://${projet}.supabase.co` || !clePublique || !cleServeur ||
+    !["127.0.0.1", "localhost", "[::1]"].includes(new URL(BASE).hostname)) {
+  throw new Error("Configurez une branche Supabase de recette et une copie locale de l’ERP.")
+}
+const recette = { url: urlRecette, publique: clePublique, serveur: cleServeur }
 
 const COMPTES: [string, AppRole[]][] = [
   ["super", ["super_admin"]],
@@ -35,7 +42,7 @@ const COMPTES: [string, AppRole[]][] = [
   ["resp.dossier", ["responsable_dossier"]],
   ["acheteur", ["acheteur"]],
   ["rh", ["responsable_rh"]],
-  ["agent.terrain", ["agent_terrain"]],
+  ["agent", ["agent_terrain"]],
   ["multi", ["responsable_dossier", "acheteur"]],
   ["multi.direction", ["gerant", "admin_systeme"]],
   ["resp.sup", ["responsable_departement"]],
@@ -92,7 +99,7 @@ function totp(secret: string) {
 
 /** Comptes soumis à la 2FA : facteurs réinitialisés (API admin), nouveau facteur vérifié → session aal2. */
 async function doubleAuthentification(sb: ReturnType<typeof createServerClient>, userId: string) {
-  const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+  const admin = createClient(recette.url, recette.serveur, { auth: { persistSession: false } })
   const { data: existants } = await admin.auth.admin.mfa.listFactors({ userId })
   for (const f of existants?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId })
   const ins = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Recette" })
@@ -103,7 +110,7 @@ async function doubleAuthentification(sb: ReturnType<typeof createServerClient>,
 
 async function cookie(email: string, roles2fa = false) {
   const jar = new Map<string, string>()
-  const sb = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  const sb = createServerClient(recette.url, recette.publique, {
     cookies: {
       getAll: () => [...jar].map(([name, value]) => ({ name, value })),
       setAll: (l) => l.forEach(({ name, value }) => jar.set(name, value)),
@@ -122,7 +129,7 @@ for (const [compte, roles] of COMPTES) {
   const general = perms.some((p) => !["dossiers.read_assigned", "missions.read_assigned", "missions.report"].includes(p))
   const autorise = (r: Regle) =>
     r === "tous" ? true : r === "general" ? general : r === "client" ? roles.includes("client") : aUne(perms, ...r)
-  const c = await cookie(`${compte}@atlas-erp.test`, roles.some((r) => ROLES_2FA.includes(r)))
+  const c = await cookie(`recette.${compte}@atlasafricagroup.com`, roles.some((r) => ROLES_2FA.includes(r)))
 
   // Compte client seul : espace interne refusé, portail uniquement
   const interne = roles.some((r) => r !== "client")

@@ -3,21 +3,19 @@ import type { Enums } from "@/lib/database.types"
 export type AppRole = Enums<"app_role">
 export type DossierStatut = Enums<"dossier_statut">
 
-export const ROLES: AppRole[] = [
-  "super_admin",
-  "admin_systeme",
-  "gerant",
-  "associe",
-  "directeur_commercial",
-  "directeur_operations",
-  "daf",
-  "responsable_departement",
-  "responsable_dossier",
-  "acheteur",
-  "responsable_rh",
-  "agent_terrain",
-  "client",
+export const GROUPES_ROLES: { nom: string; roles: AppRole[] }[] = [
+  { nom: "Administration", roles: ["super_admin", "admin_systeme"] },
+  { nom: "Gouvernance", roles: ["gerant", "associe"] },
+  { nom: "Directions", roles: ["directeur_commercial", "directeur_operations", "daf"] },
+  { nom: "Équipes", roles: ["responsable_departement", "responsable_dossier", "acheteur", "responsable_rh", "agent_terrain"] },
+  { nom: "Portail", roles: ["client"] },
 ]
+export const ROLES = GROUPES_ROLES.flatMap((groupe) => groupe.roles)
+
+/** Le propriétaire peut exercer les actions de gérance et administrer les comptes système. */
+export function aRoleDeGestion(roles: readonly AppRole[], requis: "gerant" | "admin_systeme") {
+  return roles.includes(requis) || roles.includes("super_admin")
+}
 
 /** Rôles rattachés à un département */
 export const ROLES_DEPARTEMENT: AppRole[] = ["responsable_departement", "acheteur", "responsable_rh"]

@@ -6,18 +6,16 @@ import { z } from "zod"
 import { messageErreur, nul, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 import { creerCompteAvecMotDePasse } from "@/lib/creation-compte"
-import { gererCompte, motDePasseTemporaire, profilCompte } from "@/lib/gestion-compte"
-import { lireFonctions } from "@/lib/organigramme"
-import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
+import { emailAtlas, gererCompte, motDePasseTemporaire, profilCompte } from "@/lib/gestion-compte"
+import { aRoleDeGestion, ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { organisationSchema } from "@/lib/schemas"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 const roleSchema = z.enum(ROLES as [AppRole, ...AppRole[]])
 
 const nouvelUtilisateur = z.object({
-  email: z.email("Email invalide").max(254),
+  email: emailAtlas,
   nom_complet: z.string().trim().min(2, "Nom requis").max(150),
-  password: motDePasseTemporaire,
   role: roleSchema,
   department_id: z.uuid().nullable(),
 })
@@ -30,27 +28,23 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const parsed = nouvelUtilisateur.safeParse({
     email: fd.get("email"),
     nom_complet: fd.get("nom_complet"),
-    password: fd.get("password"),
     role: fd.get("role"),
     department_id: fd.get("department_id") || null,
   })
   if (!parsed.success) return { erreurs: z.flattenError(parsed.error).fieldErrors }
   const u = parsed.data
-  const fonctions = lireFonctions(fd)
-  if (!fonctions || (u.role === "client" && fonctions.length)) return { message: "Fonctions invalides pour ce compte" }
+  const initial = motDePasseTemporaire.safeParse(process.env.ATLAS_INITIAL_PASSWORD)
+  if (!initial.success) return { message: "Le mot de passe initial doit être configuré sur le serveur." }
   const supplementaires = z.array(roleSchema).safeParse(fd.getAll("roles_sup"))
   if (!supplementaires.success) return { message: "Rôle invalide" }
   const roles = [...new Set([u.role, ...supplementaires.data])]
   if (roles.includes("client") && roles.length > 1) {
     return { message: "Un compte client ne peut cumuler aucun rôle interne" }
   }
-  if (!roles.includes("client") && !/@atlasafricagroup.com$/i.test(u.email) && !/@atlas-erp.test$/i.test(u.email)) {
-    return { erreurs: { email: ["Compte interne : adresse @atlasafricagroup.com obligatoire"] } }
-  }
   if (roles.some((r) => ROLES_DEPARTEMENT.includes(r)) && !u.department_id) {
     return { erreurs: { department_id: ["Département requis pour ce rôle"] } }
   }
-  if (roles.includes("admin_systeme") && !ctx.roles.includes("admin_systeme")) {
+  if (roles.includes("admin_systeme") && !aRoleDeGestion(ctx.roles, "admin_systeme")) {
     return { message: "Seul un administrateur système peut attribuer ce rôle" }
   }
   if (roles.includes("super_admin") && !ctx.roles.includes("super_admin")) {
@@ -67,8 +61,8 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const email = u.email.toLowerCase()
   const resultat = await creerCompteAvecMotDePasse(ctx.supabase, admin.auth.admin, {
     p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_roles: roles,
-    p_departement: nul(u.department_id), p_fonctions: fonctions,
-  }, u.password)
+    p_departement: nul(u.department_id), p_fonctions: [],
+  }, initial.data)
   if (!resultat.ok) return resultat
 
   revalidatePath("/admin/utilisateurs")
@@ -103,21 +97,6 @@ export async function modifierMotDePasse(userId: string, _: EtatAction, fd: Form
 
 export async function supprimerCompte(userId: string): Promise<EtatAction> {
   return appliquerModification(userId, { operation: "supprimer" })
-}
-
-export async function definirFonctions(userId: string, fd: FormData): Promise<EtatAction> {
-  const { ctx, refus } = await autoriser("admin.users")
-  if (refus) return refus
-  const fonctions = lireFonctions(fd)
-  if (!fonctions || !z.uuid().safeParse(userId).success) return { message: "Sélection invalide" }
-  const { error } = await ctx.supabase.rpc("definir_fonctions_membre", {
-    p_org: ctx.organisation.id, p_user: userId, p_fonctions: fonctions,
-  })
-  if (error) return { message: messageErreur(error) }
-  revalidatePath("/admin/roles")
-  revalidatePath("/admin/utilisateurs")
-  revalidatePath("/rh", "layout")
-  return { ok: true, message: "Fonctions enregistrées" }
 }
 
 export async function ajouterRole(
@@ -222,7 +201,7 @@ export async function enregistrerParametres(_: EtatAction, fd: FormData): Promis
 export async function enregistrerEmails(type: "relances" | "points", actives: boolean, mode: "simulation" | "reel"): Promise<EtatAction> {
   const { ctx, refus } = await autoriser("admin.settings")
   if (refus) return refus
-  if (!ctx.roles.includes("gerant")) return { message: "Seul le gérant peut modifier ce réglage." }
+  if (!aRoleDeGestion(ctx.roles, "gerant")) return { message: "Seul le gérant peut modifier ce réglage." }
   if (type !== "relances" && type !== "points") return { message: "Réglage invalide" }
   if (typeof actives !== "boolean") return { message: "État invalide" }
   if (mode !== "simulation" && mode !== "reel") return { message: "Mode invalide" }

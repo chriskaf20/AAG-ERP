@@ -15,7 +15,7 @@ $$;
 -- Comptes créés par le test (handle_new_user → changement de mot de passe obligatoire)
 insert into auth.users (id, email) values
   ('20000000-0000-4000-8000-0000000000a1', 'Proprio.Test@AtlasAfricaGroup.com'),
-  ('20000000-0000-4000-8000-0000000000a2', 'externe@gmail.com');
+  ('20000000-0000-4000-8000-0000000000a2', 'recette.portail@atlasafricagroup.com');
 select ok((select doit_changer_mot_de_passe from public.profiles where id = '20000000-0000-4000-8000-0000000000a1'),
           'nouveau compte : changement de mot de passe obligatoire');
 insert into public.user_roles (organization_id, user_id, role)
@@ -74,12 +74,11 @@ select throws_ok($$delete from public.user_roles where organization_id = 'a90000
 
 -- Domaine interne et rôle client
 reset role;
-select throws_ok($$insert into public.user_roles (organization_id, user_id, role)
-                   values ('a0000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-0000000000a2', 'acheteur')$$,
-                 '23514', null, 'rôle interne refusé pour une adresse hors @atlasafricagroup.com');
+select throws_ok($$insert into auth.users(id,email) values(gen_random_uuid(),'externe@gmail.com')$$,
+                 '23514', null, 'Auth refuse une adresse hors domaine');
 select lives_ok($$insert into public.user_roles (organization_id, user_id, role)
                   values ('a0000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-0000000000a2', 'client')$$,
-                'rôle client accepté pour tout domaine');
+                'rôle client accepté avec une adresse Atlas');
 select throws_ok($$insert into public.user_roles (organization_id, user_id, role)
                    values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'client')$$,
                  '23514', null, 'client refusé pour un compte interne');
@@ -106,10 +105,7 @@ select is(public.custom_access_token_hook('{"user_id":"10000000-0000-4000-8000-0
             #>> '{claims,doit_changer_mot_de_passe}', 'true', 'jeton : drapeau de changement de mot de passe');
 update public.organizations set parametres = parametres || '{"mise_en_production":"2026-12-07"}'
  where id = 'a0000000-0000-4000-8000-000000000001';
-select throws_ok($$insert into public.user_roles (organization_id, user_id, role, department_id)
-                   values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'acheteur',
-                           'd0000000-0000-4000-8000-00000000000b')$$,
-                 '23514', null, 'après la mise en production : comptes @atlas-erp.test refusés');
+select ok(not public.email_interne_valide('agent@atlas-erp.test'), 'domaine de démonstration refusé');
 
 select * from finish();
 rollback;

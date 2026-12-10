@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { test } from "node:test"
 import { createClient } from "@supabase/supabase-js"
 import type { Database } from "../src/lib/database.types"
-import { gererCompte, motDePasseTemporaire } from "../src/lib/gestion-compte"
+import { emailAtlas, gererCompte, motDePasseTemporaire } from "../src/lib/gestion-compte"
 
 const org = randomUUID(), cible = randomUUID(), reservation = randomUUID()
 function client(fetch: typeof globalThis.fetch) {
@@ -13,7 +13,7 @@ function client(fetch: typeof globalThis.fetch) {
 }
 const membre = { id: cible, aud: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
 const secret = randomUUID()
-const profil = { email: "membre@atlasafricagroup.com", nom_complet: "Membre test", telephone: "123", fonction: "Test" }
+const profil = { email: "membre@atlasafricagroup.com", nom_complet: "Membre test", telephone: "123" }
 for (const demande of [
   { operation: "profil", profil }, { operation: "mot_de_passe", password: secret },
   { operation: "desactiver" }, { operation: "reactiver" }, { operation: "supprimer" },
@@ -67,4 +67,11 @@ test("un refus de la base empêche l’appel Auth, un échec Auth ne confirme au
   assert.equal(appels, 1)
   assert.ok(!motDePasseTemporaire.safeParse("court").success)
   assert.ok(!motDePasseTemporaire.safeParse("é".repeat(37)).success)
+})
+
+test("le domaine Atlas est exact pour tous les identifiants", () => {
+  assert.equal(emailAtlas.parse("NOM@AtlasAfricaGroup.Com"), "nom@atlasafricagroup.com")
+  for (const email of ["membre@atlas-erp.test", "client@example.com", "a@atlasafricagroupXcom", "a@atlasafricagroup.com.exemple.org"]) {
+    assert.equal(emailAtlas.safeParse(email).success, false, email)
+  }
 })

@@ -9,25 +9,25 @@ create function pg_temp.acteur(n int) returns void language sql as $$
   'sub','10000000-0000-4000-8000-'||lpad(n::text,12,'0'))::text,true);
 $$;
 create function pg_temp.invite(mail text,r public.app_role,d uuid default null) returns uuid language sql as $$
- select public.preparer_invitation('a0000000-0000-4000-8000-000000000001',mail,'Agent de recette','Test',r,d);
+ select public.preparer_invitation('a0000000-0000-4000-8000-000000000001',mail,'Agent de recette',null,r,d);
 $$;
 set local role authenticated;
 select pg_temp.acteur(11);
-select throws_ok($$select pg_temp.invite('nouveau@atlas-erp.test','agent_terrain')$$,'42501',null,'agent sans droit d’inviter');
+select throws_ok($$select pg_temp.invite('recette.nouveau@atlasafricagroup.com','agent_terrain')$$,'42501',null,'agent sans droit d’inviter');
 select pg_temp.acteur(2);
-select throws_ok($$select pg_temp.invite('nouveau@atlas-erp.test','admin_systeme')$$,'42501',null,'gérant sans droit d’inviter un administrateur système');
-select throws_ok($$select pg_temp.invite('nouveau@atlas-erp.test','acheteur')$$,'23514',null,'département requis');
-select throws_ok($$select pg_temp.invite('nouveau@atlas-erp.test','acheteur','d0000000-0000-4000-8000-000000000999')$$,'23514',null,'département inconnu refusé');
-select throws_ok($$select pg_temp.invite('gerant@atlas-erp.test','agent_terrain')$$,'23514',null,'pas de réattribution silencieuse d’un compte existant');
-insert into _invit select 'demande',pg_temp.invite('nouveau@atlas-erp.test','acheteur','d0000000-0000-4000-8000-00000000000b');
-select is(pg_temp.invite('nouveau@ATLAS-ERP.TEST','acheteur','d0000000-0000-4000-8000-00000000000b'),
+select throws_ok($$select pg_temp.invite('recette.nouveau@atlasafricagroup.com','admin_systeme')$$,'42501',null,'gérant sans droit d’inviter un administrateur système');
+select throws_ok($$select pg_temp.invite('recette.nouveau@atlasafricagroup.com','acheteur')$$,'23514',null,'département requis');
+select throws_ok($$select pg_temp.invite('recette.nouveau@atlasafricagroup.com','acheteur','d0000000-0000-4000-8000-000000000999')$$,'23514',null,'département inconnu refusé');
+select throws_ok($$select pg_temp.invite('recette.gerant@atlasafricagroup.com','agent_terrain')$$,'23514',null,'pas de réattribution silencieuse d’un compte existant');
+insert into _invit select 'demande',pg_temp.invite('recette.nouveau@atlasafricagroup.com','acheteur','d0000000-0000-4000-8000-00000000000b');
+select is(pg_temp.invite('recette.nouveau@atlasafricagroup.com','acheteur','d0000000-0000-4000-8000-00000000000b'),
  (select id from _invit where cle='demande'),'relance de la même invitation');
 reset role;
 
 insert into auth.users(id,email,raw_user_meta_data)
-values('10000000-0000-4000-8000-000000000098','autre@atlas-erp.test',
+values('10000000-0000-4000-8000-000000000098','recette.autre@atlasafricagroup.com',
   jsonb_build_object('atlas_invitation',(select id from _invit where cle='demande'))),
- ('10000000-0000-4000-8000-000000000099','nouveau@atlas-erp.test',
+ ('10000000-0000-4000-8000-000000000099','recette.nouveau@atlasafricagroup.com',
   jsonb_build_object('atlas_invitation',(select id from _invit where cle='demande'),'role','gerant'));
 update auth.users set invited_at=now() where id='10000000-0000-4000-8000-000000000098';
 select is((select count(*) from public.user_roles where user_id='10000000-0000-4000-8000-000000000098'),

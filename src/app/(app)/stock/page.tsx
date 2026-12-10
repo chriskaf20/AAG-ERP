@@ -1,3 +1,4 @@
+import { aRoleDeGestion } from "@/lib/permissions"
 import type { Metadata } from "next"
 import { ButtonLink } from "@/components/button-link"
 import { PageBody, Section } from "@/components/page-body"
@@ -58,7 +59,7 @@ export default async function PageStock({ searchParams }: { searchParams: Promis
     <PageBody>
       <Section className="grid gap-4">
         {permissions.includes("achats.write") && <OperationsStock articles={articles} emplacements={emplacements}
-          parametrer={roles.includes("gerant")} />}
+          parametrer={aRoleDeGestion(roles, "gerant")} />}
         <h2 className="font-semibold">Quantités par emplacement</h2>
         {!articles.length && <p>Aucun article enregistré.</p>}
         <ul className="grid gap-2 sm:grid-cols-2">
