@@ -23,7 +23,7 @@ create function pg_temp.employe(p_nom text, p_user uuid default null) returns uu
 set local role authenticated;
 
 -- Création et matricule (responsable RH, rôle non soumis à la 2FA)
-select pg_temp.en('10', 'aal1');
+select pg_temp.en('10', 'aal2');
 insert into _ctx select 'chauffeur', pg_temp.employe('Kabongo')::text;
 insert into _ctx select 'agent', pg_temp.employe('Mutombo', '10000000-0000-4000-8000-000000000011')::text;
 select matches((select matricule from public.employes where id = pg_temp.id('chauffeur')), '^EMP-[0-9]{4,}$', 'matricule au format EMP-0001');
@@ -60,21 +60,21 @@ select is((select count(*) from public.employes), 0::bigint, 'directeur commerci
 select pg_temp.en('03');
 select is((select count(*) from public.employes), 0::bigint, 'associé : aucun accès à l''annuaire');
 select pg_temp.en('05');
-select is((select count(*) from public.employes where id in (pg_temp.id('chauffeur'), pg_temp.id('agent'))), 2::bigint,
-          'directeur des opérations (rh.read) : annuaire visible');
+select is((select count(*) from public.employes where id in (pg_temp.id('chauffeur'), pg_temp.id('agent'))), 0::bigint,
+          'Opérations : annuaire RH protégé');
 select is((select count(*) from public.employes_personnel), 0::bigint, 'directeur des opérations : pas de données sensibles');
 select is((select count(*) from public.contrats_travail), 0::bigint, 'directeur des opérations : pas de contrats');
 select pg_temp.en('06');
 select is((select salaire_base from public.employes_personnel where employe_id = pg_temp.id('chauffeur')), 650.00::numeric(14,2),
           'DAF (rh.personnel) : salaire visible');
-select throws_ok($$select pg_temp.employe('Ilunga')$$, '42501', null, 'DAF : création d''employé refusée (pas rh.write)');
+select lives_ok($$select pg_temp.employe('Ilunga')$$, 'Finance et RH crée la fiche employé');
 
 -- 2FA : le gérant en aal1 ne modifie pas les données sensibles
-select pg_temp.en('02', 'aal1');
+select pg_temp.en('16', 'aal1');
 select throws_ok($$insert into public.contrats_travail (organization_id, employe_id, type, date_debut)
                    values ('a0000000-0000-4000-8000-000000000001', pg_temp.id('chauffeur'), 'cdi', current_date)$$,
                  '42501', null, 'gérant aal1 : contrat refusé');
-select pg_temp.en('02');
+select pg_temp.en('16');
 select lives_ok($$insert into public.contrats_travail (organization_id, employe_id, type, date_debut)
                   values ('a0000000-0000-4000-8000-000000000001', pg_temp.id('chauffeur'), 'cdi', current_date)$$,
                 'gérant aal2 : contrat enregistré');

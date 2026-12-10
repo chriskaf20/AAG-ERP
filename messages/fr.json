@@ -67,19 +67,11 @@
     "classe_sans_suite": "Classé sans suite"
   },
   "roles": {
-    "super_admin": "Super administrateur",
-    "admin_systeme": "Administrateur système",
-    "gerant": "Gérant · Direction générale",
-    "associe": "Associé · Assemblée générale",
-    "directeur_commercial": "Direction commerciale et marketing",
-    "directeur_operations": "Direction des opérations",
-    "daf": "Direction administrative et financière",
-    "responsable_departement": "Responsable de département",
-    "responsable_dossier": "Responsable de dossier",
-    "acheteur": "Acheteur",
-    "responsable_rh": "Responsable RH",
-    "agent_terrain": "Agent terrain",
-    "client": "Client (portail)"
+    "super_admin": "Administrateur",
+    "gerant": "Direction",
+    "responsable_departement": "Opérations",
+    "daf": "Finance et RH",
+    "client": "Client"
   },
   "canaux": {
     "visite": "Visite",

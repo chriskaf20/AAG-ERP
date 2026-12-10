@@ -69,7 +69,7 @@ select is((select quantite from public.stock_quantites where emplacement_id=(sel
   2::numeric,'premier lot reçu à l’emplacement par défaut');
 select throws_ok($$select public.stock_choisir_emplacement_defaut('a0000000-0000-4000-8000-000000000001',
   (select id from _stock where cle='reserve'))$$,'42501',null,'acheteur : choix du défaut refusé');
-select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000016","role":"authenticated","aal":"aal2"}',true);
 select public.stock_choisir_emplacement_defaut('a0000000-0000-4000-8000-000000000001',
   (select id from _stock where cle='reserve'));
 select is((select id from public.stock_emplacements where par_defaut),(select id from _stock where cle='reserve'),'gérant : un seul nouveau défaut');

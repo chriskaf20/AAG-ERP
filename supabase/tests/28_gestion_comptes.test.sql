@@ -25,14 +25,16 @@ select pg_temp.session(1,'aal1');
 select throws_ok($$select pg_temp.demande('mot_de_passe')$$,'42501',null,'session admin non renforcée refusée');
 select pg_temp.session(1);
 select throws_ok($$select pg_temp.demande('supprimer',1)$$,'42501',null,'suppression de soi interdite');
-select throws_ok($$select pg_temp.demande('mot_de_passe',3)$$,'42501',null,'réinitialisation du propriétaire interdite à un admin système');
+select pg_temp.session(2);
+select throws_ok($$select pg_temp.demande('mot_de_passe',3)$$,'42501',null,'réinitialisation du propriétaire interdite à la Direction');
+select pg_temp.session(1);
 select throws_ok($$select public.preparer_modification_compte(gen_random_uuid(),pg_temp.m(11),'reactiver')$$,'42501',null,'autre organisation interdite');
 select throws_ok($$select pg_temp.demande('profil',11,'{"email":"externe@example.org","nom_complet":"Test"}')$$,'23514',null,'domaine interne imposé');
 select throws_ok($$update public.profiles set email='autre@example.org' where id=pg_temp.m(11)$$,'42501',null,'adresse uniquement via Auth');
 select throws_ok($$update public.profiles set desactive_le=null where id=auth.uid()$$,'42501',null,'état d’accès protégé');
 reset role;
 insert into public.organizations(id,nom) values ('a2000000-1111-4000-8000-000000000001','Deuxième organisation fictive');
-insert into public.user_roles(organization_id,user_id,role) values('a2000000-1111-4000-8000-000000000001',pg_temp.m(11),'agent_terrain');
+insert into public.user_roles(organization_id,user_id,role) values('a2000000-1111-4000-8000-000000000001',pg_temp.m(11),'client');
 set local role authenticated;
 select throws_ok($$select pg_temp.demande('desactiver')$$,'42501',null,'un compte partagé ne peut être désactivé globalement');
 reset role;
@@ -91,8 +93,8 @@ set local role authenticated;
 select set_config('request.jwt.claims',(auth.jwt()||jsonb_build_object('session_id',pg_temp.m(112)))::text,true);
 select ok(public.has_permission(pg_temp.org(),'missions.report'),'rôle restauré avec une nouvelle connexion');
 select pg_temp.session(1);
-select lives_ok($$update public.user_roles set role='responsable_dossier' where organization_id=pg_temp.org() and user_id=pg_temp.m(11)$$,'remplacement du seul rôle sur place');
-select is((select role::text from public.user_roles where user_id=pg_temp.m(11)),'responsable_dossier','nouveau rôle enregistré');
+select lives_ok($$update public.user_roles set role='client', department_id=null where organization_id=pg_temp.org() and user_id=pg_temp.m(11)$$,'remplacement du seul rôle sur place');
+select is((select role::text from public.user_roles where user_id=pg_temp.m(11)),'client','nouveau rôle enregistré');
 select pg_temp.reserver('supprimer');
 reset role;
 select set_config('request.jwt.claims','{}',true);
@@ -101,7 +103,7 @@ select is((select count(*) from public.user_roles where user_id=pg_temp.m(11)),0
 select is((select count(*) from public.fonctions_membres where user_id=pg_temp.m(11)),0::bigint,'retrait des fonctions');
 select is((select nom_complet from public.profiles where id=pg_temp.m(11)),'Nouveau nom','auteur historique conservé');
 select ok(exists(select from public.audit_log where table_name='comptes' and motif='supprimer' and created_by=pg_temp.m(1) and record_id=pg_temp.m(11)),'suppression attribuée à son auteur');
-select throws_ok($$insert into public.user_roles(user_id,organization_id,role) values(pg_temp.m(11),pg_temp.org(),'agent_terrain')$$,
+select throws_ok($$insert into public.user_roles(user_id,organization_id,role) values(pg_temp.m(11),pg_temp.org(),'client')$$,
   '23514',null,'un compte supprimé ne peut plus recevoir de rôle');
 
 insert into auth.users(id,email) values(pg_temp.m(98),'recette.portail-gestion@atlasafricagroup.com');

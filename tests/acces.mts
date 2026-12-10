@@ -32,20 +32,12 @@ const recette = { url: urlRecette, publique: clePublique, serveur: cleServeur }
 
 const COMPTES: [string, AppRole[]][] = [
   ["super", ["super_admin"]],
-  ["admin", ["admin_systeme"]],
   ["gerant", ["gerant"]],
-  ["associe", ["associe"]],
-  ["dir.commercial", ["directeur_commercial"]],
-  ["dir.operations", ["directeur_operations"]],
-  ["daf", ["daf"]],
   ["resp.aff", ["responsable_departement"]],
-  ["resp.dossier", ["responsable_dossier"]],
-  ["acheteur", ["acheteur"]],
-  ["rh", ["responsable_rh"]],
-  ["agent", ["agent_terrain"]],
-  ["multi", ["responsable_dossier", "acheteur"]],
-  ["multi.direction", ["gerant", "admin_systeme"]],
   ["resp.sup", ["responsable_departement"]],
+  ["daf", ["daf"]],
+  ["multi", ["responsable_departement", "client"]],
+  ["multi.direction", ["gerant", "daf"]],
   ["client", ["client"]],
 ]
 
@@ -82,7 +74,7 @@ const MENU_SERVICES = (p: Permission[]) => aUne(p, "services.manage")
 
 // Mot de passe des comptes de test de la recette (jamais celui de la production)
 const MOT_DE_PASSE = process.env.TEST_PASSWORD ?? "AtlasTest2026!"
-const ROLES_2FA: AppRole[] = ["super_admin", "gerant", "daf", "admin_systeme"]
+const ROLES_2FA: AppRole[] = ["super_admin", "gerant", "daf"]
 
 /** Code TOTP (RFC 6238, SHA-1, 6 chiffres, 30 s) à partir d'une clé base32. */
 function totp(secret: string) {

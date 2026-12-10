@@ -1,4 +1,3 @@
-import { aRoleDeGestion } from "@/lib/permissions"
 import type { Metadata } from "next"
 
 import { PageBody, Section } from "@/components/page-body"
@@ -41,7 +40,6 @@ export default async function PageRoles() {
           <MatriceRoles
             utilisateurs={[...parId.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"))}
             departements={departements ?? []}
-            peutAdmin={aRoleDeGestion(ctx.roles, "admin_systeme")}
             peutSuper={ctx.roles.includes("super_admin")}
             moi={ctx.userId}
           />

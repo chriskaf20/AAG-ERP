@@ -1,6 +1,6 @@
 -- Compte propriétaire et règles des comptes : super_admin (toutes permissions, aal2, attribution
 -- réservée, jamais sans super_admin), changement de mot de passe obligatoire, domaine interne,
--- exclusivité du rôle client, réinitialisation forcée, hook du jeton.
+-- cumul du rôle client, réinitialisation forcée, hook du jeton.
 -- Gérant …02, associé …03, directeur commercial …04.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -79,9 +79,8 @@ select throws_ok($$insert into auth.users(id,email) values(gen_random_uuid(),'ex
 select lives_ok($$insert into public.user_roles (organization_id, user_id, role)
                   values ('a0000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-0000000000a2', 'client')$$,
                 'rôle client accepté avec une adresse Atlas');
-select throws_ok($$insert into public.user_roles (organization_id, user_id, role)
-                   values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'client')$$,
-                 '23514', null, 'client refusé pour un compte interne');
+select lives_ok($$insert into public.user_roles (organization_id, user_id, role)
+                   values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'client')$$, 'client cumulable avec un rôle interne');
 select ok(public.email_interne_valide('Chris@ATLASAFRICAGROUP.COM'), 'domaine vérifié sans tenir compte des majuscules');
 
 -- Invitations : mêmes règles dès la demande
@@ -89,8 +88,9 @@ set local role authenticated;
 select pg_temp.en('10000000-0000-4000-8000-000000000002');
 select throws_ok($$select public.preparer_invitation('a0000000-0000-4000-8000-000000000001', 'nouveau.sa@atlasafricagroup.com',
                    'Nouveau SA', null, 'super_admin', null)$$, '42501', null, 'gérant : invitation super_admin refusée');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 select throws_ok($$select public.preparer_invitation('a0000000-0000-4000-8000-000000000001', 'agent@yahoo.fr',
-                   'Agent externe', null, 'agent_terrain', null)$$, '23514', null, 'invitation interne hors domaine refusée');
+                   'Agent externe', null, 'client', null)$$, '23514', null, 'invitation interne hors domaine refusée');
 
 -- Réinitialisation forcée par un administrateur
 select lives_ok($$select public.forcer_reinitialisation('10000000-0000-4000-8000-000000000004')$$, 'gérant : force la réinitialisation');

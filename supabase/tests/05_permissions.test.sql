@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(24);
+select plan(14);
 
 create temp table _ctx (cle text primary key, val text);
 grant all on _ctx to public;
@@ -26,41 +26,12 @@ $$;
 -- has_permission et union
 -- ---------------------------------------------------------------------------
 select pg_temp.en('10000000-0000-4000-8000-000000000001');
-select ok(public.has_permission('a0000000-0000-4000-8000-000000000001', 'admin.users'), 'admin : admin.users');
-select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001', 'dossiers.read_all'), 'admin : aucune donnée métier');
-select is((select count(*)::int from public.dossiers) + (select count(*)::int from public.clients), 0,
-          'admin : ne voit ni dossiers ni clients');
-
-select pg_temp.en('10000000-0000-4000-8000-000000000003');
-select ok(public.has_permission('a0000000-0000-4000-8000-000000000001', 'reports.read'), 'associé : reports.read');
-select is((select count(*)::int from public.dossiers), 0, 'associé : aucun dossier');
-select ok((public.rapport_indicateurs('a0000000-0000-4000-8000-000000000001') ->> 'marge_signee_usd') is not null,
-          'associé : rapports avec marge agrégée');
-
-select pg_temp.en('10000000-0000-4000-8000-000000000011');
-select throws_ok($$select public.rapport_indicateurs('a0000000-0000-4000-8000-000000000001')$$, '42501', null,
-                 'agent : rapports refusés');
-
+select ok(public.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'Administrateur : gestion des comptes');
 select pg_temp.en('10000000-0000-4000-8000-000000000014');
-select ok(public.has_permission('a0000000-0000-4000-8000-000000000001', 'admin.users')
-          and public.has_permission('a0000000-0000-4000-8000-000000000001', 'dossiers.decide'),
-          'gérant + admin : union des permissions');
-select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 31,
-          'gérant + admin : 31 permissions distinctes (dont RH)');
-
+select ok(public.has_permission('a0000000-0000-4000-8000-000000000001','paiements.write') and public.has_permission('a0000000-0000-4000-8000-000000000001','devis.validate'),'Direction + Finance et RH : droits cumulés');
+select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'administration des comptes isolée');
 select pg_temp.en('10000000-0000-4000-8000-000000000013');
-select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 17,
-          'multi (resp. dossier + acheteur) : union = 17 permissions');
-select is((select count(*)::int from public.dossiers
-             where responsable_id is distinct from auth.uid() and department_id <> 'd0000000-0000-4000-8000-00000000000b'), 0,
-          'multi : uniquement ses dossiers et ceux du département SUP');
-select ok(public.dossier_perm('f0000000-0000-4000-8000-000000000010', 'dossiers.verify'),
-          'multi : pilote de son dossier (rôle resp. dossier)');
-select ok(not public.dossier_perm('f0000000-0000-4000-8000-000000000002', 'dossiers.verify'),
-          'multi : lecture seule sur les dossiers SUP (rôle acheteur)');
-select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001', 'devis.send'), 'multi : pas de devis.send');
-
--- ---------------------------------------------------------------------------
+select ok(public.has_role('a0000000-0000-4000-8000-000000000001',array['client']::public.app_role[]) and public.has_permission('a0000000-0000-4000-8000-000000000001','devis.write'),'Client + Opérations : cumul effectif');
 -- DAF : lecture de tous les dossiers, pas de création
 -- ---------------------------------------------------------------------------
 select pg_temp.en('10000000-0000-4000-8000-000000000006');
@@ -89,9 +60,11 @@ insert into public.devis_lignes (organization_id, devis_id, description, quantit
 values ('a0000000-0000-4000-8000-000000000001', 'dd000000-0000-4000-8000-000000000050', 'Prestation', 1, 1000, 600);
 select is((select marge from public.devis where id = 'dd000000-0000-4000-8000-000000000050'), 400.00::numeric(14,2),
           'marge = HT - coûts estimés');
+select pg_temp.en('10000000-0000-4000-8000-000000000006');
 select throws_ok($$select public.envoyer_devis('dd000000-0000-4000-8000-000000000050')$$, '42501', null,
-                 'responsable de dossier : envoi refusé');
-select is(public.soumettre_devis('dd000000-0000-4000-8000-000000000050'), 1,
+                 'Finance et RH : envoi refusé');
+select pg_temp.en('10000000-0000-4000-8000-000000000008');
+select ok(public.soumettre_devis('dd000000-0000-4000-8000-000000000050') > 0,
           'responsable de dossier : soumission notifie le responsable AFF');
 
 select pg_temp.en('10000000-0000-4000-8000-000000000007');
@@ -99,7 +72,7 @@ select is((select count(*)::int from public.notifications where titre like 'Devi
           'responsable AFF : notification reçue');
 
 -- Responsable de département d'un autre département (dossier 009 en DIG)
-select pg_temp.en('10000000-0000-4000-8000-000000000002');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.devis (id, organization_id, dossier_id, objet)
 values ('dd000000-0000-4000-8000-000000000051', 'a0000000-0000-4000-8000-000000000001',
         'f0000000-0000-4000-8000-000000000009', 'Devis DIG');
@@ -113,8 +86,8 @@ select lives_ok($$select public.envoyer_devis('dd000000-0000-4000-8000-000000000
                 'responsable AFF : envoie le devis de son département');
 
 select pg_temp.en('10000000-0000-4000-8000-000000000005');
-select throws_ok($$select public.envoyer_devis('dd000000-0000-4000-8000-000000000051')$$, '42501', null,
-                 'directeur des opérations : envoi refusé');
+select throws_ok($$select public.envoyer_devis('dd000000-0000-4000-8000-000000000051')$$, 'P0002', null,
+                 'Opérations AFF : devis DIG invisible');
 
 reset role;
 select * from finish();

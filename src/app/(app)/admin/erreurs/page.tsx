@@ -22,7 +22,7 @@ export default async function ErreursServeur() {
       <PageBody>
         <Section>
           {error ? (
-            <p className="text-sm text-muted-foreground">Réservé à l’administrateur système et au gérant.</p>
+            <p className="text-sm text-muted-foreground">Réservé au rôle Administrateur.</p>
           ) : !data?.length ? (
             <p className="text-sm text-muted-foreground">Aucune erreur enregistrée.</p>
           ) : (

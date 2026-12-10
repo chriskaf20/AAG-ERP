@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
 /**
- * Téléchargement de l'archive hebdomadaire (lien de l'email) : gérant connecté en 2FA uniquement.
+ * Téléchargement de l'archive hebdomadaire (lien de l'email) : administrateur connecté en 2FA uniquement.
  * Le téléchargement est enregistré, puis redirection vers une URL signée valable 60 secondes.
  */
 export async function GET(request: NextRequest, { params }: RouteContext<"/sauvegardes/[jour]">) {
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/sauve
 
   const { data: chemin, error } = await supabase.rpc("telecharger_sauvegarde", { p_jour: jour })
   if (error || !chemin) {
-    return new NextResponse(error?.code === "42501" ? "Réservé au gérant" : "Sauvegarde introuvable ou supprimée", {
+    return new NextResponse(error?.code === "42501" ? "Réservé à l’administrateur" : "Sauvegarde introuvable ou supprimée", {
       status: error?.code === "42501" ? 403 : 404,
     })
   }

@@ -8,7 +8,7 @@ import { PlusIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { GROUPES_ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
+import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { ajouterRole, remplacerRole, retirerRole } from "../actions"
 
 type Utilisateur = {
@@ -21,20 +21,18 @@ type Utilisateur = {
 export function MatriceRoles({
   utilisateurs,
   departements,
-  peutAdmin,
   peutSuper,
   moi,
 }: {
   utilisateurs: Utilisateur[]
   departements: { id: string; code: string; nom: string }[]
-  peutAdmin: boolean
   peutSuper: boolean
   moi: string
 }) {
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {utilisateurs.map((u) => (
-        <CarteUtilisateur key={u.id} u={u} departements={departements} peutAdmin={peutAdmin} peutSuper={peutSuper} estMoi={u.id === moi} />
+        <CarteUtilisateur key={u.id} u={u} departements={departements} peutSuper={peutSuper} estMoi={u.id === moi} />
       ))}
     </div>
   )
@@ -43,13 +41,11 @@ export function MatriceRoles({
 function CarteUtilisateur({
   u,
   departements,
-  peutAdmin,
   peutSuper,
   estMoi,
 }: {
   u: Utilisateur
   departements: { id: string; code: string; nom: string }[]
-  peutAdmin: boolean
   peutSuper: boolean
   estMoi: boolean
 }) {
@@ -58,7 +54,7 @@ function CarteUtilisateur({
   const [dept, setDept] = React.useState("")
   const [remplacement, setRemplacement] = React.useState("")
   const [enCours, setEnCours] = React.useState(false)
-  const permis = (r: AppRole) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")
+  const permis = (r: AppRole) => (peutSuper || r !== "super_admin")
   const avecDept = role !== "" && ROLES_DEPARTEMENT.includes(role)
 
   const notifier = (r: { ok?: boolean; message?: string } | null) =>
@@ -76,7 +72,7 @@ function CarteUtilisateur({
         <p className="text-sm font-medium">Rôles d’accès</p>
         <ul className="flex flex-wrap gap-1.5">
           {u.roles.map((r) => {
-            const protege = (r.role === "admin_systeme" && !peutAdmin) || (r.role === "super_admin" && !peutSuper)
+            const protege = (r.role === "super_admin" && !peutSuper)
             return (
               <li key={r.id} className="flex items-center gap-1 rounded-full border bg-muted px-2.5 py-0.5 text-xs">
                 {t(r.role)}
@@ -109,11 +105,7 @@ function CarteUtilisateur({
             className="min-w-0 flex-1"
           >
             <NativeSelectOption value="">Ajouter un rôle…</NativeSelectOption>
-            {GROUPES_ROLES.filter((g) => g.roles.some(permis)).map((g) => (
-              <optgroup label={g.nom} key={g.nom}>
-                {g.roles.filter(permis).map((r) => <NativeSelectOption key={r} value={r}>{t(r)}</NativeSelectOption>)}
-              </optgroup>
-            ))}
+            {ROLES.filter(permis).map((r) => <NativeSelectOption key={r} value={r}>{t(r)}</NativeSelectOption>)}
           </NativeSelect>
           {avecDept && (
             <NativeSelect

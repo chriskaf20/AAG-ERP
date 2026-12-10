@@ -4213,6 +4213,12 @@ export type Database = {
       avoirs_correction: { Args: { p_facture: string }; Returns: number }
       calcul_taxes: { Args: { p_ht: number; p_taxes: Json }; Returns: number }
       can_edit_dossier: { Args: { p_dossier: string }; Returns: boolean }
+      clients_ouvrables: {
+        Args: { p_org: string }
+        Returns: Database["public"]["Tables"]["clients"]["Row"][]
+        SetofOptions: { from: "*"; to: "clients"; isOneToOne: false; isSetofReturn: true }
+      }
+      client_modifiable: { Args: { p_client: string }; Returns: boolean }
       can_see_client: { Args: { p_client: string }; Returns: boolean }
       can_see_dossier: { Args: { p_dossier: string }; Returns: boolean }
       can_see_finance: { Args: { p_dossier: string }; Returns: boolean }
@@ -4772,18 +4778,6 @@ export type Database = {
         Returns: boolean
       }
       initialiser_permissions: { Args: { p_org: string }; Returns: undefined }
-      initialiser_permissions_achats: {
-        Args: { p_org: string }
-        Returns: undefined
-      }
-      initialiser_permissions_phase3: {
-        Args: { p_org: string }
-        Returns: undefined
-      }
-      initialiser_permissions_rh: {
-        Args: { p_org: string }
-        Returns: undefined
-      }
       initialiser_permissions_super_admin: {
         Args: { p_org: string }
         Returns: undefined

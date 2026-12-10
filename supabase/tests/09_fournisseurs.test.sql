@@ -22,8 +22,8 @@ select is((select actif from public.fournisseurs where nom = 'Procureur fictif')
 select throws_ok($$insert into public.fournisseurs(organization_id, nom)
   values ('a0000000-0000-4000-8000-000000000001','Création interdite')$$, '42501', null, 'DAF : accès en lecture seule');
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
-select is((select count(*) from public.fournisseurs), 0::bigint, 'agent terrain hors périmètre achats');
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
+select is((select count(*) from public.fournisseurs), 0::bigint, 'client sans accès aux achats');
 
 select * from finish();
 rollback;

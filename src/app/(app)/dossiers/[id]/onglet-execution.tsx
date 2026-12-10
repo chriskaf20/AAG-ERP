@@ -37,7 +37,7 @@ export function OngletExecution({ dossier, missions, equipes, membres, livrables
         {missions.length === 0 && <p className="text-sm text-muted-foreground">Aucune mission planifiée.</p>}
         {missions.map(m => {
           const equipe = equipes.filter(a => a.mission_id === m.id)
-          const candidats = membres.filter(x => !equipe.some(a => a.user_id === x.id) && (m.type === "interne" || x.roles.includes("agent_terrain")))
+          const candidats = membres.filter(x => !equipe.some(a => a.user_id === x.id) && (m.type === "interne" || x.departementsOperations.includes(dossier.department_id) || x.roles.includes("super_admin")))
           const gerable = ecriture && (m.statut === "planifiee" || m.statut === "en_cours")
           return <article key={m.id} className="grid gap-2 rounded-lg border p-3">
             <div className="flex flex-wrap gap-2">

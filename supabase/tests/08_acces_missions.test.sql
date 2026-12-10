@@ -24,6 +24,7 @@ delete from public.user_roles where user_id = '10000000-0000-4000-8000-000000000
 insert into public.user_roles(organization_id, user_id, role)
 values ('a0000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000012', 'gerant');
 
+update public.user_roles set department_id='d0000000-0000-4000-8000-00000000000b' where role='responsable_departement' and user_id in ('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000008');
 insert into public.missions(id, organization_id, dossier_id, type, titre, debut)
 select id, 'a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', type, titre, now()
 from (values
@@ -51,17 +52,19 @@ insert into public.rapport_photos(organization_id, rapport_id, chemin) values
 
 select pg_temp.en(9);
 select ok(public.dossier_perm('f0000000-0000-4000-8000-000000000001'), 'acheteur : le dossier de son département reste lisible');
+select pg_temp.en(6);
 select is(public.mission_detail('ab000000-0000-4000-8000-000000000031'), null::jsonb,
-  'acheteur du même département : fiche de la mission sans affectation masquée');
+  'Finance et RH : fiche de mission hors périmètre');
 select is((select count(*) from public.missions where id = 'ab000000-0000-4000-8000-000000000031'), 0::bigint,
-  'acheteur : lecture directe de la mission refusée');
+  'Finance et RH : lecture directe de la mission refusée');
 select is((select count(*) from public.rapports_intervention where id = 'ac000000-0000-4000-8000-000000000031'), 0::bigint,
-  'acheteur : lecture directe du rapport refusée');
+  'Finance et RH : lecture directe du rapport refusée');
 select is((select count(*) from public.rapport_photos where rapport_id = 'ac000000-0000-4000-8000-000000000031'), 0::bigint,
-  'acheteur : métadonnées photo masquées');
+  'Finance et RH : métadonnées photo masquées');
 select ok(not public.storage_terrain_acces(
   'a0000000-0000-4000-8000-000000000001/f0000000-0000-4000-8000-000000000001/ac000000-0000-4000-8000-000000000031/photo.jpg',
-  false), 'acheteur : lecture Storage refusée');
+  false), 'Finance et RH : lecture Storage refusée');
+select pg_temp.en(9);
 select results_eq($$update public.rapports_intervention set observations = 'Interdit'
 where id = 'ac000000-0000-4000-8000-000000000031' returning id$$, $$select null::uuid where false$$,
   'acheteur : aucune modification du rapport non affecté');
@@ -114,7 +117,7 @@ select is((select count(*) from public.signatures where objet_id = 'ac000000-000
   'DAF : le droit de lecture des devis ne donne pas accès à la signature du rapport');
 select is((select count(*) from public.audit_log where table_name in ('missions', 'mission_agents', 'rapports_intervention', 'rapport_photos')),
   0::bigint, 'DAF : audit des missions et rapports hors périmètre');
-select ok(exists(select 1 from public.audit_log where table_name = 'dossiers'), 'DAF : audit des dossiers conservé');
+select ok(not exists(select 1 from public.audit_log where table_name='dossiers'),'Finance et RH : journal des dossiers réservé');
 
 select pg_temp.en(12);
 select ok(public.has_role('a0000000-0000-4000-8000-000000000002', array['gerant']::public.app_role[]),
@@ -130,7 +133,7 @@ values ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-0000000
 select throws_ok($$select public.signer_rapport('ac000000-0000-4000-8000-000000000031', 'Client fictif',
   'data:image/png;base64,iVBORw0KGgo=')$$, '42501', null, 'gérant étranger : signature par RPC bloquée');
 
-select pg_temp.en(2);
+select pg_temp.en(16);
 insert into public.mission_agents(organization_id, mission_id, user_id)
 select 'a0000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000033', user_id
 from (values ('10000000-0000-4000-8000-000000000002'::uuid), ('10000000-0000-4000-8000-000000000005'),
@@ -145,8 +148,8 @@ where id = 'ac000000-0000-4000-8000-000000000033' returning observations$$, $$va
   'directeur affecté : modification autorisée');
 select pg_temp.en(2);
 select results_eq($$update public.rapports_intervention set observations = 'Gérant affecté'
-where id = 'ac000000-0000-4000-8000-000000000033' returning observations$$, $$values ('Gérant affecté'::text)$$,
-  'gérant affecté : modification autorisée');
+where id = 'ac000000-0000-4000-8000-000000000033' returning observations$$, $$select null::text where false$$,
+  'Direction : la lecture ne donne pas la rédaction');
 select pg_temp.en(8);
 select results_eq($$update public.rapports_intervention set observations = 'Responsable affecté'
 where id = 'ac000000-0000-4000-8000-000000000033' returning observations$$, $$values ('Responsable affecté'::text)$$,

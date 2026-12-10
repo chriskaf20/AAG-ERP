@@ -161,11 +161,11 @@ select is(
   'complement_requis / RCCM à jour', 'dossier en complément requis avec pièces demandées comme motif'
 );
 
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
 select throws_ok(
   $$select public.change_dossier_status('f0000000-0000-4000-8000-000000000003', 'en_verification')$$,
-  '42501', null,
-  'agent_terrain : ne peut pas changer le statut d''un dossier affecté'
+  'P0002', null,
+  'Client : le dossier interne est invisible'
 );
 
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);

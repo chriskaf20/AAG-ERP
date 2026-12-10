@@ -80,7 +80,7 @@ values ('a0000000-0000-4000-8000-000000000001', pg_temp.id('acompte_a'), 1675, '
 -- ---------------------------------------------------------------------------
 -- Lancement sur le devis de référence désigné par le F-04
 -- ---------------------------------------------------------------------------
-select pg_temp.en('10000000-0000-4000-8000-000000000005');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.pv_lancement (id, organization_id, dossier_id, devis_id, perimetre_confirme, planning_confirme,
   interlocuteurs_confirmes, livrables_confirmes, acces_site_confirme, acompte_confirme)
 values ('ee000000-0000-4000-8000-0000000000f1', 'a0000000-0000-4000-8000-000000000001',
@@ -117,7 +117,7 @@ insert into _ctx select 'solde', public.creer_facture_depuis_devis('dd000000-000
 select is((select total_ttc from public.factures where id = pg_temp.id('solde')), 5575.00::numeric(14,2),
           'solde : 7 250 − (2 175 − 500) = 5 575');
 
-select pg_temp.en('10000000-0000-4000-8000-000000000002');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.contrats (id, organization_id, dossier_id, devis_id, objet, statut)
 values ('ee000000-0000-4000-8000-0000000000c0', 'a0000000-0000-4000-8000-000000000001',
         'f0000000-0000-4000-8000-000000000009', 'dd000000-0000-4000-8000-0000000000a1', 'Contrat de travaux', 'signe');
@@ -136,7 +136,7 @@ select is((public.actualiser_facture_solde(pg_temp.id('solde'))).total_ttc, 6250
 
 -- Brouillon supprimé : la clôture voit le montant restant à facturer
 delete from public.factures where id = pg_temp.id('solde');
-select pg_temp.en('10000000-0000-4000-8000-000000000005');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.avis_clients (organization_id, dossier_id, note)
 values ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000009', 4);
 select throws_like($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009', 'cloture')$$,
@@ -153,14 +153,14 @@ select lives_ok($$select public.emettre_facture(pg_temp.id('solde'), 6250)$$, 's
 select public.normaliser_facture(pg_temp.id('solde'), 'FN-REF-02', 'DEF-REF-02');
 insert into public.paiements (organization_id, facture_id, montant, mode, reference)
 values ('a0000000-0000-4000-8000-000000000001', pg_temp.id('solde'), 6250, 'banque', 'VIR-REF-02');
-select pg_temp.en('10000000-0000-4000-8000-000000000005');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009', 'cloture')$$,
                 'clôture : contrat entièrement facturé, normalisé, encaissé, avis saisi');
 
 -- ---------------------------------------------------------------------------
 -- Dossier 005 : acompte à 0 % refusé à l'envoi ; dossier couvert par une facture précédente
 -- ---------------------------------------------------------------------------
-select pg_temp.en('10000000-0000-4000-8000-000000000002');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.devis (id, organization_id, dossier_id, objet, acompte_pct)
 values ('dd000000-0000-4000-8000-0000000000d1', 'a0000000-0000-4000-8000-000000000001',
         'f0000000-0000-4000-8000-000000000005', 'Sans acompte', 0);
@@ -176,7 +176,7 @@ update public.dossiers set statut = 'receptionne_a_facturer', devis_reference_id
  where id = 'f0000000-0000-4000-8000-000000000005';
 select set_config('atlas.changement_statut', 'off', true);
 set local role authenticated;
-select pg_temp.en('10000000-0000-4000-8000-000000000002');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 
 insert into _ctx select 'solde_c', public.creer_facture_depuis_devis('dd000000-0000-4000-8000-0000000000c1', 'solde')::text;
 select is((select total_ttc from public.factures where id = pg_temp.id('solde_c')), 1160.00::numeric(14,2),

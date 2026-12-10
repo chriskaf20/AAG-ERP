@@ -212,13 +212,13 @@ begin
 end;
 $$;
 select r.* from (values
-  (1,'Admin système',false,false,false,false), (2,'Gérant',true,false,false,true),
-  (3,'Associé',false,false,false,false), (4,'Directeur commercial',true,false,false,false),
-  (5,'Directeur des opérations',true,false,false,false), (6,'DAF',true,false,false,true),
+  (1,'Administrateur',true,false,false,true), (2,'Gérant',true,false,false,true),
+  (3,'Direction',true,false,false,true), (4,'Directeur commercial',true,false,false,false),
+  (5,'Directeur des opérations',true,false,false,false), (6,'Finance et RH',true,false,false,false),
   (7,'Responsable du département du dossier',true,false,false,false),
   (8,'Responsable désigné du dossier',true,true,false,false),
   (9,'Acheteur hors département et Digital dans une autre organisation',false,false,false,false),
-  (10,'Responsable Digital',true,false,true,false), (11,'Agent terrain affecté au dossier',false,false,false,false),
+  (10,'Responsable Digital',true,false,true,false), (11,'Opérations affecté au dossier',true,false,false,false),
   (12,'Client portail',false,false,false,false), (13,'Responsable dossier non désigné',false,false,false,false)
 ) t(n,nom,lecture,redaction,digital,audit)
 cross join lateral pg_temp.verifier_role(t.n,t.nom,t.lecture,t.redaction,t.digital,t.audit) r;
@@ -227,13 +227,13 @@ reset role;
 delete from public.user_roles where user_id='10000000-0000-4000-8000-000000000010'
   and organization_id=pg_temp.org() and role='responsable_departement';
 set local role authenticated;
-select * from pg_temp.verifier_role(10,'RH hors département',false,false,false,false);
+select * from pg_temp.verifier_role(10,'Finance et RH',true,false,false,false);
 reset role;
 update public.user_roles set department_id='d0000000-0000-4000-8000-00000000000a'
   where organization_id=pg_temp.org() and role in ('acheteur','responsable_rh')
     and user_id in ('10000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000010');
 set local role authenticated;
-select * from pg_temp.verifier_role(9,'Acheteur du département du dossier',true,false,false,false);
+select * from pg_temp.verifier_role(9,'Opérations hors département',false,false,false,false);
 select * from pg_temp.verifier_role(10,'RH du département du dossier',true,false,false,false);
 
 select * from finish();

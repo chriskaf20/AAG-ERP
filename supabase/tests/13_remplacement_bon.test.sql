@@ -34,6 +34,7 @@ $$;
 select pg_temp.transition('initial','soumettre');
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 select pg_temp.transition('initial','valider');
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
 select pg_temp.transition('initial','emettre');
 select pg_temp.recevoir('initial','Lot A','a8000000-0000-4000-8000-000000000001',1);
 select pg_temp.recevoir('initial','Lot B','a8000000-0000-4000-8000-000000000002',2);
@@ -70,7 +71,7 @@ select throws_ok($$select public.enregistrer_bon_commande(
   '23514',null,'l’ajout d’une quantité déjà reçue est interdit sur le remplacement');
 select pg_temp.transition('remplacement','soumettre');
 select throws_ok($$select pg_temp.transition('remplacement','emettre')$$,'23514',null,'visa du gérant exigé de nouveau');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000016","role":"authenticated","aal":"aal2"}', true);
 select pg_temp.transition('remplacement','valider');
 select pg_temp.transition('remplacement','emettre');
 select lives_ok($$select pg_temp.recevoir('remplacement','Lot A','a8000000-0000-4000-8000-000000000004',3)$$,

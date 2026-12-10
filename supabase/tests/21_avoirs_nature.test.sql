@@ -83,13 +83,13 @@ insert into public.paiements (organization_id, facture_id, montant, mode, refere
 select is((select statut::text from public.factures where id = pg_temp.id('solde_a')), 'payee',
           'solde 009 payé (5 475 + geste de 100)');
 
-select pg_temp.en('10000000-0000-4000-8000-000000000005');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.avis_clients (organization_id, dossier_id, note)
 values ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000009', 5);
 select lives_ok($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000009', 'cloture')$$,
                 'geste commercial sur le solde : rien ne reste à facturer, clôture acceptée');
 
-select pg_temp.en('10000000-0000-4000-8000-000000000002');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 insert into public.avis_clients (organization_id, dossier_id, note)
 values ('a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000005', 4);
 select throws_like($$select public.change_dossier_status('f0000000-0000-4000-8000-000000000005', 'cloture')$$,

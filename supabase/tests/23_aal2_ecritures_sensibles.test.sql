@@ -57,20 +57,20 @@ select lives_ok($$insert into public.paiements (organization_id, facture_id, mon
                 'DAF aal2 : paiement enregistré');
 
 -- Gérant : paramètres et rôles
-select pg_temp.en('10000000-0000-4000-8000-000000000002', 'aal1');
+select pg_temp.en('10000000-0000-4000-8000-000000000016', 'aal1');
 create function pg_temp.maj_org() returns bigint language sql as $f$
   with m as (update public.organizations set telephone = '+243 000'
               where id = 'a0000000-0000-4000-8000-000000000001' returning 1)
   select count(*) from m $f$;
 select is(pg_temp.maj_org(), 0::bigint, 'gérant aal1 : paramètres non modifiés (RLS)');
 select throws_ok($$insert into public.user_roles (organization_id, user_id, role)
-                   values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'acheteur')$$,
+                   values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000011', 'acheteur')$$,
                  '42501', null, 'gérant aal1 : attribution de rôle refusée');
-select pg_temp.en('10000000-0000-4000-8000-000000000002', 'aal2');
+select pg_temp.en('10000000-0000-4000-8000-000000000016', 'aal2');
 select is(pg_temp.maj_org(), 1::bigint, 'gérant aal2 : paramètres enregistrés');
 
 -- Rôle non concerné : pas de 2FA exigée
-select pg_temp.en('10000000-0000-4000-8000-000000000003', 'aal1');
+select pg_temp.en('10000000-0000-4000-8000-000000000011', 'aal1');
 select ok(public.aal_suffisant(), 'associé aal1 : niveau suffisant (rôle non concerné)');
 
 -- Appel sans utilisateur (cron, serveur) : non concerné

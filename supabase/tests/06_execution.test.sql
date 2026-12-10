@@ -79,12 +79,11 @@ select is(public.enregistrer_point_avancement('f0000000-0000-4000-8000-000000000
             'Point hebdomadaire : préparation du site terminée.') ->> 'email_statut',
           'consigne', 'point d''avancement : consigné sans e-mail quand l''envoi est désactivé');
 
-select pg_temp.en('10000000-0000-4000-8000-000000000001');
-select throws_ok($$update public.organizations
+select pg_temp.en('10000000-0000-4000-8000-000000000012');
+select results_eq($$update public.organizations
                       set parametres = parametres || '{"points_avancement_email_actifs": true}'::jsonb
-                    where id = 'a0000000-0000-4000-8000-000000000001'$$,
-                 '42501', null, 'e-mail des points d''avancement : interrupteur réservé au gérant');
-select pg_temp.en('10000000-0000-4000-8000-000000000002');
+                    where id = 'a0000000-0000-4000-8000-000000000001' returning id$$, $$select null::uuid where false$$, 'Client : paramètres protégés');
+select pg_temp.en('10000000-0000-4000-8000-000000000016');
 update public.organizations set parametres = parametres || '{"points_avancement_email_actifs": true}'::jsonb
  where id = 'a0000000-0000-4000-8000-000000000001';
 
@@ -106,17 +105,18 @@ select is(public.enregistrer_point_avancement('f0000000-0000-4000-8000-000000000
             'Point hebdomadaire : adresse de test, aucun envoi.') ->> 'email_statut',
           'ignore', 'point d''avancement : adresse en .test ignorée');
 
-select pg_temp.en('10000000-0000-4000-8000-000000000011');
+select pg_temp.en('10000000-0000-4000-8000-000000000012');
 select throws_ok($$select public.enregistrer_point_avancement('f0000000-0000-4000-8000-000000000001',
                      'Un agent ne rédige pas le point client.')$$,
                  '42501', null, 'point d''avancement : réservé au pilote de l''exécution');
 
 -- ---------------------------------------------------------------------------
--- Mission terrain : rapport de l'agent, signature du client
+select pg_temp.en('10000000-0000-4000-8000-000000000011');
+-- Mission terrain : rapport et signature du client
 -- ---------------------------------------------------------------------------
-select is((select string_agg(titre, ',') from public.missions
+select is((select string_agg(titre, ',' order by titre) from public.missions
              where id = 'ab000000-0000-4000-8000-000000000001' or not public.mission_membre(id)),
-          'Nettoyage du site', 'agent : ne voit que les missions auxquelles il est affecté (dont celle du test)');
+          'Nettoyage du site,Étude préalable', 'Opérations : accès aux missions du département');
 select throws_ok($$insert into public.rapports_intervention (organization_id, mission_id, dossier_id, travaux)
                    values ('a0000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000002',
                            'f0000000-0000-4000-8000-000000000001', 'Rapport sur une mission d''un autre')$$,
@@ -226,7 +226,7 @@ select throws_ok($$select public.nouvelle_version_rapport('ac000000-0000-4000-80
 select pg_temp.en('10000000-0000-4000-8000-000000000006');
 select is((select count(*)::int from public.missions where dossier_id = 'f0000000-0000-4000-8000-000000000001'),
           0, 'DAF non affecté : le droit de lire les dossiers ne donne pas accès aux missions');
-select pg_temp.en('10000000-0000-4000-8000-000000000003');
+select pg_temp.en('10000000-0000-4000-8000-000000000012');
 select is((select count(*)::int from public.missions) + (select count(*)::int from public.points_avancement), 0,
           'associé : aucune mission ni point d''avancement visible');
 

@@ -223,7 +223,7 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
                     <Affectations
                       dossierId={d.id}
                       affectations={(affectations ?? []).map((a) => ({ ...a, nom: nom(a.user_id) }))}
-                      candidats={membres.filter((m) => m.roles.includes("agent_terrain"))}
+                      candidats={membres.filter((m) => m.departementsOperations.includes(d.department_id) || m.roles.includes("super_admin"))}
                       peutModifier={pilote}
                     />
                   </CardContent>

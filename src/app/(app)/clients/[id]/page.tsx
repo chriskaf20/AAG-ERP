@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { exiger } from "@/lib/contexte"
 import { toutesLesLignes } from "@/lib/pagination"
 import { formatDate } from "@/lib/format"
-import { aRoleDeGestion, a } from "@/lib/permissions"
+import { aRoleDeGestion } from "@/lib/permissions"
 import { modifierClient } from "../actions"
 import { ClientForm } from "../client-form"
 import { Contacts } from "./contacts"
@@ -23,7 +23,7 @@ export default async function FicheClient({ params }: PageProps<"/clients/[id]">
   const { id } = await params
   const { supabase, permissions, organisation, roles } = await exiger("clients.read")
 
-  const [{ data: client }, { data: contacts }, { data: documents }, { data: dossiers }, comptesPortail, partagesPortail] =
+  const [{ data: client }, { data: contacts }, { data: documents }, { data: dossiers }, comptesPortail, partagesPortail, modification] =
     await Promise.all([
       supabase.from("clients").select("*").eq("id", id).eq("organization_id", organisation.id).maybeSingle(),
       supabase.from("contacts").select("*").eq("client_id", id).order("nom"),
@@ -38,15 +38,17 @@ export default async function FicheClient({ params }: PageProps<"/clients/[id]">
         .select("id, numero, service, statut, date_reception")
         .eq("client_id", id)
         .order("date_reception", { ascending: false }),
-      aRoleDeGestion(roles, "gerant") ? supabase.rpc("portail_comptes_gerant", { p_org: organisation.id }) : null,
+      permissions.includes("admin.users") ? supabase.rpc("portail_comptes_gerant", { p_org: organisation.id }) : null,
       aRoleDeGestion(roles, "gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
         .eq("organization_id", organisation.id).eq("client_id", id).order("id").range(de, a)) : null,
+      permissions.includes("clients.write") ? supabase.rpc("client_modifiable", { p_client: id }) : null,
     ])
   if (comptesPortail?.error) throw comptesPortail.error
   if (partagesPortail?.error) throw partagesPortail.error
 
   if (!client) notFound()
-  const ecriture = a(permissions, "clients.write")
+  if (modification?.error) throw modification.error
+  const ecriture = modification?.data === true
 
   return (
     <>

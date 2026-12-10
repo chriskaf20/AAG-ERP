@@ -27,9 +27,7 @@ revendu plus tard à d'autres PME (multi-entreprise).
 - Aucune clé API ou secret dans le code : variables d'environnement uniquement
 
 ## Rôles
-admin_systeme, gerant, associe, directeur_commercial, directeur_operations,
-daf, responsable_departement, responsable_dossier, acheteur, responsable_rh,
-agent_terrain, client (portail). Un utilisateur peut avoir plusieurs rôles.
+Cinq rôles cumulables : Administrateur (super_admin), Direction (gerant), Opérations (responsable_departement), Finance et RH (daf), Client (client). Les permissions Opérations sont limitées au département attribué. Le portail Client conserve son rattachement explicite.
 Départements : AFF (Affaires et projets), SUP (Supply et logistique),
 PEF (People et Facilities), DIG (Digital et technologies).
 

@@ -29,7 +29,7 @@ export type Contexte = {
 export const getSupabase = cache(createClient)
 
 /** Rôles soumis à la double authentification (TOTP). */
-export const ROLES_2FA: AppRole[] = ["super_admin", "gerant", "daf", "admin_systeme"]
+export const ROLES_2FA: AppRole[] = ["super_admin", "gerant", "daf"]
 
 /** Organisation active (cookie). L'appartenance est vérifiée par getContexte et la RLS. */
 export const getOrgId = cache(async () => (await cookies()).get(ORG_COOKIE)?.value ?? "")

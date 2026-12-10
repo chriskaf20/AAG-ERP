@@ -1,24 +1,18 @@
 import type { Enums } from "@/lib/database.types"
 
-export type AppRole = Enums<"app_role">
+export const ROLES = ["super_admin", "gerant", "responsable_departement", "daf", "client"] as const satisfies readonly Enums<"app_role">[]
+export type AppRole = (typeof ROLES)[number]
 export type DossierStatut = Enums<"dossier_statut">
 
-export const GROUPES_ROLES: { nom: string; roles: AppRole[] }[] = [
-  { nom: "Administration", roles: ["super_admin", "admin_systeme"] },
-  { nom: "Gouvernance", roles: ["gerant", "associe"] },
-  { nom: "Directions", roles: ["directeur_commercial", "directeur_operations", "daf"] },
-  { nom: "Équipes", roles: ["responsable_departement", "responsable_dossier", "acheteur", "responsable_rh", "agent_terrain"] },
-  { nom: "Portail", roles: ["client"] },
-]
-export const ROLES = GROUPES_ROLES.flatMap((groupe) => groupe.roles)
+export function roleActif(role: Enums<"app_role">): role is AppRole {
+  return ROLES.some((actif) => actif === role)
+}
 
-/** Le propriétaire peut exercer les actions de gérance et administrer les comptes système. */
-export function aRoleDeGestion(roles: readonly AppRole[], requis: "gerant" | "admin_systeme") {
+export function aRoleDeGestion(roles: readonly AppRole[], requis: "gerant") {
   return roles.includes(requis) || roles.includes("super_admin")
 }
 
-/** Rôles rattachés à un département */
-export const ROLES_DEPARTEMENT: AppRole[] = ["responsable_departement", "acheteur", "responsable_rh"]
+export const ROLES_DEPARTEMENT: AppRole[] = ["responsable_departement"]
 
 export const PERMISSIONS = [
   "dossiers.read_all",
@@ -67,58 +61,23 @@ export const LECTURE_MISSIONS: Permission[] = ["missions.read_assigned", "dossie
  * Matrice rôle → permissions (validée). Elle est aussi en base (role_permissions,
  * migration générée depuis ce fichier) : la base reste l'autorité pour la RLS.
  */
-const PERMISSIONS_ACHATS = ["achats.read", "achats.write", "fournisseurs.manage"] as const
-const PERMISSIONS_MISSION = ["missions.read_assigned", "missions.report"] as const
-const PERMISSIONS_EXECUTION = [...PERMISSIONS_MISSION, "execution.write", "reception.write"] as const
-
 export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
-  // Compte propriétaire : toutes les permissions (effectives seulement en 2FA)
   super_admin: PERMISSIONS,
-  admin_systeme: ["admin.users", "admin.settings", "audit.read"],
   gerant: [
-    ...PERMISSIONS_EXECUTION, ...PERMISSIONS_ACHATS, "achats.validate",
-    "dossiers.read_all", "dossiers.create", "dossiers.verify", "dossiers.decide",
-    "clients.read", "clients.write",
-    "devis.read", "devis.write", "devis.validate", "devis.send",
-    "factures.read", "factures.write", "paiements.write", "normalisation.write",
-    "marges.read", "services.manage",
-    "admin.users", "admin.settings", "audit.read", "reports.read",
-    "rh.read", "rh.write", "rh.personnel",
-  ],
-  associe: ["marges.read", "reports.read"],
-  directeur_commercial: [
-    ...PERMISSIONS_MISSION,
-    "dossiers.read_all", "dossiers.create", "dossiers.verify",
-    "clients.read", "clients.write", "devis.read", "devis.write",
-    "factures.read", "marges.read", "services.manage", "reports.read",
-  ],
-  directeur_operations: [
-    ...PERMISSIONS_EXECUTION, ...PERMISSIONS_ACHATS,
-    "dossiers.read_all", "dossiers.create", "dossiers.verify",
-    "clients.read", "clients.write", "devis.read", "devis.write",
-    "marges.read", "reports.read", "rh.read",
-  ],
-  daf: [
-    ...PERMISSIONS_MISSION, "achats.read",
-    "dossiers.read_all", "clients.read", "devis.read",
-    "factures.read", "factures.write", "paiements.write", "normalisation.write",
-    "marges.read", "audit.read", "reports.read", "rh.read", "rh.personnel",
+    "dossiers.read_all", "dossiers.decide", "dossiers.verify", "clients.read",
+    "devis.read", "devis.validate", "devis.send", "factures.read", "achats.read",
+    "achats.validate", "marges.read", "reports.read", "audit.read",
   ],
   responsable_departement: [
-    ...PERMISSIONS_EXECUTION,
-    "dossiers.read_dept", "dossiers.create", "dossiers.verify",
-    "clients.read", "clients.write", "devis.read", "devis.write", "devis.send",
-    "factures.read", "marges.read",
+    "dossiers.read_dept", "dossiers.create", "dossiers.verify", "clients.read", "clients.write",
+    "devis.read", "devis.write", "devis.send", "achats.read", "achats.write", "fournisseurs.manage",
+    "missions.read_assigned", "missions.report", "execution.write", "reception.write",
   ],
-  responsable_dossier: [
-    ...PERMISSIONS_EXECUTION,
-    "dossiers.read_own", "dossiers.create", "dossiers.verify",
-    "clients.read", "clients.write", "devis.read", "devis.write",
-    "factures.read", "marges.read",
+  daf: [
+    "dossiers.read_all", "clients.read", "devis.read", "factures.read", "factures.write",
+    "paiements.write", "normalisation.write", "marges.read", "achats.read", "reports.read",
+    "rh.read", "rh.write", "rh.personnel",
   ],
-  acheteur: ["dossiers.read_dept", "clients.read", ...PERMISSIONS_MISSION, ...PERMISSIONS_ACHATS],
-  responsable_rh: ["dossiers.read_dept", "clients.read", ...PERMISSIONS_MISSION, "rh.read", "rh.write", "rh.personnel"],
-  agent_terrain: ["dossiers.read_assigned", ...PERMISSIONS_MISSION],
   client: [],
 }
 

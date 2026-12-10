@@ -7,7 +7,7 @@ import type { Database } from "../src/lib/database.types"
 
 const demande: Database["public"]["Functions"]["preparer_creation_compte"]["Args"] = {
   p_org: randomUUID(), p_email: "recette.agent@atlasafricagroup.com", p_nom: "Agent de test",
-  p_roles: ["agent_terrain", "acheteur"], p_departement: randomUUID(), p_fonctions: [],
+  p_roles: ["client", "responsable_departement"], p_departement: randomUUID(), p_fonctions: [],
 }
 
 function client(requete: typeof fetch) {

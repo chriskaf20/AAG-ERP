@@ -2,7 +2,7 @@
 // des comptes (id, email, rôles techniques) et de l'inventaire Storage, dans le bucket privé
 // « sauvegardes » (dossier AAAA-MM-JJ). Conserve les 12 dernières sauvegardes.
 // Copie hors site : un fichier unique atlas-AAAA-MM-JJ.json.gz, dont le lien (page de l'ERP réservée au
-// gérant, téléchargement enregistré) est envoyé par email aux gérants, à ranger dans le Drive de l'entreprise.
+// administrateur, téléchargement enregistré) est envoyé par email aux administrateurs, à ranger dans le Drive de l'entreprise.
 // Appelée par pg_cron (pg_net) avec l'en-tête x-cron-secret.
 import { createClient } from "jsr:@supabase/supabase-js@2"
 import postgres from "npm:postgres@3.4.5"
@@ -87,17 +87,19 @@ async function vider(db: ReturnType<typeof createClient>, dossier: string) {
   }
 }
 
-/** Lien vers l'ERP (connexion + 2FA, téléchargement enregistré) envoyé aux gérants actifs. */
+/** Lien vers l'ERP (connexion + 2FA, téléchargement enregistré) envoyé aux administrateurs actifs. */
 async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType<typeof postgres>, archive: string, taille: number) {
   const lien = { signedUrl: `${APP_URL}/sauvegardes/${archive.slice(0, 10)}` }
-  const gerants = await sql<{ email: string }[]>`
+  const administrateurs = await sql<{ email: string }[]>`
     select distinct u.email from public.user_roles r join auth.users u on u.id = r.user_id
      join public.profiles p on p.id = u.id
-     where r.role = 'gerant' and u.email is not null and p.desactive_le is null
-       and (u.banned_until is null or u.banned_until < now())`
+     where r.role = 'super_admin' and u.email is not null and p.desactive_le is null
+       and (u.banned_until is null or u.banned_until < now())
+       and not exists(select from public.organizations o where not exists(
+         select from public.user_roles a where a.user_id=u.id and a.organization_id=o.id and a.role='super_admin'))`
   const cle = Deno.env.get("RESEND_API_KEY")
-  if (!cle || gerants.length === 0) {
-    console.log("Sauvegarde : email non envoyé (clé Resend ou gérant absent)")
+  if (!cle || administrateurs.length === 0) {
+    console.log("Sauvegarde : email non envoyé (clé Resend ou administrateur absent)")
     return "non envoyé"
   }
   const mo = (taille / 1048576).toFixed(1)
@@ -106,7 +108,7 @@ async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType
     headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: `ERP Atlas <${FROM}>`,
-      to: gerants.map((g) => g.email),
+      to: administrateurs.map((g) => g.email),
       subject: `Sauvegarde hebdomadaire de l'ERP — ${archive.slice(0, 10)}`,
       html: `<p>La sauvegarde hebdomadaire de l'ERP est prête (${mo} Mo).</p>
 <p><a href="${lien.signedUrl}">Télécharger la sauvegarde</a> (connexion à l'ERP et code de double authentification demandés).</p>
@@ -114,5 +116,5 @@ async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType
 Il contient des données confidentielles : ne le transférez pas.</p>`,
     }),
   })
-  return res.ok ? `envoyé à ${gerants.length} gérant(s)` : `Resend ${res.status}`
+  return res.ok ? `envoyé à ${administrateurs.length} administrateur(s)` : `Resend ${res.status}`
 }

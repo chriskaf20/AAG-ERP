@@ -9,7 +9,7 @@ import { getContexte } from "@/lib/contexte"
 
 async function lier(client: string, compte: FormDataEntryValue | null, actif: boolean) {
   const ctx = await getContexte()
-  if (!aRoleDeGestion(ctx.roles, "gerant")) return { message: "Gestion réservée au gérant." }
+  if (!ctx.permissions.includes("admin.users")) return { message: "Gestion des comptes réservée à l’administrateur." }
   const v = z.object({ client: z.uuid(), compte: z.uuid() }).safeParse({ client, compte })
   if (!v.success) return { message: "Choisissez un compte client." }
   const { error } = await ctx.supabase.rpc("portail_lier_compte", {

@@ -11,17 +11,15 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { GROUPES_ROLES, ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
+import { ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { creerUtilisateur } from "../actions"
 
 export function NouvelUtilisateur({
   departements,
-  peutAdmin,
   peutSuper,
   serviceRoleOk,
 }: {
   departements: { id: string; code: string; nom: string }[]
-  peutAdmin: boolean
   peutSuper: boolean
   serviceRoleOk: boolean
 }) {
@@ -29,7 +27,7 @@ export function NouvelUtilisateur({
   const [ouvert, setOuvert] = React.useState(false)
   const [role, setRole] = React.useState<AppRole | "">("")
   const [supplementaires, setSupplementaires] = React.useState<AppRole[]>([])
-  const permis = (r: AppRole) => (peutAdmin || r !== "admin_systeme") && (peutSuper || r !== "super_admin")
+  const permis = (r: AppRole) => (peutSuper || r !== "super_admin")
   const besoinDepartement = [role, ...supplementaires].some((r) => r !== "" && ROLES_DEPARTEMENT.includes(r))
   const [etat, dispatch, enCours] = useActionState(creerUtilisateur, null)
   const err = etat?.erreurs ?? {}
@@ -61,7 +59,7 @@ export function NouvelUtilisateur({
               <DialogHeader>
                 <DialogTitle>Ajouter un utilisateur</DialogTitle>
                 <DialogDescription>
-                  Le compte utilisera le mot de passe initial Atlas.
+                  Vous pouvez attribuer plusieurs rôles au même utilisateur. Le compte utilisera le mot de passe initial Atlas.
                   Le titulaire devra le remplacer à sa première connexion.
                 </DialogDescription>
               </DialogHeader>
@@ -101,18 +99,14 @@ export function NouvelUtilisateur({
                     className="w-full"
                   >
                     <NativeSelectOption value="">Choisir un rôle d’accès…</NativeSelectOption>
-                    {GROUPES_ROLES.filter((g) => g.roles.some(permis)).map((g) => (
-                      <optgroup label={g.nom} key={g.nom}>
-                        {g.roles.filter(permis).map((r) => <NativeSelectOption key={r} value={r}>{t(r)}</NativeSelectOption>)}
-                      </optgroup>
-                    ))}
+                    {ROLES.filter(permis).map((r) => <NativeSelectOption key={r} value={r}>{t(r)}</NativeSelectOption>)}
                   </NativeSelect>
                 </Field>
-                {role && role !== "client" && (
+                {role && (
                   <Field>
                     <FieldLabel>Rôles supplémentaires</FieldLabel>
                     <div className="grid grid-cols-2 gap-1 text-sm">
-                      {ROLES.filter((r) => permis(r) && r !== role && r !== "client").map((r) => (
+                      {ROLES.filter((r) => permis(r) && r !== role).map((r) => (
                         <label key={r} className="flex items-center gap-2">
                           <input
                             type="checkbox"

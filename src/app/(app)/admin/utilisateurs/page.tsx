@@ -1,4 +1,3 @@
-import { aRoleDeGestion } from "@/lib/permissions"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 
@@ -48,7 +47,6 @@ export default async function PageUtilisateurs() {
         actions={
           <NouvelUtilisateur
             departements={departements ?? []}
-            peutAdmin={aRoleDeGestion(ctx.roles, "admin_systeme")}
             peutSuper={ctx.roles.includes("super_admin")}
             serviceRoleOk={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.ATLAS_INITIAL_PASSWORD)}
           />

@@ -11,7 +11,7 @@ import { aRoleDeGestion, ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/pe
 import { organisationSchema } from "@/lib/schemas"
 import { createAdminClient } from "@/lib/supabase/admin"
 
-const roleSchema = z.enum(ROLES as [AppRole, ...AppRole[]])
+const roleSchema = z.enum(ROLES)
 
 const nouvelUtilisateur = z.object({
   email: emailAtlas,
@@ -38,14 +38,8 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const supplementaires = z.array(roleSchema).safeParse(fd.getAll("roles_sup"))
   if (!supplementaires.success) return { message: "Rôle invalide" }
   const roles = [...new Set([u.role, ...supplementaires.data])]
-  if (roles.includes("client") && roles.length > 1) {
-    return { message: "Un compte client ne peut cumuler aucun rôle interne" }
-  }
   if (roles.some((r) => ROLES_DEPARTEMENT.includes(r)) && !u.department_id) {
     return { erreurs: { department_id: ["Département requis pour ce rôle"] } }
-  }
-  if (roles.includes("admin_systeme") && !aRoleDeGestion(ctx.roles, "admin_systeme")) {
-    return { message: "Seul un administrateur système peut attribuer ce rôle" }
   }
   if (roles.includes("super_admin") && !ctx.roles.includes("super_admin")) {
     return { message: "Seul un super administrateur peut attribuer ce rôle" }
@@ -129,7 +123,7 @@ export async function retirerRole(roleId: string): Promise<EtatAction> {
   const { ctx, refus } = await autoriser("admin.users")
   if (refus) return refus
   const { data: r } = await ctx.supabase.from("user_roles").select("user_id, role").eq("organization_id", ctx.organisation.id).eq("id", roleId).maybeSingle()
-  if (r?.user_id === ctx.userId && (r.role === "admin_systeme" || r.role === "gerant" || r.role === "super_admin")) {
+  if (r?.user_id === ctx.userId && (r.role === "gerant" || r.role === "super_admin")) {
     return { message: "Vous ne pouvez pas retirer votre propre rôle d'administration" }
   }
   const { error, count } = await ctx.supabase.from("user_roles").delete({ count: "exact" }).eq("organization_id", ctx.organisation.id).eq("id", roleId)

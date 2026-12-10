@@ -56,7 +56,7 @@ select is((select count(*) from public.portail_dossiers(pg_temp.p('org_a'))),0::
 select pg_temp.acteur(6);
 select throws_ok($$select pg_temp.lier('a','compte_a')$$,'42501',null,'la DAF ne peut pas rattacher de compte');
 select throws_ok($$select pg_temp.partager('partage')$$,'42501',null,'la DAF ne peut pas partager de document');
-select pg_temp.acteur(2);
+select pg_temp.acteur(16);
 select throws_ok($$select pg_temp.lier('externe','compte_a')$$,'23514',null,'rattachement inter-organisations refusé');
 select throws_ok($$select pg_temp.lier('a','sans_role')$$,'23514',null,'rattachement réservé à un compte avec le rôle client');
 select pg_temp.lier('a','compte_a');
@@ -92,14 +92,14 @@ select is((select count(*) from storage.objects where bucket_id in ('dossiers','
 select pg_temp.acteur(11);
 select is((select count(*) from public.portail_document_fichier(pg_temp.p('org_a'),pg_temp.p('partage'))),
   0::bigint,'le client B ne télécharge pas le fichier partagé au client A');
-select pg_temp.acteur(2);
+select pg_temp.acteur(16);
 select pg_temp.partager('partage',false);
 select pg_temp.acteur(12);
 select is((select count(*) from public.portail_document_fichier(pg_temp.p('org_a'),pg_temp.p('partage'))),0::bigint,
   'révoquer la pièce retire son téléchargement même si le compte est encore rattaché');
 select is((select count(*) from storage.objects where bucket_id='clients'),1::bigint,
   'le partage révoqué ne supprime pas les autres partages');
-select pg_temp.acteur(2);
+select pg_temp.acteur(16);
 select pg_temp.lier('a','compte_a',false);
 select pg_temp.acteur(12);
 select is((select count(*) from public.portail_dossiers(pg_temp.p('org_a'))),0::bigint,'rattachement révoqué : accès dossier retiré');

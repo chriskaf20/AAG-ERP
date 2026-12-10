@@ -23,7 +23,6 @@ export async function GET(request: NextRequest) {
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
     .eq("organization_id", id)
-    .neq("role", "client")
 
   if (!count) {
     return NextResponse.redirect(new URL("/choisir-organisation", request.url))

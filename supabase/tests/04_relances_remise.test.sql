@@ -42,11 +42,10 @@ select public.enregistrer_relance('a0000000-0000-4000-8000-000000000001', 'f0000
 select is(jsonb_array_length(public.relances_a_envoyer()), 0, 'relance simulée tracée : pas de doublon');
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
-select throws_ok($$update public.organizations set parametres = parametres || '{"relances_mode": "reel"}'
-                   where id = 'a0000000-0000-4000-8000-000000000001'$$, '42501', null,
-                 'administrateur : ne peut pas modifier les relances');
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
+select results_eq($$update public.organizations set parametres = parametres || '{"relances_mode": "reel"}'
+                   where id = 'a0000000-0000-4000-8000-000000000001' returning id$$, $$select null::uuid where false$$, 'Client : paramètres protégés');
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000016","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$update public.organizations set parametres = parametres || '{"relances_actives": false}'
                   where id = 'a0000000-0000-4000-8000-000000000001'$$,
                 'gérant : peut désactiver les relances');

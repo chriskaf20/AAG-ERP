@@ -22,108 +22,22 @@ values ('f7000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000
         'd0000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000004', 'Témoin', 'Dossier témoin AFF');
 
 -- ---------------------------------------------------------------------------
--- agent_terrain : ne voit que les dossiers qui lui sont affectés
--- ---------------------------------------------------------------------------
+-- Client seul et compte mixte Opérations + Client.
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000012","role":"authenticated","aal":"aal2"}', true);
+select is((select count(*) from public.dossiers),0::bigint,'Client : aucun dossier interne');
+select is((select count(*) from public.clients),0::bigint,'Client : aucun accès au fichier clients');
+select is((select count(*) from public.dossier_status_history),0::bigint,'Client : historique interne fermé');
+select is((select count(*) from public.factures),0::bigint,'Client : aucune facture interne');
+select is((select count(*) from public.audit_log),0::bigint,'Client : journal fermé');
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000013","role":"authenticated","aal":"aal2"}', true);
+select ok(public.has_role('a0000000-0000-4000-8000-000000000001',array['client']::public.app_role[]),'le compte mixte conserve le portail');
+select ok(exists(select from public.dossiers where department_id='d0000000-0000-4000-8000-00000000000b'),'le compte mixte lit son département');
+select is((select count(*) from public.dossiers where department_id<>'d0000000-0000-4000-8000-00000000000b'),0::bigint,'le rôle Client ne donne aucun autre département');
+select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'les rôles cumulés ne donnent pas les comptes');
+select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001','paiements.write'),'les rôles cumulés ne donnent pas la finance');
+select is((select count(*) from public.clients where id='c7000000-0000-4000-8000-0000000000a1'),0::bigint,'le client du département AFF est hors périmètre SUP');
 
-select results_eq(
-  $$select numero from public.dossiers order by numero$$,
-  $$values ('AAG-2026-003'::text), ('AAG-2026-006'::text)$$,
-  'agent_terrain : voit uniquement ses 2 dossiers affectés'
-);
-
-select is(
-  (select count(*)::int from public.dossiers d
-   where not exists (select 1 from public.dossier_affectations a
-                     where a.dossier_id = d.id and a.user_id = auth.uid())),
-  0,
-  'agent_terrain : aucun dossier non affecté visible'
-);
-
-select is(
-  (select count(*)::int from public.clients c
-    where c.id = 'c7000000-0000-4000-8000-0000000000a1'
-       or not exists (select 1 from public.dossiers d join public.dossier_affectations a on a.dossier_id = d.id
-                       where d.client_id = c.id and a.user_id = auth.uid())),
-  0,
-  'agent_terrain : ne voit que les clients de ses dossiers (témoin invisible)'
-);
-
-select is(
-  (select count(*)::int from public.dossier_status_history
-   where dossier_id not in ('f0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000006')),
-  0,
-  'agent_terrain : historique limité à ses dossiers'
-);
-
-select throws_ok(
-  $$insert into public.dossiers (organization_id, canal, client_id, service, besoin, department_id)
-    values ('a0000000-0000-4000-8000-000000000001', 'appel', 'c0000000-0000-4000-8000-000000000001',
-            'Test', 'Test', 'd0000000-0000-4000-8000-00000000000a')$$,
-  '42501', null,
-  'agent_terrain : ne peut pas créer de dossier'
-);
-
-select is(
-  (select count(*)::int from public.audit_log), 0,
-  'agent_terrain : aucun accès au journal d''audit'
-);
-
--- Affectation retirée → le dossier disparaît
-reset role;
-delete from public.dossier_affectations
- where dossier_id = 'f0000000-0000-4000-8000-000000000006'
-   and user_id = '10000000-0000-4000-8000-000000000011';
-set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal2"}', true);
-
-select results_eq(
-  $$select numero from public.dossiers order by numero$$,
-  $$values ('AAG-2026-003'::text)$$,
-  'agent_terrain : un dossier désaffecté n''est plus visible'
-);
-
--- ---------------------------------------------------------------------------
--- responsable_dossier : ne voit que les siens
--- ---------------------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
-
-select is(
-  (select count(*)::int from public.dossiers
-    where id = 'f7000000-0000-4000-8000-0000000000a1' or responsable_id is distinct from auth.uid()),
-  0,
-  'responsable_dossier : uniquement les dossiers dont il est responsable (témoin invisible)'
-);
-
-select is(
-  (select count(*)::int from public.dossiers where responsable_id is distinct from auth.uid()),
-  0,
-  'responsable_dossier : aucun dossier d''un autre responsable'
-);
-
--- Réattribution du dossier 001 à un autre responsable → il disparaît
-reset role;
-update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000007'
- where id = 'f0000000-0000-4000-8000-000000000001';
-set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000008","role":"authenticated","aal":"aal2"}', true);
-
-select is(
-  (select count(*)::int from public.dossiers where numero = 'AAG-2026-001'),
-  0,
-  'responsable_dossier : un dossier réattribué n''est plus visible'
-);
-
-select throws_ok(
-  $$insert into public.dossiers (organization_id, canal, client_id, service, besoin, department_id, responsable_id)
-    values ('a0000000-0000-4000-8000-000000000001', 'appel', 'c0000000-0000-4000-8000-000000000001',
-            'Test', 'Test', 'd0000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000007')$$,
-  '42501', null,
-  'responsable_dossier : ne peut pas créer un dossier pour un autre responsable'
-);
-
--- ---------------------------------------------------------------------------
 -- Département, direction, client
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal2"}', true);
@@ -153,6 +67,7 @@ select is(
 -- Isolation entre organisations
 -- ---------------------------------------------------------------------------
 reset role;
+select set_config('request.jwt.claims', '{}', true);
 insert into public.organizations (id, nom, prefixe_dossier) values ('a0000000-0000-4000-8000-000000000002', 'Autre PME', 'APM');
 insert into public.departments (id, organization_id, code, nom)
   values ('d0000000-0000-4000-8000-0000000000aa', 'a0000000-0000-4000-8000-000000000002', 'AFF', 'Affaires');

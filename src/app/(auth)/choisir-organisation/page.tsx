@@ -27,7 +27,6 @@ export default async function ChoisirOrganisation({
     .from("user_roles")
     .select("organizations(id, nom, sigle)")
     .eq("user_id", user.id)
-    .neq("role", "client")
 
   const parId = new Map<string, Org>()
   for (const r of data ?? []) {
