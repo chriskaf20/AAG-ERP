@@ -32,12 +32,7 @@ insert into public.user_roles (organization_id, user_id, role, department_id) va
   ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000014', 'daf', null)
 on conflict do nothing;
 
--- Le compte multi est responsable du dossier 010 (AFF)
-update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000013'
- where id = 'f0000000-0000-4000-8000-000000000010';
-
--- Scénario de test : responsable du département SUP, et dossier 005 (SUP, accepté)
--- préparé par le responsable de dossier.
+-- Compte Opérations SUP supplémentaire.
 with u(id, email, nom) as (values
   ('10000000-0000-4000-8000-000000000015'::uuid, 'recette.resp.sup@atlasafricagroup.com', 'Responsable SUP Test')
 )
@@ -67,7 +62,7 @@ insert into public.user_roles (organization_id, user_id, role, department_id) va
   ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000015', 'responsable_departement', 'd0000000-0000-4000-8000-00000000000b')
 on conflict do nothing;
 
-update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000008'
+update public.dossiers set responsable_id = '10000000-0000-4000-8000-000000000015'
  where id = 'f0000000-0000-4000-8000-000000000005';
 
 -- Comme les comptes de seed.sql, ces trois identités fictives représentent des membres déjà activés.

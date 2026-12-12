@@ -5,9 +5,9 @@ import { createClient } from "@supabase/supabase-js"
 import { creerCompteAvecMotDePasse } from "../src/lib/creation-compte"
 import type { Database } from "../src/lib/database.types"
 
-const demande: Database["public"]["Functions"]["preparer_creation_compte"]["Args"] = {
+const demande: Database["public"]["Functions"]["preparer_compte_atlas"]["Args"] = {
   p_org: randomUUID(), p_email: "recette.agent@atlasafricagroup.com", p_nom: "Agent de test",
-  p_roles: ["client", "responsable_departement"], p_departement: randomUUID(), p_fonctions: [],
+  p_roles: ["client", "responsable_departement"], p_departements: [randomUUID(), randomUUID()],
 }
 
 function client(requete: typeof fetch) {
@@ -37,7 +37,7 @@ test("la création utilise Auth Admin sans email et ne transmet le mot de passe 
   const resultat = await creerCompteAvecMotDePasse(session, admin.auth.admin, demande, password)
   assert.equal(resultat.ok, true)
   assert.ok(!JSON.stringify(resultat).includes(password))
-  assert.deepEqual(appels, ["/rest/v1/rpc/preparer_creation_compte", "/auth/v1/admin/users"])
+  assert.deepEqual(appels, ["/rest/v1/rpc/preparer_compte_atlas", "/auth/v1/admin/users"])
 })
 
 test("une adresse existante ou une demande refusée arrête le parcours avant Auth", async () => {

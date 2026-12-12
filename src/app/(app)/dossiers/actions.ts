@@ -49,73 +49,23 @@ export async function creerDossier(_: EtatAction, fd: FormData): Promise<EtatAct
       erreurs: z.flattenError(parsed.error).fieldErrors,
     }
   }
-  const d = parsed.data
-  const { supabase, organisation } = await getContexte()
-  const org = organisation.id
-
-  let clientId = d.client_id
-  if (d.nouveau_client) {
-    const { data, error } = await supabase
-      .from("clients")
-      .insert({
-        organization_id: org,
-        type: d.client_type,
-        raison_sociale: d.client_raison_sociale!,
-        adresse: d.client_adresse,
-        telephone: d.client_telephone,
-        email: d.client_email,
-      })
-      .select("id")
-      .single()
-    if (error) return { message: messageErreur(error) }
-    clientId = data.id
+  const { supabase, organisation, departements, roles } = garde.ctx
+  const fiche = parsed.data
+  if (!roles.includes("super_admin") && !departements.includes(fiche.department_id)) {
+    return { erreurs: { department_id: ["Ce département ne vous est pas attribué."] } }
   }
+  const demande = z.uuid().safeParse(fd.get("demande_id"))
+  if (!demande.success) return { message: "Rechargez la fiche avant de créer le dossier." }
 
-  let contactId = d.contact_id
-  if (!contactId) {
-    const { data, error } = await supabase
-      .from("contacts")
-      .insert({
-        organization_id: org,
-        client_id: clientId!,
-        nom: d.contact_nom!,
-        fonction: d.contact_fonction,
-        telephone: d.contact_telephone,
-        email: d.contact_email,
-        est_signataire: d.pieces_recues.includes("piece_identite"),
-      })
-      .select("id")
-      .single()
-    if (error) return { message: messageErreur(error) }
-    contactId = data.id
-  }
-
-  const { data: dossier, error } = await supabase
-    .from("dossiers")
-    .insert({
-      organization_id: org,
-      date_reception: d.date_reception,
-      canal: d.canal,
-      client_id: clientId!,
-      contact_id: contactId,
-      service: d.service,
-      type_site_web: d.type_site_web || null,
-      besoin: d.besoin,
-      delai_souhaite: d.delai_souhaite,
-      budget_indicatif: d.budget_indicatif,
-      budget_devise: d.budget_devise,
-      department_id: d.department_id,
-      responsable_id: d.responsable_id,
-      pieces_recues: d.pieces_recues,
-      pieces_autres: d.pieces_autres,
-      accuse_reception_envoye: d.accuse_reception_envoye,
-    })
-    .select("id")
-    .single()
-  if (error) return { message: messageErreur(error) }
-
+  const { data: id, error } = await supabase.rpc("ouvrir_dossier", {
+    p_org: organisation.id,
+    p_id: demande.data,
+    p_fiche: fiche,
+  })
+  if (error || !id) return { message: messageErreur(error) }
+  revalidatePath("/clients")
   revalidatePath("/dossiers")
-  redirect(`/dossiers/${dossier.id}`)
+  redirect("/dossiers/" + id)
 }
 
 export async function changerStatut(

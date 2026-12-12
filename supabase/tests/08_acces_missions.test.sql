@@ -10,6 +10,7 @@ create function pg_temp.en(p_num int) returns void language sql as $$
   )::text, true);
 $$;
 
+update public.user_roles set department_id='d0000000-0000-4000-8000-00000000000b' where role='responsable_departement' and user_id in ('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000008');
 -- Même département que l'acheteur …09. Le responsable désigné est …08.
 select set_config('atlas.changement_statut', 'on', true);
 update public.dossiers set statut = 'en_cours',
@@ -24,7 +25,6 @@ delete from public.user_roles where user_id = '10000000-0000-4000-8000-000000000
 insert into public.user_roles(organization_id, user_id, role)
 values ('a0000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000012', 'gerant');
 
-update public.user_roles set department_id='d0000000-0000-4000-8000-00000000000b' where role='responsable_departement' and user_id in ('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000008');
 insert into public.missions(id, organization_id, dossier_id, type, titre, debut)
 select id, 'a0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', type, titre, now()
 from (values

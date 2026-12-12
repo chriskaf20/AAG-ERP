@@ -3,14 +3,14 @@ import type { Database } from "./database.types"
 import { messageErreur, type EtatAction } from "./actions"
 
 type Client = SupabaseClient<Database>
-type Demande = Database["public"]["Functions"]["preparer_creation_compte"]["Args"]
+type Demande = Database["public"]["Functions"]["preparer_compte_atlas"]["Args"]
 
 /** Le client de session réserve les droits. Seul le client Auth d’administration reçoit le mot de passe. */
 export async function creerCompteAvecMotDePasse(
   session: Pick<Client, "rpc">, authAdmin: Pick<Client["auth"]["admin"], "createUser">,
   demande: Demande, password: string,
 ): Promise<NonNullable<EtatAction>> {
-  const { data: id, error: preparation } = await session.rpc("preparer_creation_compte", demande)
+  const { data: id, error: preparation } = await session.rpc("preparer_compte_atlas", demande)
   if (preparation || !id) return { message: messageErreur(preparation) }
   const { data, error } = await authAdmin.createUser({
     id, email: demande.p_email, password, email_confirm: true, user_metadata: { atlas_creation: true },

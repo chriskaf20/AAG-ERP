@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-import { messageErreur, nul, type EtatAction } from "@/lib/actions"
+import { messageErreur, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 import { creerCompteAvecMotDePasse } from "@/lib/creation-compte"
 import { emailAtlas, gererCompte, motDePasseTemporaire, profilCompte } from "@/lib/gestion-compte"
@@ -16,8 +16,8 @@ const roleSchema = z.enum(ROLES)
 const nouvelUtilisateur = z.object({
   email: emailAtlas,
   nom_complet: z.string().trim().min(2, "Nom requis").max(150),
-  role: roleSchema,
-  department_id: z.uuid().nullable(),
+  roles: z.array(roleSchema).min(1, "Choisissez au moins un rôle"),
+  department_id: z.array(z.uuid("Département invalide")),
 })
 
 export type EtatCreation = EtatAction
@@ -28,18 +28,18 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const parsed = nouvelUtilisateur.safeParse({
     email: fd.get("email"),
     nom_complet: fd.get("nom_complet"),
-    role: fd.get("role"),
-    department_id: fd.get("department_id") || null,
+    roles: [...new Set([...fd.getAll("role"), ...fd.getAll("roles_sup")])],
+    department_id: [...new Set(fd.getAll("department_id"))],
   })
   if (!parsed.success) return { erreurs: z.flattenError(parsed.error).fieldErrors }
   const u = parsed.data
   const initial = motDePasseTemporaire.safeParse(process.env.ATLAS_INITIAL_PASSWORD)
   if (!initial.success) return { message: "Le mot de passe initial doit être configuré sur le serveur." }
-  const supplementaires = z.array(roleSchema).safeParse(fd.getAll("roles_sup"))
-  if (!supplementaires.success) return { message: "Rôle invalide" }
-  const roles = [...new Set([u.role, ...supplementaires.data])]
-  if (roles.some((r) => ROLES_DEPARTEMENT.includes(r)) && !u.department_id) {
-    return { erreurs: { department_id: ["Département requis pour ce rôle"] } }
+  const roles = u.roles
+  const besoinDepartement = roles.some((r) => ROLES_DEPARTEMENT.includes(r))
+  if (besoinDepartement !== (u.department_id.length > 0) ||
+      u.department_id.some((id) => !ctx.departementsOrg.some((d) => d.id === id))) {
+    return { erreurs: { department_id: ["Choisissez au moins un département pour Opérations."] } }
   }
   if (roles.includes("super_admin") && !ctx.roles.includes("super_admin")) {
     return { message: "Seul un super administrateur peut attribuer ce rôle" }
@@ -55,7 +55,7 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   const email = u.email.toLowerCase()
   const resultat = await creerCompteAvecMotDePasse(ctx.supabase, admin.auth.admin, {
     p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_roles: roles,
-    p_departement: nul(u.department_id), p_fonctions: [],
+    p_departements: u.department_id,
   }, initial.data)
   if (!resultat.ok) return resultat
 

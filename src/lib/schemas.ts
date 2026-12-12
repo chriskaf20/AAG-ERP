@@ -75,7 +75,7 @@ export const dossierSchema = z
       .refine((v) => v === null || (Number.isFinite(v) && v >= 0), "Montant invalide"),
     budget_devise: z.enum(["USD", "CDF"]),
     department_id: z.uuid("Département requis"),
-    responsable_id: optionnel,
+    responsable_id: optionnel.pipe(z.uuid("Responsable invalide").nullable()),
     pieces_recues: z.array(z.enum(["rccm", "id_nat", "nif", "piece_identite", "autre"])),
     pieces_autres: optionnel,
     accuse_reception_envoye: z.boolean(),

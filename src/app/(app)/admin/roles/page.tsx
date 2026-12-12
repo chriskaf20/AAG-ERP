@@ -9,13 +9,11 @@ export const metadata: Metadata = { title: "Rôles" }
 
 export default async function PageRoles() {
   const ctx = await exiger("admin.users")
-  const [{ data: roles }, { data: departements }] = await Promise.all([
-    ctx.supabase
-      .from("user_roles")
-      .select("id, user_id, role, department_id, departments(code), profiles(nom_complet, email)")
-      .eq("organization_id", ctx.organisation.id),
-    ctx.supabase.from("departments").select("id, code, nom").eq("organization_id", ctx.organisation.id).order("code"),
-  ])
+  const { data: roles, error } = await ctx.supabase
+    .from("user_roles")
+    .select("id, user_id, role, department_id, departments(code), profiles(nom_complet, email)")
+    .eq("organization_id", ctx.organisation.id)
+  if (error) throw new Error("Impossible de charger les accès des utilisateurs", { cause: error })
 
   const parId = new Map<
     string,
@@ -39,7 +37,7 @@ export default async function PageRoles() {
         <Section>
           <MatriceRoles
             utilisateurs={[...parId.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"))}
-            departements={departements ?? []}
+            departements={ctx.departementsOrg}
             peutSuper={ctx.roles.includes("super_admin")}
             moi={ctx.userId}
           />

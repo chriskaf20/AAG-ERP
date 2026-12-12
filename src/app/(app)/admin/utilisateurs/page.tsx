@@ -12,13 +12,11 @@ export const metadata: Metadata = { title: "Utilisateurs" }
 export default async function PageUtilisateurs() {
   const ctx = await exiger("admin.users")
   const t = await getTranslations("roles")
-  const [{ data: roles }, { data: departements }] = await Promise.all([
-    ctx.supabase
-      .from("user_roles")
-      .select("user_id, role, departments(code), profiles(id, nom_complet, email, telephone, desactive_le)")
-      .eq("organization_id", ctx.organisation.id),
-    ctx.supabase.from("departments").select("id, code, nom").eq("organization_id", ctx.organisation.id).order("code"),
-  ])
+  const { data: roles, error } = await ctx.supabase
+    .from("user_roles")
+    .select("user_id, role, departments(code), profiles(id, nom_complet, email, telephone, desactive_le)")
+    .eq("organization_id", ctx.organisation.id)
+  if (error) throw new Error("Impossible de charger les accès des utilisateurs", { cause: error })
 
   const parId = new Map<
     string,
@@ -46,7 +44,7 @@ export default async function PageUtilisateurs() {
         sousTitre={`${utilisateurs.length} membre${utilisateurs.length > 1 ? "s" : ""} de ${ctx.organisation.nom}`}
         actions={
           <NouvelUtilisateur
-            departements={departements ?? []}
+            departements={ctx.departementsOrg}
             peutSuper={ctx.roles.includes("super_admin")}
             serviceRoleOk={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.ATLAS_INITIAL_PASSWORD)}
           />

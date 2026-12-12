@@ -5027,6 +5027,20 @@ export type Database = {
         Args: { p_actif: boolean; p_document: string; p_org: string }
         Returns: undefined
       }
+      ouvrir_dossier: {
+        Args: { p_fiche: Json; p_id: string; p_org: string }
+        Returns: string
+      }
+      preparer_compte_atlas: {
+        Args: {
+          p_departements: string[]
+          p_email: string
+          p_nom: string
+          p_org: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+        }
+        Returns: string
+      }
       preparer_creation_compte: {
         Args: {
           p_departement: string

@@ -60,15 +60,19 @@ export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisa
         }),
         col.display({
           id: "roles",
-          header: "Rôles",
+          header: "Rôles et départements",
           cell: ({ row }) => (
-            <div className="flex flex-wrap gap-1">
+            <Link
+              href={`/admin/roles#membre-${row.original.id}`}
+              className="flex flex-wrap gap-1 rounded-md hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={`Gérer les accès de ${row.original.nom} · ${row.original.roles.join(", ")}`}
+            >
               {row.original.roles.map((r) => (
                 <Badge key={r} variant="outline">
                   {r}
                 </Badge>
               ))}
-            </div>
+            </Link>
           ),
         }),
         col.display({
@@ -110,7 +114,7 @@ export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisa
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           type="search"
-          placeholder="Nom, email, rôle…"
+          placeholder="Nom, e-mail, rôle ou département…"
           aria-label="Rechercher un utilisateur"
           className="pl-8"
           value={recherche}

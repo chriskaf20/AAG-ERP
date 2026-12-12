@@ -12,18 +12,19 @@ export default async function NouveauDossier() {
   const ctx = await exiger("dossiers.create")
   const { supabase, organisation } = ctx
 
-  const [{ data: clients }, { data: departements }, membres] = await Promise.all([
+  const [{ data: clients, error }, membres] = await Promise.all([
     supabase
       .rpc("clients_ouvrables", { p_org: organisation.id })
       .select("id, raison_sociale, type, adresse, telephone, email, contacts(id, nom, fonction, telephone, email)")
       .order("raison_sociale"),
-    supabase.from("departments").select("id, code, nom").eq("organization_id", organisation.id).order("code"),
     membresOrganisation(ctx, ["super_admin", "responsable_departement"]),
   ])
 
+  if (error) throw new Error("Impossible de charger les clients", { cause: error })
+  const departements = ctx.departementsOrg
   const departementsAutorises = ctx.roles.includes("super_admin")
     ? departements
-    : departements?.filter(d => ctx.departements.includes(d.id))
+    : departements.filter(d => ctx.departements.includes(d.id))
 
   return (
     <>
@@ -31,8 +32,9 @@ export default async function NouveauDossier() {
       <PageBody>
         <Section className="max-w-4xl">
           <FormulaireF01
+            demandeId={crypto.randomUUID()}
             clients={clients ?? []}
-            departements={departementsAutorises ?? []}
+            departements={departementsAutorises}
             responsables={membres}
             userId={ctx.userId}
             devise={organisation.devise}

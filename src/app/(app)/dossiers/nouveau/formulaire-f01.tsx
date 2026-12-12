@@ -43,12 +43,14 @@ function aujourdhui() {
 }
 
 export function FormulaireF01({
+  demandeId,
   clients,
   departements,
   responsables,
   userId,
   devise,
 }: {
+  demandeId: string
   clients: Client[]
   departements: { id: string; code: string; nom: string }[]
   responsables: Membre[]
@@ -63,7 +65,12 @@ export function FormulaireF01({
   const [clientId, setClientId] = React.useState("")
   const [contactId, setContactId] = React.useState("")
   const [pieces, setPieces] = React.useState<string[]>([])
+  const [idOuverture] = React.useState(demandeId)
 
+  const [departement, setDepartement] = React.useState(departements.length === 1 ? departements[0]!.id : "")
+  const disponibles = responsables.filter((m) =>
+    m.roles.includes("super_admin") || m.departementsOperations.includes(departement)
+  )
   const client = clients.find((c) => c.id === clientId)
   const contact = client?.contacts.find((c) => c.id === contactId)
   const nouveauContact = nouveauClient || !contactId
@@ -78,6 +85,7 @@ export function FormulaireF01({
           <AlertDescription>{etat.message}</AlertDescription>
         </Alert>
       )}
+      <input type="hidden" name="demande_id" value={idOuverture} />
       <input type="hidden" name="nouveau_client" value={nouveauClient ? "1" : "0"} />
 
       <Card>
@@ -286,7 +294,8 @@ export function FormulaireF01({
             </Field>
             <Field data-invalid={invalide("department_id")}>
               <FieldLabel htmlFor="department_id">Département affecté</FieldLabel>
-              <NativeSelect id="department_id" name="department_id" className="w-full" defaultValue="">
+              <NativeSelect id="department_id" name="department_id" className="w-full" value={departement}
+                onChange={(event) => setDepartement(event.target.value)} required>
                 <NativeSelectOption value="">— Choisir —</NativeSelectOption>
                 {departements.map((d) => (
                   <NativeSelectOption key={d.id} value={d.id}>
@@ -302,16 +311,19 @@ export function FormulaireF01({
                 id="responsable_id"
                 name="responsable_id"
                 className="w-full"
-                defaultValue={responsables.length === 1 ? responsables[0]!.id : ""}
+                key={departement}
+                disabled={!departement}
+                defaultValue=""
               >
-                {responsables.length > 1 && <NativeSelectOption value="">— À désigner —</NativeSelectOption>}
-                {responsables.map((m) => (
+                <NativeSelectOption value="">{departement ? "À désigner" : "Choisir un département d’abord"}</NativeSelectOption>
+                {disponibles.map((m) => (
                   <NativeSelectOption key={m.id} value={m.id}>
                     {m.nom}
                     {m.id === userId ? " (moi)" : ""}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
+              <FieldError>{e("responsable_id")}</FieldError>
             </Field>
           </FieldGroup>
         </CardContent>

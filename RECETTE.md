@@ -1,5 +1,39 @@
 # Recette finale de l’ERP Atlas
 
+## Contrôle du 12 décembre 2026 — migration `20261212185424`
+
+**Affectation hors département corrigée.** Sur la version `79a78b7`, un administrateur pouvait confier un dossier AFF à un membre Opérations SUP qui ne pouvait pas le consulter. La liste et la base vérifient maintenant le département du responsable lors de l’affectation. Les administrateurs actifs restent disponibles pour tous les départements.
+
+### Essais exécutés
+
+Les essais SQL ont utilisé une base PostgreSQL en mémoire (PGlite) reconstruite à partir des migrations et des deux jeux de données du dépôt. Les comptes fictifs, les fichiers de démonstration et les sessions simulées étaient limités à cette base temporaire. Le service de connexion, le stockage et le planificateur de Supabase restent à valider en conditions réelles.
+
+| Vérification | Résultat observé |
+|---|---|
+| Tests unitaires et analyse statique | 27 tests réussis, aucune erreur ESLint. |
+| Base de données | 31 suites pgTAP réussies, dont les 31 combinaisons de rôles, la séparation des clients du portail, les paiements, la réception, la clôture et le retour des lignes créées par les écrans. |
+| Première connexion simulée | 16 comptes chargés, puis création de `recette.deux.departements@atlasafricagroup.com` via la réservation administrateur et le déclencheur de création. Aucun dossier visible avant la rotation simulée du mot de passe. |
+| Ajout et retrait de départements | Avec Opérations AFF, seuls les dossiers AFF étaient visibles. Après ajout de SUP, les deux départements étaient visibles. Après retrait de AFF, seul SUP restait visible. Les droits de préparer les devis et les achats suivaient chaque changement. |
+| Responsable hors département | La suite 31 refuse une attribution SUP sur AFF et le déplacement du dossier avec un responsable incompatible. La création sans responsable reste possible. |
+| Ouverture F-01 | Après un refus, aucun client ni contact résiduel. Après correction et répétition de la même demande, un seul dossier, un seul client et un seul contact. Une deuxième fiche peut réutiliser ces deux derniers. |
+| Comptes | La réservation avec AFF, SUP et Client crée deux attributions Opérations et une attribution Client. Une sélection répétée est dédoublonnée. Un département inconnu fait échouer la demande entière. |
+| Composants React | Dans un DOM simulé avec des données fictives, les deux départements et les deux rôles sont soumis ensemble. Le département déjà affecté disparaît des choix dans Rôles. Le changement de département réinitialise le responsable F-01. |
+| Compilation | 37 pages générées avec succès. Les trois écrans réutilisent les départements du contexte utilisateur. |
+
+### Points relevés dans le code et la configuration
+
+| Priorité | Observation | Critère de validation |
+|---|---|---|
+| Moyenne | Les pages Clients, Dossiers et Factures chargent une seule réponse et utilisent sa taille pour le total. La limite locale de l’API est de 1 000 lignes. Une erreur de lecture peut apparaître comme une liste vide. | Avec 1 001 éléments visibles, retrouver le dernier par recherche, vérifier le total et afficher un message distinct en cas d’erreur de lecture. |
+
+Le contrôle Supabase en lecture seule indique que les 66 tables des schémas `public` et `atlas_prive` ont la sécurité par ligne activée. Les avis à examiner concernent notamment [les autorisations d’exécution anonymes de trois fonctions de déclenchement](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable), [les droits d’exécution des utilisateurs connectés](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), [la politique de lecture ou d’écriture des employés](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan) et [la protection contre les mots de passe compromis](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Ces avis nécessitent une revue fonction par fonction avant tout retrait de droits.
+
+### Parcours restant à réaliser sur une copie isolée de l’ERP
+
+Créer le compte depuis l’écran Utilisateurs, vérifier la première connexion, la double authentification des rôles sensibles, puis rejouer le scénario AFF et SUP depuis deux navigateurs. Faire circuler un dossier du premier contact jusqu'au règlement et à la clôture. Contrôler les pièces privées avec deux clients, les photos et la signature sur téléphone physique, puis le déclenchement des tâches planifiées. Les anciens noms de rôles et le parcours par invitation qui figurent dans l’historique ci-dessous correspondent à la version de novembre.
+
+## Historique du 28 novembre 2026
+
 **Recette arrêtée le 28 novembre 2026 au commit `c5587e8`.** Le test sur téléphone physique en HTTPS, les essais avec Supabase Auth et Storage réels et le déclenchement réel des tâches planifiées n’ont pas été exécutés. La passerelle HTTPS mobile et la copie de l’application qui la servait sont arrêtées. Les résultats déjà obtenus figurent ci-dessous.
 
 À la reprise, exécuter les contrôles restants sur une copie de recette avec des organisations, comptes, fichiers et clés de test. La pile Supabase locale nécessite Docker. Dans une base de recette vierge, appliquer les migrations du dépôt puis charger `supabase/seed.sql` et, pour les comptes de la matrice, `supabase/seed_permissions.sql`. Les paramètres d’Auth et de Storage utilisés ici sont dans [supabase/config.toml](supabase/config.toml).
