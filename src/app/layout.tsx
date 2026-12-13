@@ -15,7 +15,6 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "Atlas ERP", template: "%s · Atlas ERP" },
   description: "ERP Atlas Africa Group",
-  icons: { icon: "/logo.png" },
 }
 
 export const viewport: Viewport = {
