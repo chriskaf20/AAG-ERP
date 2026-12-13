@@ -38,26 +38,33 @@ const PROCHAINE_ACTION: Partial<Record<DossierStatut, string>> = {
   accepte: "Établir le devis",
   devis_envoye: "Obtenir la signature, l'acompte et le PV F-04",
   en_lancement: "Démarrer les prestations",
+  en_cours: "Suivre les missions",
+  livre: "Préparer la réception",
+  reserves: "Suivre les réserves",
+  receptionne_a_facturer: "Vérifier le règlement avant clôture",
 }
 
 /** Accueil : blocs affichés selon l'union des permissions de l'utilisateur. */
 export default async function TableauDeBord() {
   const [supabase, orgId] = await Promise.all([getSupabase(), getOrgId()])
-  const [ctx, t, { data: brut }] = await Promise.all([
+  const [ctx, t, { data: brut, error: erreurAccueil }] = await Promise.all([
     getContexte(),
     getTranslations(),
     supabase.rpc("donnees_accueil", { p_org: orgId }),
   ])
   const p = ctx.permissions
+  if (!p.length && ctx.roles.includes("client")) redirect("/portail")
   if (accueil(p) !== "/tableau-de-bord") redirect(accueil(p))
 
-  const bonsAValider = a(p, "achats.validate") ? await supabase.from("bons_commande")
-    .select("id, objet, devise, total_ttc").eq("organization_id", orgId).eq("statut", "a_valider").order("created_at") : null
-  if (bonsAValider?.error) throw bonsAValider.error
-  // Sauvegarde hors site : dernier téléchargement de l'archive par un gérant (alerte au-delà de 8 jours)
-  const sauvegarde = ctx.roles.includes("super_admin")
-    ? ((await supabase.rpc("etat_sauvegardes")).data?.[0] ?? null)
-    : null
+  if (erreurAccueil || !brut) throw new Error("Tableau de bord indisponible", { cause: erreurAccueil })
+
+  const [bonsAValider, archive] = await Promise.all([
+    a(p, "achats.validate") ? supabase.from("bons_commande")
+      .select("id, objet, devise, total_ttc").eq("organization_id", orgId).eq("statut", "a_valider").order("created_at") : null,
+    ctx.roles.includes("super_admin") ? supabase.rpc("etat_sauvegardes") : null,
+  ])
+  if (bonsAValider?.error || archive?.error) throw bonsAValider?.error ?? archive?.error
+  const sauvegarde = archive?.data?.[0] ?? null
   const lit = aUne(p, ...LECTURE_DOSSIERS)
   type Cli = { raison_sociale: string } | null
   const acc = (brut ?? {}) as unknown as {
@@ -96,13 +103,16 @@ export default async function TableauDeBord() {
   ].filter(groupe => groupe.elements.length > 0)
 
   const liste = dossiers ?? []
-  const nb = (s: DossierStatut) => liste.filter((d) => d.statut === s).length
+  const parStatut = new Map<DossierStatut, number>()
+  const nb = (s: DossierStatut) => parStatut.get(s) ?? 0
+  for (const dossier of liste) parStatut.set(dossier.statut, nb(dossier.statut) + 1)
   const usd = (m: number, devise: string, taux: number) => (devise === "CDF" ? m / taux : m)
   const cartes: StatCarte[] = []
 
   if (a(p, "dossiers.decide") || a(p, "devis.validate")) {
     cartes.push({
       libelle: "Validations en attente",
+      href: verifs?.length || devisAValider?.length ? "#a-traiter" : undefined,
       valeur: (verifs?.length ?? 0) + (devisAValider?.length ?? 0),
       detail: `${verifs?.length ?? 0} fiche(s) F-02, ${devisAValider?.length ?? 0} devis au-dessus du seuil`,
       icone: <UserCheckIcon className="size-5" />,
@@ -112,6 +122,7 @@ export default async function TableauDeBord() {
   if (a(p, "devis.send")) {
     cartes.push({
       libelle: "Devis à envoyer",
+      href: devisAEnvoyer?.length ? "#a-traiter" : "/devis",
       valeur: devisAEnvoyer?.length ?? 0,
       detail: "Soumis par les responsables de dossier",
       icone: <SendIcon className="size-5" />,
@@ -132,11 +143,11 @@ export default async function TableauDeBord() {
         href: "/finance",
       },
       {
-        libelle: "Factures à émettre",
+        libelle: "Factures en brouillon",
         valeur: factures.filter((f) => f.statut === "brouillon").length,
-        detail: "Brouillons en attente",
+        detail: "À vérifier avant émission",
         icone: <ClipboardCheckIcon className="size-5" />,
-        href: "/finance",
+        href: "/factures?statut=brouillon",
       },
       {
         libelle: "Impayés échus",
@@ -155,18 +166,27 @@ export default async function TableauDeBord() {
         valeur: actifs.length,
         detail: `${liste.length} visible(s)`,
         icone: <FolderOpenIcon className="size-5" />,
-        href: "/dossiers",
+        href: "/dossiers?statut=actifs",
       },
       {
         libelle: t("statuts.en_verification"),
         valeur: nb("en_verification") + nb("complement_requis"),
         detail: "En vérification ou complément requis",
         icone: <SearchCheckIcon className="size-5" />,
-        href: "/dossiers?statut=en_verification",
+        href: "/dossiers?statut=a_verifier",
       }
     )
   }
 
+  const onglets: Partial<Record<DossierStatut, string>> = {
+    en_verification: "verification",
+    complement_requis: "client",
+    accepte: "devis",
+    devis_envoye: "devis",
+    en_cours: "execution",
+    livre: "reception",
+    reserves: "reception",
+  }
   const mesDossiers = a(p, "dossiers.verify")
     ? liste.filter((d) => d.responsable_id === ctx.userId && PROCHAINE_ACTION[d.statut])
     : []
@@ -187,6 +207,15 @@ export default async function TableauDeBord() {
         }
       />
       <PageBody>
+        <Section className="flex flex-wrap gap-2">
+          {a(p, "admin.users") && <ButtonLink href="/admin/utilisateurs" variant="outline" size="sm">Gérer les utilisateurs</ButtonLink>}
+          {a(p, "dossiers.decide") && <ButtonLink href="/dossiers?statut=a_verifier" variant="outline" size="sm">Examiner les dossiers</ButtonLink>}
+          {a(p, "execution.write") && <ButtonLink href="/dossiers?responsable=moi&statut=actifs" variant="outline" size="sm">Mes dossiers actifs</ButtonLink>}
+          {a(p, "factures.write") && <ButtonLink href="/dossiers?statut=receptionne_a_facturer" variant="outline" size="sm">Dossiers à facturer</ButtonLink>}
+          {a(p, "paiements.write") && <ButtonLink href="/paiements" variant="outline" size="sm">Paiements</ButtonLink>}
+          {a(p, "rh.personnel") && <ButtonLink href="/rh" variant="outline" size="sm">Personnel</ButtonLink>}
+          {ctx.roles.includes("client") && <ButtonLink href="/portail" variant="outline" size="sm">Mon portail client</ButtonLink>}
+        </Section>
         {sauvegarde && (
           <Section>
             <Card className={sauvegarde.jours_sans_telechargement === null || sauvegarde.jours_sans_telechargement > 8 ? "border-destructive/50" : undefined}>
@@ -258,7 +287,7 @@ export default async function TableauDeBord() {
           <Section>
             <Card className="border-accent/60">
               <CardHeader>
-                <CardTitle>À traiter</CardTitle>
+                <CardTitle id="a-traiter" className="scroll-mt-24">À traiter</CardTitle>
                 <CardDescription>Décisions et envois qui vous reviennent</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col divide-y">
@@ -295,11 +324,11 @@ export default async function TableauDeBord() {
               </CardHeader>
               <CardContent className="flex flex-col divide-y">
                 {mesDossiers.map((d) => (
-                  <Link key={d.id} href={`/dossiers/${d.id}`} className="flex flex-wrap items-center gap-2 py-2 hover:text-primary">
+                  <Link key={d.id} href={`/dossiers/${d.id}?onglet=${onglets[d.statut] ?? "resume"}`} className="flex flex-wrap items-center gap-2 py-3 hover:text-primary">
                     <span className="font-medium">{d.numero}</span>
                     <StatutBadge statut={d.statut} />
                     <span className="flex-1 truncate text-sm text-muted-foreground">{d.clients?.raison_sociale}</span>
-                    <span className="text-sm">{PROCHAINE_ACTION[d.statut]}</span>
+                    <span className="w-full text-sm font-medium text-primary sm:w-auto">{PROCHAINE_ACTION[d.statut]} →</span>
                   </Link>
                 ))}
               </CardContent>

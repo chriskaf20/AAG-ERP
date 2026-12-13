@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { useListe } from "@/hooks/use-liste"
+import type { EtatListe } from "@/lib/listes"
 import { useTranslations } from "next-intl"
 import { KanbanSquareIcon, ListIcon, SearchIcon } from "lucide-react"
 
@@ -31,55 +32,22 @@ export type DossierLigne = {
   client: string
 }
 
-type Filtres = { vue: "liste" | "kanban"; statut: string; departement: string; responsable: string }
-
 const col = colonnes<DossierLigne>()
 
 export function DossiersView({
   dossiers,
   departements,
-  userId,
-  initial,
+  responsables,
+  liste,
 }: {
   dossiers: DossierLigne[]
   departements: { id: string; code: string; nom: string }[]
-  userId: string
-  initial: Filtres
+  responsables: { id: string; nom: string }[]
+  liste: EtatListe
 }) {
   const t = useTranslations()
-  const router = useRouter()
-  const pathname = usePathname()
-  const [f, setF] = React.useState<Filtres>(initial)
-  const [recherche, setRecherche] = React.useState("")
-
-  const maj = (patch: Partial<Filtres>) => {
-    const suivant = { ...f, ...patch }
-    setF(suivant)
-    const p = new URLSearchParams()
-    if (suivant.vue === "kanban") p.set("vue", "kanban")
-    if (suivant.statut) p.set("statut", suivant.statut)
-    if (suivant.departement) p.set("departement", suivant.departement)
-    if (suivant.responsable) p.set("responsable", suivant.responsable)
-    router.replace(`${pathname}${p.size ? `?${p}` : ""}`, { scroll: false })
-  }
-
-  const responsables = React.useMemo(() => {
-    const m = new Map<string, string>()
-    for (const d of dossiers) if (d.responsable_id) m.set(d.responsable_id, d.responsable)
-    return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1], "fr"))
-  }, [dossiers])
-
-  const filtres = React.useMemo(() => {
-    const q = recherche.trim().toLowerCase()
-    const resp = f.responsable === "moi" ? userId : f.responsable
-    return dossiers.filter(
-      (d) =>
-        (!f.statut || f.vue === "kanban" || d.statut === f.statut) &&
-        (!f.departement || d.department_id === f.departement) &&
-        (!resp || d.responsable_id === resp) &&
-        (!q || [d.numero, d.client, d.service].some((v) => v.toLowerCase().includes(q)))
-    )
-  }, [dossiers, f, recherche, userId])
+  const { recherche, setRecherche, filtre, maj, serveur } = useListe(liste)
+  const vue = filtre("vue") === "kanban" ? "kanban" : "liste"
 
   const columns = React.useMemo(
     () =>
@@ -148,14 +116,16 @@ export function DossiersView({
           />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          {f.vue === "liste" && (
+          {vue === "liste" && (
             <NativeSelect
               aria-label="Filtrer par statut"
-              value={f.statut}
+              value={filtre("statut")}
               onChange={(e) => maj({ statut: e.target.value })}
               className="w-full sm:w-44"
             >
               <NativeSelectOption value="">Tous les statuts</NativeSelectOption>
+              <NativeSelectOption value="actifs">Dossiers actifs</NativeSelectOption>
+              <NativeSelectOption value="a_verifier">Vérification et compléments</NativeSelectOption>
               {STATUTS.map((s) => (
                 <NativeSelectOption key={s} value={s}>
                   {t(`statuts.${s}`)}
@@ -165,7 +135,7 @@ export function DossiersView({
           )}
           <NativeSelect
             aria-label="Filtrer par département"
-            value={f.departement}
+            value={filtre("departement")}
             onChange={(e) => maj({ departement: e.target.value })}
             className="w-full sm:w-40"
           >
@@ -178,22 +148,22 @@ export function DossiersView({
           </NativeSelect>
           <NativeSelect
             aria-label="Filtrer par responsable"
-            value={f.responsable}
+            value={filtre("responsable")}
             onChange={(e) => maj({ responsable: e.target.value })}
             className="w-full sm:w-44"
           >
             <NativeSelectOption value="">Tous responsables</NativeSelectOption>
             <NativeSelectOption value="moi">Mes dossiers</NativeSelectOption>
-            {responsables.map(([id, nom]) => (
+            {responsables.map(({ id, nom }) => (
               <NativeSelectOption key={id} value={id}>
                 {nom}
               </NativeSelectOption>
             ))}
           </NativeSelect>
           <ToggleGroup
-            value={[f.vue]}
+            value={[vue]}
             onValueChange={(v) => {
-              const vue = v[0] as Filtres["vue"] | undefined
+              const vue = v[0]
               if (vue) maj({ vue })
             }}
             variant="outline"
@@ -209,10 +179,10 @@ export function DossiersView({
         </div>
       </div>
 
-      {f.vue === "liste" ? (
-        <DataTable data={filtres} columns={columns} getRowId={(d) => d.id} vide="Aucun dossier." />
+      {vue === "liste" ? (
+        <DataTable serveur={serveur} data={dossiers} columns={columns} getRowId={(d) => d.id} vide="Aucun dossier." />
       ) : (
-        <Kanban dossiers={filtres} />
+        <Kanban dossiers={dossiers} />
       )}
     </div>
   )

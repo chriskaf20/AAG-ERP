@@ -116,7 +116,12 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
   const brouillon = verifications?.find((v) => !v.valide_le)
   const validees = (verifications ?? []).filter((v) => v.valide_le).map(enrichir)
 
-  const ongletInitial = ONGLETS.includes(onglet as (typeof ONGLETS)[number])
+  const accessible =
+    (onglet !== "devis" || droits.devis_read) &&
+    (onglet !== "factures" || droits.factures_read) &&
+    (onglet !== "execution" || execution) &&
+    (onglet !== "reception" || reception)
+  const ongletInitial = accessible && ONGLETS.includes(onglet as (typeof ONGLETS)[number])
     ? (onglet as string)
     : "resume"
 

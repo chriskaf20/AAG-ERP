@@ -4142,6 +4142,88 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      liste_clients: {
+        Args: { p_org: string; p_q: string; p_type: string }
+        Returns: {
+          email: string
+          id: string
+          nb_dossiers: number
+          nif: string
+          raison_sociale: string
+          rccm: string
+          telephone: string
+          type: Database["public"]["Enums"]["client_type"]
+          ville: string
+        }[]
+      }
+      liste_devis: {
+        Args: { p_org: string; p_q: string; p_statut: string }
+        Returns: {
+          client: string
+          created_at: string
+          date: string
+          devise: Database["public"]["Enums"]["devise"]
+          dossier: string
+          dossier_id: string
+          echeance: string
+          id: string
+          montant: number
+          numero: string
+          reste: number
+          statut: Database["public"]["Enums"]["devis_statut"]
+        }[]
+      }
+      liste_dossiers: {
+        Args: {
+          p_dept: string
+          p_org: string
+          p_q: string
+          p_resp: string
+          p_statut: string
+        }
+        Returns: {
+          budget_devise: Database["public"]["Enums"]["devise"]
+          budget_indicatif: number
+          client: string
+          created_at: string
+          date_reception: string
+          delai_souhaite: string
+          departement: string
+          department_id: string
+          id: string
+          numero: string
+          responsable: string
+          responsable_id: string
+          service: string
+          statut: Database["public"]["Enums"]["dossier_statut"]
+        }[]
+      }
+      liste_factures: {
+        Args: { p_org: string; p_q: string; p_statut: string }
+        Returns: {
+          client: string
+          created_at: string
+          date: string
+          devise: Database["public"]["Enums"]["devise"]
+          dossier: string
+          dossier_id: string
+          echeance: string
+          id: string
+          montant: number
+          normalisee: boolean
+          numero: string
+          reste: number
+          statut: Database["public"]["Enums"]["facture_statut"]
+          type: Database["public"]["Enums"]["facture_type"]
+        }[]
+      }
+      responsables_visibles: {
+        Args: { p_org: string }
+        Returns: {
+          id: string
+          nom: string
+        }[]
+      }
       aal_suffisant: { Args: never; Returns: boolean }
       achat_autorise: {
         Args: {

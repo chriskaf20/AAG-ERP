@@ -1,5 +1,32 @@
 # Recette finale de l’ERP Atlas
 
+## Contrôle du 13 décembre 2026
+
+Les migrations `20261213060102` et `20261213060422` ont été appliquées au projet Atlas. Aucun jeu de test ni compte fictif n’a été ajouté sur la base principale. Les observations du 12 décembre sur la pagination et les droits des déclencheurs sont désormais historiques.
+
+### Résultats sur données fictives
+
+| Contrôle | Résultat |
+|---|---|
+| Application | Compilation Next.js et analyse ESLint réussies. Les 32 tests unitaires passent avec `npm run test:unit`. |
+| Base isolée | Les 32 suites pgTAP passent dans PGlite avec des sessions simulées. La suite `supabase/tests/32_listes.test.sql` ajoute 19 contrôles dont la séparation AFF et SUP pour les clients, dossiers, devis et factures. |
+| Listes | Sur 1 001 clients, recherche et lecture du dernier en page 51. Passage de 999 à 1000 sans troncature du numéro de dossier. Lecture en trois lots de 2 001 lignes simulées pour les vues agrégées. |
+| Interface | Essai React dans un DOM simulé des quatre listes. Vérification des bornes de pagination, de la page précédente, du tri mobile et de la recherche avec caractères spéciaux. Le rendu sur téléphone physique reste à contrôler. |
+| Documents | Génération en mémoire du devis, de la facture, du reçu, du bon de commande, du PV de réception et du rapport d’intervention. Vérification des marqueurs PDF et de la présence des images de test. La signature et la photo ont été simulées par des images synthétiques. |
+| Restauration locale | Rechargement d’une copie PGlite avec comparaison des effectifs et de l’empreinte des dossiers. Autre essai sur une archive JSON compressée fictive, avec relecture des 329 lignes de 58 tables publiques dans des tables de transit JSONB et comparaison du contenu sans dépendre de l’ordre. |
+
+### Contrôles de configuration et d’exploitation
+
+Les relances, les réceptions tacites et la sauvegarde sont actives. Les trois dernières exécutions respectives ont réussi et le journal du planificateur ne signale aucun échec sur sept jours. La réception des courriels reste à contrôler séparément. Le registre indique trois archives non vides, dont la dernière le 13 décembre, sans téléchargement enregistré.
+
+**Risque de perte des pièces jointes.** L’export hebdomadaire contient les tables publiques, une sélection de champs des comptes et l’inventaire Storage. Les fichiers binaires, les secrets de connexion et les tables privées ne sont pas inclus. Il reste à organiser une copie protégée des fichiers et à vérifier la reprise complète dans un environnement séparé. Aucun fichier de production n’a été téléchargé pour les essais.
+
+Le contrôle Supabase ne signale plus de clé étrangère sans index, de chemin de recherche variable, de politique employé à optimiser ou de fonction privilégiée accessible anonymement. Les cinq fonctions de lecture utilisent les droits de l’appelant. Les avertissements restants concernent 102 fonctions privilégiées accessibles aux utilisateurs authentifiés et la [protection contre les mots de passe compromis](https://supabase.com/docs/guides/auth/password-security), réservée au forfait Pro. Les fonctions doivent être vérifiées selon leurs usages dans les écrans et les politiques de sécurité. Huit tables privées restent sans politique d’accès direct. Les 143 index signalés comme inutilisés sont conservés en attendant des mesures en charge.
+
+### Recette réelle en attente
+
+La seule branche disponible est la principale. Aucun achat de branche de recette n’a été effectué. Pour valider les cinq rôles, il reste à utiliser un environnement Supabase isolé avec Auth, Storage et une messagerie de test. Rejouer les connexions, le changement initial de mot de passe, la double authentification, le cumul des départements, les pièces et signatures sur téléphone, l’accès au portail depuis deux comptes clients, puis le parcours jusqu’à l’encaissement et la clôture. Vérifier enfin la livraison des relances et la restauration des archives avec les pièces jointes.
+
 ## Contrôle du 12 décembre 2026 — migration `20261212185424`
 
 **Affectation hors département corrigée.** Sur la version `79a78b7`, un administrateur pouvait confier un dossier AFF à un membre Opérations SUP qui ne pouvait pas le consulter. La liste et la base vérifient maintenant le département du responsable lors de l’affectation. Les administrateurs actifs restent disponibles pour tous les départements.

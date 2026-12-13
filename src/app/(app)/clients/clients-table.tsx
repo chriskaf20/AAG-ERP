@@ -5,6 +5,8 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { SearchIcon } from "lucide-react"
 
+import { useListe } from "@/hooks/use-liste"
+import type { EtatListe } from "@/lib/listes"
 import { colonnes, DataTable } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -24,10 +26,9 @@ type ClientLigne = {
 
 const col = colonnes<ClientLigne>()
 
-export function ClientsTable({ clients }: { clients: ClientLigne[] }) {
+export function ClientsTable({ clients, liste }: { clients: ClientLigne[]; liste: EtatListe }) {
   const t = useTranslations("clientTypes")
-  const [recherche, setRecherche] = React.useState("")
-  const [type, setType] = React.useState("")
+  const { recherche, setRecherche, filtre, maj, serveur } = useListe(liste)
 
   const columns = React.useMemo(
     () =>
@@ -64,18 +65,6 @@ export function ClientsTable({ clients }: { clients: ClientLigne[] }) {
     [t]
   )
 
-  const filtres = React.useMemo(() => {
-    const q = recherche.trim().toLowerCase()
-    return clients.filter(
-      (c) =>
-        (!type || c.type === type) &&
-        (!q ||
-          [c.raison_sociale, c.rccm, c.nif, c.telephone, c.email]
-            .filter(Boolean)
-            .some((v) => v!.toLowerCase().includes(q)))
-    )
-  }, [clients, recherche, type])
-
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -92,8 +81,8 @@ export function ClientsTable({ clients }: { clients: ClientLigne[] }) {
         </div>
         <NativeSelect
           aria-label="Filtrer par type"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
+          value={filtre("type")}
+          onChange={(e) => maj({ type: e.target.value })}
           className="w-full sm:w-44"
         >
           <NativeSelectOption value="">Tous les types</NativeSelectOption>
@@ -101,7 +90,7 @@ export function ClientsTable({ clients }: { clients: ClientLigne[] }) {
           <NativeSelectOption value="particulier">{t("particulier")}</NativeSelectOption>
         </NativeSelect>
       </div>
-      <DataTable data={filtres} columns={columns} getRowId={(c) => c.id} vide="Aucun client." />
+      <DataTable serveur={serveur} data={clients} columns={columns} getRowId={(c) => c.id} vide={recherche || filtre("type") ? "Aucun client ne correspond aux critères." : "Aucun client."} />
     </div>
   )
 }

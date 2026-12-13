@@ -5,6 +5,8 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { SearchIcon } from "lucide-react"
 
+import { useListe } from "@/hooks/use-liste"
+import type { EtatListe } from "@/lib/listes"
 import { colonnes, DataTable } from "@/components/data-table"
 import { DevisBadge, FactureBadge } from "@/components/finance-badges"
 import { Badge } from "@/components/ui/badge"
@@ -32,10 +34,9 @@ export type LigneFinance = {
 
 const col = colonnes<LigneFinance>()
 
-export function ListeFinance({ genre, lignes }: { genre: "devis" | "factures"; lignes: LigneFinance[] }) {
+export function ListeFinance({ genre, lignes, liste }: { genre: "devis" | "factures"; lignes: LigneFinance[]; liste: EtatListe }) {
   const t = useTranslations()
-  const [recherche, setRecherche] = React.useState("")
-  const [statut, setStatut] = React.useState("")
+  const { recherche, setRecherche, filtre, maj, serveur } = useListe(liste)
   const statuts = genre === "devis" ? Object.keys(t.raw("devisStatuts")) : Object.keys(t.raw("factureStatuts"))
 
   const columns = React.useMemo(
@@ -106,15 +107,6 @@ export function ListeFinance({ genre, lignes }: { genre: "devis" | "factures"; l
     [genre, t]
   )
 
-  const filtres = React.useMemo(() => {
-    const q = recherche.trim().toLowerCase()
-    return lignes.filter(
-      (l) =>
-        (!statut || l.statut === statut) &&
-        (!q || [l.numero, l.client, l.dossier].some((v) => v.toLowerCase().includes(q)))
-    )
-  }, [lignes, recherche, statut])
-
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -123,16 +115,16 @@ export function ListeFinance({ genre, lignes }: { genre: "devis" | "factures"; l
           <Input type="search" placeholder="Numéro, client, dossier…" aria-label="Rechercher" className="pl-8"
             value={recherche} onChange={(e) => setRecherche(e.target.value)} />
         </div>
-        <NativeSelect aria-label="Filtrer par statut" value={statut} onChange={(e) => setStatut(e.target.value)} className="w-full sm:w-52">
+        <NativeSelect aria-label="Filtrer par statut" value={filtre("statut")} onChange={(e) => maj({ statut: e.target.value })} className="w-full sm:w-52">
           <NativeSelectOption value="">Tous les statuts</NativeSelectOption>
-          {statuts.map((s) => (
+          {statuts.filter((s) => s !== "remplace").map((s) => (
             <NativeSelectOption key={s} value={s}>
               {t(`${genre === "devis" ? "devisStatuts" : "factureStatuts"}.${s}`)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
       </div>
-      <DataTable data={filtres} columns={columns} getRowId={(l) => l.id} vide={genre === "devis" ? "Aucun devis." : "Aucune facture."} />
+      <DataTable serveur={serveur} data={lignes} columns={columns} getRowId={(l) => l.id} vide={genre === "devis" ? "Aucun devis." : "Aucune facture."} />
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/site-header"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { dateFacturation, trancheImpaye, TRANCHES_IMPAYES } from "@/lib/anciennete-factures"
+import { toutesLesLignes } from "@/lib/pagination"
 import { exiger } from "@/lib/contexte"
 import { formatDate, formatMontant } from "@/lib/format"
 
@@ -17,31 +18,34 @@ export const metadata: Metadata = { title: "Finance" }
 export default async function TableauDeBordFinance() {
   const { supabase, organisation } = await exiger("factures.write")
 
-  const [{ data: factures }, { data: devisSignes }] = await Promise.all([
-    supabase
+  const [resultatFactures, resultatDevis] = await Promise.all([
+    toutesLesLignes((de, a) => supabase
       .from("factures")
       .select("id, numero, type, statut, devise, taux_cdf, total_ttc, solde_du, echeance, normalisee_le, devis_id, dossier_id, dossiers(numero, clients(raison_sociale))")
-      .eq("organization_id", organisation.id),
-    supabase
+      .eq("organization_id", organisation.id).order("id").range(de, a)),
+    toutesLesLignes((de, a) => supabase
       .from("devis")
       .select("id, numero, version, acompte_pct, total_ttc, devise, dossier_id, dossiers(numero, statut, clients(raison_sociale))")
       .eq("organization_id", organisation.id)
-      .eq("statut", "signe"),
+      .eq("statut", "signe").order("id").range(de, a)),
   ])
 
-  const fs = (factures ?? []).map((f) => ({ ...f, solde_du: f.solde_du ?? 0 }))
+  if (resultatFactures.error || resultatDevis.error) {
+    throw new Error("Impossible de calculer les soldes", { cause: resultatFactures.error ?? resultatDevis.error })
+  }
+  const devisSignes = resultatDevis.data
+  const fs = resultatFactures.data.map((f) => ({ ...f, solde_du: f.solde_du ?? 0 }))
   const enUsd = (m: number, devise: string, taux: number) => (devise === "CDF" ? m / taux : m)
   const ouvertes = fs.filter((f) => !["brouillon", "payee", "annulee"].includes(f.statut) && f.solde_du > 0)
 
   const acomptes = ouvertes.filter((f) => f.type === "acompte")
   const brouillons = fs.filter((f) => f.statut === "brouillon")
-  const sansAcompte = (devisSignes ?? []).filter(
-    (d) => (d.acompte_pct ?? 0) > 0 && !fs.some((f) => f.devis_id === d.id && f.type === "acompte" && f.statut !== "annulee")
-  )
-  const soldesAEmettre = (devisSignes ?? []).filter(
-    (d) =>
-      d.dossiers?.statut === "receptionne_a_facturer" &&
-      !fs.some((f) => f.devis_id === d.id && f.type === "solde" && f.statut !== "annulee")
+  const actifs = fs.filter((f) => f.statut !== "annulee")
+  const devisAvecAcompte = new Set(actifs.filter((f) => f.type === "acompte").map((f) => f.devis_id))
+  const devisAvecSolde = new Set(actifs.filter((f) => f.type === "solde").map((f) => f.devis_id))
+  const sansAcompte = devisSignes.filter((d) => (d.acompte_pct ?? 0) > 0 && !devisAvecAcompte.has(d.id))
+  const soldesAEmettre = devisSignes.filter((d) =>
+    d.dossiers?.statut === "receptionne_a_facturer" && !devisAvecSolde.has(d.id)
   )
   const aNormaliser = fs.filter((f) => f.statut !== "brouillon" && f.statut !== "annulee" && !f.normalisee_le)
 
@@ -60,7 +64,7 @@ export default async function TableauDeBordFinance() {
 
   return (
     <>
-      <SiteHeader titre="Finance" sousTitre="Tableau de bord DAF — montants en équivalent USD" />
+      <SiteHeader titre="Finance" sousTitre="Montants en équivalent USD" />
       <PageBody>
         <SectionCards
           cartes={[
@@ -76,6 +80,7 @@ export default async function TableauDeBordFinance() {
               valeur: brouillons.length + sansAcompte.length + soldesAEmettre.length,
               detail: `${brouillons.length} brouillon(s), ${sansAcompte.length} acompte(s), ${soldesAEmettre.length} solde(s)`,
               icone: <FileClockIcon className="size-5" />,
+              href: "#emission",
             },
             {
               libelle: "Impayés échus",
@@ -125,7 +130,7 @@ export default async function TableauDeBordFinance() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Factures à émettre</CardTitle>
+              <CardTitle id="emission" className="scroll-mt-24">Factures à émettre</CardTitle>
               <CardDescription>Devis signés sans facture, brouillons en attente</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col divide-y text-sm">

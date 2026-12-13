@@ -2,41 +2,31 @@ import type { Metadata } from "next"
 
 import { PageBody, Section } from "@/components/page-body"
 import { SiteHeader } from "@/components/site-header"
+import { chargerPage, criteresListe, parametre } from "@/lib/listes"
 import { exiger } from "@/lib/contexte"
 import { ListeFinance } from "../finance/liste-finance"
 
 export const metadata: Metadata = { title: "Devis" }
 
-export default async function PageDevis() {
+export default async function PageDevis({ searchParams }: PageProps<"/devis">) {
   const { supabase, organisation } = await exiger("devis.read")
-  const { data } = await supabase
-    .from("devis")
-    .select("id, numero, version, statut, total_ttc, devise, date_devis, date_validite, dossier_id, dossiers(numero, clients(raison_sociale))")
-    .eq("organization_id", organisation.id)
-    .neq("statut", "remplace")
-    .order("created_at", { ascending: false })
-
-  const lignes = (data ?? []).map((d) => ({
-    id: d.id,
-    lien: `/pdf/devis/${d.id}`,
-    numero: `${d.numero} v${d.version}`,
-    statut: d.statut as string,
-    dossier_id: d.dossier_id,
-    dossier: d.dossiers?.numero ?? "—",
-    client: d.dossiers?.clients?.raison_sociale ?? "—",
-    date: d.date_devis,
-    echeance: d.date_validite,
-    montant: d.total_ttc,
-    reste: null,
-    devise: d.devise,
-  }))
+  const params = await searchParams
+  const criteres = criteresListe(params, ["numero", "statut", "client", "date", "echeance", "montant"])
+  const { lignes, liste } = await chargerPage(criteres, (de, a) =>
+    supabase.rpc("liste_devis", {
+      p_org: organisation.id, p_q: criteres.q, p_statut: parametre(params, "statut"),
+    }, { count: "exact" })
+      .order(criteres.tri, { ascending: !criteres.desc })
+      .order("id")
+      .range(de, a)
+  )
 
   return (
     <>
-      <SiteHeader titre="Devis" sousTitre={`${lignes.length} devis`} />
+      <SiteHeader titre="Devis" sousTitre={`${liste.total} devis`} />
       <PageBody>
         <Section>
-          <ListeFinance genre="devis" lignes={lignes} />
+          <ListeFinance genre="devis" lignes={lignes.map((l) => ({ ...l, lien: "/pdf/devis/" + l.id }))} liste={liste} />
         </Section>
       </PageBody>
     </>
