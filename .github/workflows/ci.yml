@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    name: Application · types, lint, tests, build, E2E publics
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valeurs factices : ce job n'appelle aucune base.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle-publique-factice
+      SUPABASE_SERVICE_ROLE_KEY: cle-service-factice
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rapport-playwright-application
+          path: playwright-report/
+          retention-days: 7
+
+  base:
+    name: Base · migrations, pgTAP, E2E connectés
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # Base jetable : toutes les migrations du dépôt, puis seed.sql et seed_permissions.sql (config.toml).
+      - name: Démarrer Supabase en local
+        run: supabase start
+      - name: Tests pgTAP (supabase/tests)
+        run: supabase test db
+      - name: Exposer l'URL et les clés de la pile locale
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: E2E connectés (jeu de démo local)
+        run: npm run test:e2e -- connecte --project=bureau
+        env:
+          E2E_CONNECTE: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rapport-playwright-base
+          path: playwright-report/
+          retention-days: 7
