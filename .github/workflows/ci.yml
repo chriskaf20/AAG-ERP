@@ -1,9 +1,8 @@
 name: CI
 
+# Chaque push, sur toute branche : une pull request affiche les résultats de son dernier commit.
 on:
   push:
-    branches: [main, develop]
-  pull_request:
   workflow_dispatch:
 
 concurrency:

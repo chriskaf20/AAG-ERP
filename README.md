@@ -22,7 +22,7 @@ npm run dev                  # http://localhost:3000
 | `npm run build` puis `npm run test:e2e` | Parcours Playwright sur le build de production, bureau et mobile |
 | `supabase start` puis `supabase test db` | Migrations sur une base jetable et tests pgTAP (`supabase/tests`), Docker requis |
 
-La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance tout à chaque push sur `main` ou `develop` et à chaque pull request.
+La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance tout à chaque push, sur toute branche.
 Les tests de base et les parcours connectés tournent sur une pile Supabase locale chargée avec le jeu de démo (`supabase/seed*.sql`), jamais sur la base principale.
 
 ## Base de données
