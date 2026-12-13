@@ -180,5 +180,10 @@
     "j7": "J+7",
     "j15": "J+15",
     "j30": "J+30"
+  },
+  "introuvable": {
+    "titre": "Page introuvable (404)",
+    "message": "Cette page n’existe pas ou n’est plus accessible. Vérifiez le lien ou revenez à l’accueil.",
+    "retour": "Retour à l’accueil"
   }
 }
