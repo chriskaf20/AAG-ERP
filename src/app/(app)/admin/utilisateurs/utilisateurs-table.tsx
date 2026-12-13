@@ -1,5 +1,6 @@
 "use client"
 
+import { AccesTemporaire } from "./acces-temporaire"
 import * as React from "react"
 import { toast } from "sonner"
 import { KeyRoundIcon, PencilIcon, SearchIcon, Trash2Icon, UserCheckIcon, UserXIcon } from "lucide-react"
@@ -181,16 +182,18 @@ function EditionProfil({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
 
 function EditionMotDePasse({ u, onFini }: { u: Utilisateur; onFini: () => void }) {
   const [etat, soumettre, attente] = useFormAction(modifierMotDePasse.bind(null, u.id))
-  React.useEffect(() => {
-    if (etat?.ok) { toast.success(etat.message); onFini() }
-  }, [etat, onFini])
+  if (etat?.ok && etat.secretTemporaire) {
+    return <>
+      <DialogHeader><DialogTitle>Accès de {u.nom}</DialogTitle></DialogHeader>
+      <AccesTemporaire secret={etat.secretTemporaire} />
+      <DialogFooter><Button onClick={onFini}>Terminer</Button></DialogFooter>
+    </>
+  }
   return (
     <form onSubmit={soumettre}>
       <DialogHeader><DialogTitle>Mot de passe de {u.nom}</DialogTitle></DialogHeader>
       <Field className="my-4">
-        <FieldLabel htmlFor="p-secret">Nouveau mot de passe temporaire</FieldLabel>
-        <Input id="p-secret" name="password" type="password" autoComplete="new-password" minLength={12} required />
-        <p className="text-sm text-muted-foreground">12 caractères minimum. Le titulaire choisira son mot de passe à la prochaine connexion.</p>
+        <p className="text-sm text-muted-foreground">Le nouveau mot de passe sera affiché une seule fois. Le titulaire devra le changer dès sa prochaine connexion.</p>
         <FieldError>{etat?.erreurs?.password?.[0] ?? (!etat?.ok && etat?.message)}</FieldError>
       </Field>
       <DialogFooter>
@@ -199,7 +202,7 @@ function EditionMotDePasse({ u, onFini }: { u: Utilisateur; onFini: () => void }
           const r = await forcerReinitialisation(u.id)
           if (r?.ok) { toast.success(r.message); onFini() } else toast.error(r?.message)
         }}>Envoyer un lien par email</Button>
-        <Button type="submit" disabled={attente}>Enregistrer le mot de passe</Button>
+        <Button type="submit" disabled={attente}>Générer un mot de passe</Button>
       </DialogFooter>
     </form>
   )

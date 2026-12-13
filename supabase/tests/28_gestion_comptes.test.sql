@@ -75,7 +75,7 @@ reset role;
 update auth.users set banned_until=now()+interval '1 year',raw_app_meta_data=pg_temp.marqueur() where id=pg_temp.m(11);
 set local role authenticated;
 select pg_temp.session(11);
-select ok(public.compte_desactive() and not public.has_permission(pg_temp.org(),'missions.report'),'permissions coupées pour la session existante');
+select ok(public.compte_desactive() and not atlas_regles.has_permission(pg_temp.org(),'missions.report'),'permissions coupées pour la session existante');
 select is((select count(*) from public.user_roles),0::bigint,'visibilité des données coupée pour la session existante');
 select pg_temp.session(1);
 select pg_temp.reserver('reactiver');
@@ -84,14 +84,14 @@ update auth.users set banned_until=null,raw_app_meta_data=pg_temp.marqueur() whe
 select ok((select desactive_le is null from public.profiles where id=pg_temp.m(11)),'réactivation confirmée');
 set local role authenticated;
 select pg_temp.session(11);
-select ok(not public.has_permission(pg_temp.org(),'missions.report'),'la réactivation ne rouvre pas une ancienne session');
+select ok(not atlas_regles.has_permission(pg_temp.org(),'missions.report'),'la réactivation ne rouvre pas une ancienne session');
 reset role;
 insert into auth.sessions(id,user_id,created_at,updated_at)
   select pg_temp.m(112),user_id,avant+interval '1 microsecond',avant+interval '1 microsecond'
   from atlas_prive.connexions_invalidees where user_id=pg_temp.m(11);
 set local role authenticated;
 select set_config('request.jwt.claims',(auth.jwt()||jsonb_build_object('session_id',pg_temp.m(112)))::text,true);
-select ok(public.has_permission(pg_temp.org(),'missions.report'),'rôle restauré avec une nouvelle connexion');
+select ok(atlas_regles.has_permission(pg_temp.org(),'missions.report'),'rôle restauré avec une nouvelle connexion');
 select pg_temp.session(1);
 select lives_ok($$update public.user_roles set role='client', department_id=null where organization_id=pg_temp.org() and user_id=pg_temp.m(11)$$,'remplacement du seul rôle sur place');
 select is((select role::text from public.user_roles where user_id=pg_temp.m(11)),'client','nouveau rôle enregistré');

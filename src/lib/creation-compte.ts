@@ -16,7 +16,7 @@ export async function creerCompteAvecMotDePasse(
     id, email: demande.p_email, password, email_confirm: true, user_metadata: { atlas_creation: true },
   })
   if (error || data.user?.id !== id) {
-    if (error?.code === "weak_password") return { message: "Supabase a refusé le mot de passe initial configuré sur le serveur." }
+    if (error?.code === "weak_password") return { message: "Supabase a refusé le mot de passe généré. Réessayez." }
     if (error?.code === "email_exists" || error?.code === "user_already_exists") return { message: "Un compte existe déjà pour cette adresse." }
     return { message: "Création non confirmée. Vérifiez la liste des utilisateurs avant de réessayer." }
   }

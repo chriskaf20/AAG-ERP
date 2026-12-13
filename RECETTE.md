@@ -1,5 +1,36 @@
 # Recette finale de l’ERP Atlas
 
+## Sécurisation du 13 décembre 2026 après le diagnostic
+
+Les deux migrations `20261213064443` et `20261213064501` ont été appliquées. L’état initial figure dans [le diagnostic](./DIAGNOSTIC-SECURITE-2026-12-13.md). Les observations antérieures sur les 102 avertissements et l’absence de copie locale sont historiques.
+
+| Point | Vérification |
+|---|---|
+| Comptes | Secret aléatoire distinct pour une création ou une réinitialisation depuis Utilisateurs, affiché à l’administrateur après confirmation. L’ancien secret commun ne sert plus à créer de compte. Aucun remplacement automatique sur les comptes existants. |
+| Droits | Retrait de 12 droits directs. Les 34 règles internes sont dans `atlas_regles`. Les 56 traitements privilégiés sont dans `atlas_prive` et les écrans les appellent via des fonctions publiques avec les droits de la session. Aucun de ces deux schémas privés ne doit être exposé dans les paramètres de l’API. |
+| Supabase | Les métadonnées confirment les 56 signatures et 34 règles. Aucune fonction Atlas privilégiée du schéma public n’est exécutable par les rôles web anonyme ou connecté. Il reste un avertissement pour les mots de passe compromis et huit informations sur les tables privées sans politique directe. |
+| Tests | 35 tests unitaires et 34 suites SQL isolées réussis. Les essais incluent les 31 combinaisons de rôles, les droits inter-départements, les anciens accès bloqués, les interfaces SQL, les erreurs de déchiffrement et des pièces fictives. Compilation et ESLint réussis. |
+| Restauration | Export hebdomadaire du 13 décembre relu localement, puis import en mémoire dans 58 tables de transit typées. Les 1 115 lignes ont été comptées et 151 relations simples entre tables publiques vérifiées. L’inventaire réel ne contenait aucune pièce. Aucun essai sur la base principale. |
+
+Les tests SQL utilisent PGlite et des identités simulées. La remise en service complète d’Auth et Storage, les connexions réelles des cinq rôles, la 2FA sur appareil, la remise des courriels et le parcours complet d’un dossier dans une copie Supabase isolée restent à valider.
+
+### Export local chiffré sous Windows
+
+L’outil reprend l’archive hebdomadaire sélectionnée et télécharge les objets qu’elle inventorie. La date est celle de l’archive. Les pièces sont lues dans leur version disponible au moment de l’export. Une pièce manquante ou de taille différente empêche la validation. Le fichier final n’est publié localement qu’après relecture. Un fichier `.partiel` est incomplet.
+
+Depuis la racine du projet sous le même profil Windows, utiliser les commandes suivantes en adaptant la date et le chemin. Seul l’export contacte Supabase.
+
+```powershell
+& .\node_modules\.bin\tsx.cmd outils/sauvegarde-atlas.ts exporter 2026-12-13
+$dossierAtlas = Join-Path $env:LOCALAPPDATA 'AtlasAfricaGroup\Sauvegardes'
+$archiveAtlas = Get-ChildItem -LiteralPath $dossierAtlas -Filter '*.atlas' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+& .\node_modules\.bin\tsx.cmd outils/sauvegarde-atlas.ts verifier $archiveAtlas.FullName
+```
+
+Le mode `extraire` accepte ensuite le fichier et un nouveau dossier de destination. Il écrit en clair `donnees.json.gz` et les pièces numérotées selon leur position dans `storage.inventaire`, à partir de zéro. L’utiliser uniquement dans un environnement de restauration protégé.
+
+La clé AES-256-GCM est protégée avec DPAPI pour le profil Windows courant. La perte de ce profil peut rendre l’export illisible. Il s’agit d’une copie locale à la demande. Aucun transfert externe ni automatisation sur ce poste. L’export n’inclut pas les secrets Auth, les tables privées ou le schéma SQL. Garder les migrations avec le code. Prévoir une procédure de récupération indépendante du poste avant de compter sur cette copie pour une reprise après sinistre.
+
 ## Contrôle du 13 décembre 2026
 
 Les migrations `20261213060102` et `20261213060422` ont été appliquées au projet Atlas. Aucun jeu de test ni compte fictif n’a été ajouté sur la base principale. Les observations du 12 décembre sur la pagination et les droits des déclencheurs sont désormais historiques.

@@ -20,6 +20,10 @@
 # production
 /build
 
+# Exports Atlas (hors dépôt)
+*.atlas
+*.atlas.partiel
+
 # misc
 .DS_Store
 *.pem

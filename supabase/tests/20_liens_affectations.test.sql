@@ -151,7 +151,7 @@ select is((select count(*)::int from public.clients where id = 'c0000000-0000-40
           'Opérations : fiche du client de son département');
 select is((select count(*)::int from public.devis) + (select count(*)::int from public.factures), 0,
           'agent : aucune donnée commerciale ou financière');
-select ok(public.mission_redaction('ab000000-0000-4000-8000-000000000201'),
+select ok(atlas_regles.mission_redaction('ab000000-0000-4000-8000-000000000201'),
           'agent : peut rédiger le rapport de sa mission');
 
 reset role;

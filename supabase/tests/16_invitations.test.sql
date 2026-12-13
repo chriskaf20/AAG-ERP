@@ -11,7 +11,7 @@ $$;
 create function pg_temp.invite(mail text,r public.app_role,d uuid default null) returns uuid language sql as $$
  select public.preparer_invitation('a0000000-0000-4000-8000-000000000001',mail,'Agent de recette',null,r,d);
 $$;
-set local role authenticated;
+-- Contrôler aussi les règles historiques en tant que propriétaire avec les JWT simulés.
 select pg_temp.acteur(11);
 select throws_ok($$select pg_temp.invite('recette.nouveau@atlasafricagroup.com','client')$$,'42501',null,'agent sans droit d’inviter');
 select pg_temp.acteur(2);

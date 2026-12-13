@@ -1,5 +1,6 @@
 "use client"
 
+import { AccesTemporaire } from "./acces-temporaire"
 import * as React from "react"
 import { useFormAction } from "@/hooks/use-form-action"
 import { useTranslations } from "next-intl"
@@ -52,6 +53,7 @@ export function NouvelUtilisateur({
                 <DialogTitle>Utilisateur ajouté</DialogTitle>
                 <DialogDescription>{etat.message}</DialogDescription>
               </DialogHeader>
+              {etat.secretTemporaire && <AccesTemporaire secret={etat.secretTemporaire} />}
               <DialogFooter><Button onClick={() => window.location.reload()}>Terminer</Button></DialogFooter>
             </>
           ) : (
@@ -59,7 +61,7 @@ export function NouvelUtilisateur({
               <DialogHeader>
                 <DialogTitle>Ajouter un utilisateur</DialogTitle>
                 <DialogDescription>
-                  Le titulaire devra remplacer le mot de passe initial Atlas à sa première connexion.
+                  Un mot de passe unique sera affiché après la création. Le titulaire devra le remplacer dès sa première connexion.
                 </DialogDescription>
               </DialogHeader>
               <FieldGroup className="py-4">

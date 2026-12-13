@@ -26,12 +26,12 @@ $$;
 -- has_permission et union
 -- ---------------------------------------------------------------------------
 select pg_temp.en('10000000-0000-4000-8000-000000000001');
-select ok(public.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'Administrateur : gestion des comptes');
+select ok(atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'Administrateur : gestion des comptes');
 select pg_temp.en('10000000-0000-4000-8000-000000000014');
-select ok(public.has_permission('a0000000-0000-4000-8000-000000000001','paiements.write') and public.has_permission('a0000000-0000-4000-8000-000000000001','devis.validate'),'Direction + Finance et RH : droits cumulés');
-select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'administration des comptes isolée');
+select ok(atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','paiements.write') and atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','devis.validate'),'Direction + Finance et RH : droits cumulés');
+select ok(not atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'administration des comptes isolée');
 select pg_temp.en('10000000-0000-4000-8000-000000000013');
-select ok(public.has_role('a0000000-0000-4000-8000-000000000001',array['client']::public.app_role[]) and public.has_permission('a0000000-0000-4000-8000-000000000001','devis.write'),'Client + Opérations : cumul effectif');
+select ok(atlas_regles.has_role('a0000000-0000-4000-8000-000000000001',array['client']::public.app_role[]) and atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','devis.write'),'Client + Opérations : cumul effectif');
 -- DAF : lecture de tous les dossiers, pas de création
 -- ---------------------------------------------------------------------------
 select pg_temp.en('10000000-0000-4000-8000-000000000006');

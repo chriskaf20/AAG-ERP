@@ -51,7 +51,7 @@ insert into public.rapport_photos(organization_id, rapport_id, chemin) values
    'a0000000-0000-4000-8000-000000000001/f0000000-0000-4000-8000-000000000001/ac000000-0000-4000-8000-000000000031/photo.jpg');
 
 select pg_temp.en(9);
-select ok(public.dossier_perm('f0000000-0000-4000-8000-000000000001'), 'acheteur : le dossier de son département reste lisible');
+select ok(atlas_regles.dossier_perm('f0000000-0000-4000-8000-000000000001'), 'acheteur : le dossier de son département reste lisible');
 select pg_temp.en(6);
 select is(public.mission_detail('ab000000-0000-4000-8000-000000000031'), null::jsonb,
   'Finance et RH : fiche de mission hors périmètre');
@@ -61,7 +61,7 @@ select is((select count(*) from public.rapports_intervention where id = 'ac00000
   'Finance et RH : lecture directe du rapport refusée');
 select is((select count(*) from public.rapport_photos where rapport_id = 'ac000000-0000-4000-8000-000000000031'), 0::bigint,
   'Finance et RH : métadonnées photo masquées');
-select ok(not public.storage_terrain_acces(
+select ok(not atlas_regles.storage_terrain_acces(
   'a0000000-0000-4000-8000-000000000001/f0000000-0000-4000-8000-000000000001/ac000000-0000-4000-8000-000000000031/photo.jpg',
   false), 'Finance et RH : lecture Storage refusée');
 select pg_temp.en(9);
@@ -120,7 +120,7 @@ select is((select count(*) from public.audit_log where table_name in ('missions'
 select ok(not exists(select 1 from public.audit_log where table_name='dossiers'),'Finance et RH : journal des dossiers réservé');
 
 select pg_temp.en(12);
-select ok(public.has_role('a0000000-0000-4000-8000-000000000002', array['gerant']::public.app_role[]),
+select ok(atlas_regles.has_role('a0000000-0000-4000-8000-000000000002', array['gerant']::public.app_role[]),
   'le compte étranger est bien gérant de l’autre organisation');
 select is(public.mission_detail('ab000000-0000-4000-8000-000000000031'), null::jsonb,
   'gérant étranger : RPC de lecture isolée');

@@ -1,5 +1,6 @@
 export type EtatAction = {
   ok?: boolean
+  secretTemporaire?: string
   message?: string
   erreurs?: Record<string, string[] | undefined>
 } | null

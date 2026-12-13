@@ -4224,15 +4224,6 @@ export type Database = {
           nom: string
         }[]
       }
-      aal_suffisant: { Args: never; Returns: boolean }
-      achat_autorise: {
-        Args: {
-          p_departement: string
-          p_org: string
-          p_perm: Database["public"]["Enums"]["app_permission"]
-        }
-        Returns: boolean
-      }
       actualiser_facture_solde: {
         Args: { p_facture: string }
         Returns: {
@@ -4294,17 +4285,13 @@ export type Database = {
       }
       avoirs_correction: { Args: { p_facture: string }; Returns: number }
       calcul_taxes: { Args: { p_ht: number; p_taxes: Json }; Returns: number }
-      can_edit_dossier: { Args: { p_dossier: string }; Returns: boolean }
       clients_ouvrables: {
         Args: { p_org: string }
         Returns: Database["public"]["Tables"]["clients"]["Row"][]
         SetofOptions: { from: "*"; to: "clients"; isOneToOne: false; isSetofReturn: true }
       }
       client_modifiable: { Args: { p_client: string }; Returns: boolean }
-      can_see_client: { Args: { p_client: string }; Returns: boolean }
-      can_see_dossier: { Args: { p_dossier: string }; Returns: boolean }
       can_see_finance: { Args: { p_dossier: string }; Returns: boolean }
-      can_write_clients: { Args: { p_org: string }; Returns: boolean }
       change_dossier_status: {
         Args: {
           p_dossier_id: string
@@ -4375,7 +4362,6 @@ export type Database = {
         Returns: string
       }
       contexte_utilisateur: { Args: { p_org: string }; Returns: Json }
-      contrat_dossier: { Args: { p_contrat: string }; Returns: string }
       creer_facture_depuis_devis: {
         Args: {
           p_devis: string
@@ -4406,7 +4392,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      devis_dossier: { Args: { p_devis: string }; Returns: string }
       devis_reference: { Args: { p_dossier: string }; Returns: string }
       devis_reference_exige: {
         Args: { p_dossier: string }
@@ -4554,15 +4539,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      dossier_mission_membre: { Args: { p_dossier: string }; Returns: boolean }
-      dossier_perm: {
-        Args: {
-          p_dossier: string
-          p_perm?: Database["public"]["Enums"]["app_permission"]
-        }
-        Returns: boolean
-      }
-      dossier_visible_interne: { Args: { p_dossier: string }; Returns: boolean }
       dossiers_f03: {
         Args: { p_dossier?: string; p_org: string }
         Returns: {
@@ -4721,7 +4697,6 @@ export type Database = {
         }
       }
       est_gerant: { Args: never; Returns: boolean }
-      est_mon_employe: { Args: { p_employe: string }; Returns: boolean }
       etat_sauvegardes: {
         Args: never
         Returns: {
@@ -4730,7 +4705,6 @@ export type Database = {
           jours_sans_telechargement: number
         }[]
       }
-      facture_dossier: { Args: { p_facture: string }; Returns: string }
       facture_recalculer: {
         Args: { p_facture: string }
         Returns: {
@@ -4841,20 +4815,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      has_permission: {
-        Args: {
-          p_org: string
-          p_perm: Database["public"]["Enums"]["app_permission"]
-        }
-        Returns: boolean
-      }
-      has_role: {
-        Args: {
-          p_org: string
-          p_roles: Database["public"]["Enums"]["app_role"][]
-        }
-        Returns: boolean
-      }
       has_role_global: {
         Args: { p_role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
@@ -4869,8 +4829,6 @@ export type Database = {
         Returns: boolean
       }
       is_direction: { Args: { p_org: string }; Returns: boolean }
-      is_finance: { Args: { p_org: string }; Returns: boolean }
-      is_internal: { Args: { p_org: string }; Returns: boolean }
       journaliser_erreur: {
         Args: {
           p_chemin: string
@@ -4967,19 +4925,11 @@ export type Database = {
         }
       }
       mes_missions: { Args: { p_org: string }; Returns: Json }
-      mes_permissions: {
-        Args: { p_org: string }
-        Returns: Database["public"]["Enums"]["app_permission"][]
-      }
       mission_detail: { Args: { p_mission: string }; Returns: Json }
-      mission_gestion: { Args: { p_mission: string }; Returns: boolean }
-      mission_membre: { Args: { p_mission: string }; Returns: boolean }
-      mission_redaction: { Args: { p_mission: string }; Returns: boolean }
       mission_signature_autorisee: {
         Args: { p_mission: string }
         Returns: boolean
       }
-      mission_visible: { Args: { p_mission: string }; Returns: boolean }
       montant_restant_a_facturer: {
         Args: { p_dossier: string }
         Returns: number
@@ -5040,20 +4990,6 @@ export type Database = {
       }
       nouvelle_version_devis: { Args: { p_devis: string }; Returns: string }
       nouvelle_version_rapport: { Args: { p_rapport: string }; Returns: string }
-      peut_rediger_f03: {
-        Args: { p_dossier: string; p_org: string }
-        Returns: boolean
-      }
-      peut_sur: {
-        Args: {
-          p_dept: string
-          p_org: string
-          p_perm: Database["public"]["Enums"]["app_permission"]
-          p_responsable: string
-        }
-        Returns: boolean
-      }
-      peut_valider_f03: { Args: { p_org: string }; Returns: boolean }
       portail_comptes_gerant: {
         Args: { p_org: string }
         Returns: {
@@ -5091,10 +5027,6 @@ export type Database = {
           service: string
           statut: Database["public"]["Enums"]["dossier_statut"]
         }[]
-      }
-      portail_fichier_autorise: {
-        Args: { p_bucket: string; p_chemin: string }
-        Returns: boolean
       }
       portail_lier_compte: {
         Args: {
@@ -5162,15 +5094,12 @@ export type Database = {
         Args: { p: Database["public"]["Tables"]["pv_lancement"]["Row"] }
         Returns: boolean
       }
-      pv_reception_dossier: { Args: { p_pv: string }; Returns: string }
       pv_reception_fige: { Args: { p_pv: string }; Returns: boolean }
       pv_reception_verifier: {
         Args: { p: Database["public"]["Tables"]["pv_reception"]["Row"] }
         Returns: undefined
       }
       rapport_indicateurs: { Args: { p_org: string }; Returns: Json }
-      rapport_redaction: { Args: { p_rapport: string }; Returns: boolean }
-      rapport_visible: { Args: { p_rapport: string }; Returns: boolean }
       rattacher_archive_devis_existante: {
         Args: { p_devis: string }
         Returns: string
@@ -5283,10 +5212,6 @@ export type Database = {
       remplacer_bon_commande: {
         Args: { p_bon: string; p_motif: string; p_org: string }
         Returns: string
-      }
-      reserve_justificatif_depot: {
-        Args: { p_chemin: string }
-        Returns: boolean
       }
       role_a: {
         Args: {
@@ -5417,18 +5342,6 @@ export type Database = {
         }
         Returns: string
       }
-      storage_client_acces: {
-        Args: { p_ecriture: boolean; p_name: string }
-        Returns: boolean
-      }
-      storage_dossier_acces: {
-        Args: { p_ecriture: boolean; p_name: string }
-        Returns: boolean
-      }
-      storage_terrain_acces: {
-        Args: { p_ecriture: boolean; p_name: string }
-        Returns: boolean
-      }
       taches_quotidiennes: { Args: never; Returns: Json }
       telecharger_sauvegarde: { Args: { p_jour: string }; Returns: string }
       transition_bon_commande: {
@@ -5440,7 +5353,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      user_org_ids: { Args: never; Returns: string[] }
       valider_devis: {
         Args: { p_devis: string }
         Returns: {

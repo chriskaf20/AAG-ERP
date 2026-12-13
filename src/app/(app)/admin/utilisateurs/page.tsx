@@ -46,7 +46,7 @@ export default async function PageUtilisateurs() {
           <NouvelUtilisateur
             departements={ctx.departementsOrg}
             peutSuper={ctx.roles.includes("super_admin")}
-            serviceRoleOk={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.ATLAS_INITIAL_PASSWORD)}
+            serviceRoleOk={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)}
           />
         }
       />

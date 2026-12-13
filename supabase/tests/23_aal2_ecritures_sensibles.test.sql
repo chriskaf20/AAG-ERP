@@ -29,7 +29,7 @@ set local role authenticated;
 select pg_temp.en('10000000-0000-4000-8000-000000000006', 'aal1');
 select throws_ok($$select public.creer_facture_depuis_devis('dd000000-0000-4000-8000-0000000003a1', 'acompte')$$,
                  '42501', null, 'DAF aal1 : création de facture refusée');
-select ok(not public.aal_suffisant(), 'DAF aal1 : niveau insuffisant');
+select ok(not atlas_regles.aal_suffisant(), 'DAF aal1 : niveau insuffisant');
 
 -- DAF en aal2 : facture créée et émise
 select pg_temp.en('10000000-0000-4000-8000-000000000006', 'aal2');
@@ -71,12 +71,12 @@ select is(pg_temp.maj_org(), 1::bigint, 'gérant aal2 : paramètres enregistrés
 
 -- Rôle non concerné : pas de 2FA exigée
 select pg_temp.en('10000000-0000-4000-8000-000000000011', 'aal1');
-select ok(public.aal_suffisant(), 'associé aal1 : niveau suffisant (rôle non concerné)');
+select ok(atlas_regles.aal_suffisant(), 'associé aal1 : niveau suffisant (rôle non concerné)');
 
 -- Appel sans utilisateur (cron, serveur) : non concerné
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
-select ok(public.aal_suffisant(), 'appel serveur sans utilisateur : non concerné');
+select ok(atlas_regles.aal_suffisant(), 'appel serveur sans utilisateur : non concerné');
 
 select * from finish();
 rollback;

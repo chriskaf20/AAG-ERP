@@ -6,7 +6,8 @@ import { z } from "zod"
 import { messageErreur, type EtatAction } from "@/lib/actions"
 import { autoriser } from "@/lib/contexte"
 import { creerCompteAvecMotDePasse } from "@/lib/creation-compte"
-import { emailAtlas, gererCompte, motDePasseTemporaire, profilCompte } from "@/lib/gestion-compte"
+import { avecAccesTemporaire } from "@/lib/acces-temporaire"
+import { emailAtlas, gererCompte, profilCompte } from "@/lib/gestion-compte"
 import { aRoleDeGestion, ROLES, ROLES_DEPARTEMENT, type AppRole } from "@/lib/permissions"
 import { organisationSchema } from "@/lib/schemas"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -33,8 +34,6 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   })
   if (!parsed.success) return { erreurs: z.flattenError(parsed.error).fieldErrors }
   const u = parsed.data
-  const initial = motDePasseTemporaire.safeParse(process.env.ATLAS_INITIAL_PASSWORD)
-  if (!initial.success) return { message: "Le mot de passe initial doit être configuré sur le serveur." }
   const roles = u.roles
   const besoinDepartement = roles.some((r) => ROLES_DEPARTEMENT.includes(r))
   if (besoinDepartement !== (u.department_id.length > 0) ||
@@ -53,11 +52,11 @@ export async function creerUtilisateur(_: EtatCreation, fd: FormData): Promise<E
   }
 
   const email = u.email.toLowerCase()
-  const resultat = await creerCompteAvecMotDePasse(ctx.supabase, admin.auth.admin, {
+  const resultat = await avecAccesTemporaire((secret) => creerCompteAvecMotDePasse(ctx.supabase, admin.auth.admin, {
     p_org: ctx.organisation.id, p_email: email, p_nom: u.nom_complet, p_roles: roles,
     p_departements: u.department_id,
-  }, initial.data)
-  if (!resultat.ok) return resultat
+  }, secret))
+  if (!resultat?.ok) return resultat
 
   revalidatePath("/admin/utilisateurs")
   revalidatePath("/admin/roles")
@@ -83,10 +82,8 @@ export async function modifierProfil(userId: string, _: EtatAction, fd: FormData
   return appliquerModification(userId, { operation: "profil", profil: profil.data })
 }
 
-export async function modifierMotDePasse(userId: string, _: EtatAction, fd: FormData): Promise<EtatAction> {
-  const password = motDePasseTemporaire.safeParse(fd.get("password"))
-  if (!password.success) return { erreurs: { password: password.error.issues.map((i) => i.message) } }
-  return appliquerModification(userId, { operation: "mot_de_passe", password: password.data })
+export async function modifierMotDePasse(userId: string): Promise<EtatAction> {
+  return avecAccesTemporaire((password) => appliquerModification(userId, { operation: "mot_de_passe", password }))
 }
 
 export async function supprimerCompte(userId: string): Promise<EtatAction> {

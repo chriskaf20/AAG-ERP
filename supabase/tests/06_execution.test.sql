@@ -115,7 +115,7 @@ select pg_temp.en('10000000-0000-4000-8000-000000000011');
 -- Mission terrain : rapport et signature du client
 -- ---------------------------------------------------------------------------
 select is((select string_agg(titre, ',' order by titre) from public.missions
-             where id = 'ab000000-0000-4000-8000-000000000001' or not public.mission_membre(id)),
+             where id = 'ab000000-0000-4000-8000-000000000001' or not atlas_regles.mission_membre(id)),
           'Nettoyage du site,Étude préalable', 'Opérations : accès aux missions du département');
 select throws_ok($$insert into public.rapports_intervention (organization_id, mission_id, dossier_id, travaux)
                    values ('a0000000-0000-4000-8000-000000000001', 'ab000000-0000-4000-8000-000000000002',
@@ -129,10 +129,10 @@ select is((select statut::text from public.missions where id = 'ab000000-0000-40
           'en_cours', 'rapport commencé → mission en cours');
 select throws_ok($$select public.valider_rapport('ac000000-0000-4000-8000-000000000001')$$,
                  '42501', null, 'mission terrain : l''agent ne valide pas son rapport');
-select ok(public.storage_terrain_acces(
+select ok(atlas_regles.storage_terrain_acces(
   'a0000000-0000-4000-8000-000000000001/f0000000-0000-4000-8000-000000000001/ac000000-0000-4000-8000-000000000001/photo.jpg', true),
   'photo : l’agent peut déposer dans le chemin privé du rapport brouillon');
-select ok(not public.storage_terrain_acces(
+select ok(not atlas_regles.storage_terrain_acces(
   'a0000000-0000-4000-8000-000000000002/f0000000-0000-4000-8000-000000000001/ac000000-0000-4000-8000-000000000001/photo.jpg', true),
   'photo : chemin d’une autre organisation refusé');
 select lives_ok($$select public.signer_rapport('ac000000-0000-4000-8000-000000000001', 'Client Test',
@@ -146,7 +146,7 @@ select throws_ok($$insert into public.rapport_photos (organization_id, rapport_i
                    values ('a0000000-0000-4000-8000-000000000001', 'ac000000-0000-4000-8000-000000000001', 'x/y/z/p.jpg')$$,
                  '42501', null, 'rapport signé : photos non modifiables');
 
-select ok(not public.storage_terrain_acces(
+select ok(not atlas_regles.storage_terrain_acces(
   'a0000000-0000-4000-8000-000000000001/f0000000-0000-4000-8000-000000000001/ac000000-0000-4000-8000-000000000001/photo.jpg', true),
   'photo : aucun dépôt après signature');
 

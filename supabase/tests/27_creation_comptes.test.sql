@@ -9,8 +9,8 @@ create function pg_temp.acteur(n int,aal text default 'aal2') returns void langu
  select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal',aal,
   'sub','10000000-0000-4000-8000-'||lpad(n::text,12,'0'))::text,true);
 $$;
-create function pg_temp.preparer(mail text,roles public.app_role[],dept uuid default null,fonctions public.fonction_organigramme[] default '{}')
-returns uuid language sql as $$select public.preparer_creation_compte(pg_temp.org(),mail,'Compte de test',roles,dept,fonctions)$$;
+create function pg_temp.preparer(mail text,roles public.app_role[],dept uuid default null)
+returns uuid language sql as $$select public.preparer_compte_atlas(pg_temp.org(),mail,'Compte de test',roles,array_remove(array[dept],null))$$;
 create function pg_temp.id(c text) returns uuid language sql as $$select id from _creation where cle=c$$;
 
 set local role authenticated;
@@ -24,11 +24,11 @@ select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{clien
 select pg_temp.acteur(16);
 select throws_ok($$select pg_temp.preparer('manuel@example.com','{client}')$$,'23514',null,'domaine interne requis');
 select throws_ok($$select pg_temp.preparer('manuel@example.com','{client,gerant}')$$,'23514',null,'le domaine reste obligatoire avec deux rôles');
-select throws_ok($$select pg_temp.preparer('manuel@example.com','{client}',null,'{chauffeur}')$$,'23514',null,'client sans fonctions internes');
+select throws_ok($$select pg_temp.preparer('client@atlasafricagroup.com','{client}','d0000000-0000-4000-8000-00000000000b')$$,'23514',null,'un compte client seul ne reçoit pas de département interne');
 select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{responsable_departement}')$$,'23514',null,'département requis même pour un rôle supplémentaire');
 select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{responsable_departement}','d0000000-0000-4000-8000-000000009999')$$,'23514',null,'département hors périmètre refusé');
 insert into _creation values ('agent',pg_temp.preparer('Manuel@atlasafricagroup.com','{client,responsable_departement}',
-  'd0000000-0000-4000-8000-00000000000b','{}'));
+  'd0000000-0000-4000-8000-00000000000b'));
 insert into _creation values ('client',pg_temp.preparer('recette.client-manuel@atlasafricagroup.com','{client}'));
 reset role;
 select set_config('request.jwt.claims','{}',true);
@@ -50,16 +50,16 @@ set local role authenticated;
 select pg_temp.acteur(16);
 select throws_ok($$select pg_temp.preparer('manuel@atlasafricagroup.com','{client}')$$,'23505',null,'le rejeu ne remplace pas un compte existant');
 select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',pg_temp.id('agent'),'aal','aal1')::text,true);
-select ok(public.compte_restreint() and cardinality(public.mes_permissions(pg_temp.org()))=0,'première connexion restreinte');
+select ok(public.compte_restreint() and cardinality(atlas_regles.mes_permissions(pg_temp.org()))=0,'première connexion restreinte');
 select is((select count(*) from public.organizations),0::bigint,'aucune organisation lisible avant rotation');
-select ok(not public.is_internal(pg_temp.org()),'les lectures internes restent fermées avant rotation');
+select ok(not atlas_regles.is_internal(pg_temp.org()),'les lectures internes restent fermées avant rotation');
 select throws_ok($$select public.mot_de_passe_change()$$,'23514',null,'le compte reste restreint avant le remplacement réel');
 reset role;
 -- Supabase Auth écrit le nouveau vérificateur après avoir accepté le mot de passe personnel.
 update auth.users set encrypted_password='verificateur-personnel-fictif' where id=pg_temp.id('agent');
 set local role authenticated;
 select lives_ok($$select public.mot_de_passe_change()$$,'changement confirmé par le titulaire');
-select ok(not public.compte_restreint() and public.has_permission(pg_temp.org(),'missions.report'),'permissions du membre après changement');
+select ok(not public.compte_restreint() and atlas_regles.has_permission(pg_temp.org(),'missions.report'),'permissions du membre après changement');
 select lives_ok($$select public.mot_de_passe_change()$$,'confirmation idempotente');
 select * from finish();
 rollback;

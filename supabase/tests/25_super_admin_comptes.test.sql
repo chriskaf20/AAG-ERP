@@ -28,7 +28,7 @@ select is((select count(*)::int from public.role_permissions
 set local role authenticated;
 -- Mot de passe à changer : aucune permission effective, même en aal2
 select pg_temp.en('20000000-0000-4000-8000-0000000000a1');
-select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 0,
+select is(cardinality(atlas_regles.mes_permissions('a0000000-0000-4000-8000-000000000001')), 0,
           'mot de passe à changer : aucune permission');
 reset role;
 update auth.users set encrypted_password='verificateur-personnel-fictif' where id='20000000-0000-4000-8000-0000000000a1';
@@ -38,13 +38,13 @@ select ok(not (select doit_changer_mot_de_passe from public.profiles where id = 
 
 -- 2FA obligatoire pour toute action du super_admin
 select pg_temp.en('20000000-0000-4000-8000-0000000000a1', 'aal1');
-select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')), 0, 'super_admin aal1 : aucune permission');
-select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001', 'rh.personnel'), 'super_admin aal1 : pas d''accès RH');
+select is(cardinality(atlas_regles.mes_permissions('a0000000-0000-4000-8000-000000000001')), 0, 'super_admin aal1 : aucune permission');
+select ok(not atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001', 'rh.personnel'), 'super_admin aal1 : pas d''accès RH');
 select pg_temp.en('20000000-0000-4000-8000-0000000000a1');
-select is(cardinality(public.mes_permissions('a0000000-0000-4000-8000-000000000001')),
+select is(cardinality(atlas_regles.mes_permissions('a0000000-0000-4000-8000-000000000001')),
           cardinality(enum_range(null::public.app_permission)), 'super_admin aal2 : toutes les permissions');
-select ok(public.has_permission('a0000000-0000-4000-8000-000000000001', 'rh.personnel')
-          and public.has_permission('a0000000-0000-4000-8000-000000000001', 'normalisation.write'),
+select ok(atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001', 'rh.personnel')
+          and atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001', 'normalisation.write'),
           'super_admin aal2 : salaires et finance');
 
 -- Attribution réservée au super_admin, jamais sans super_admin
@@ -83,8 +83,8 @@ select lives_ok($$insert into public.user_roles (organization_id, user_id, role)
                    values ('a0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'client')$$, 'client cumulable avec un rôle interne');
 select ok(public.email_interne_valide('Chris@ATLASAFRICAGROUP.COM'), 'domaine vérifié sans tenir compte des majuscules');
 
--- Invitations : mêmes règles dès la demande
-set local role authenticated;
+-- Le propriétaire contrôle les règles historiques sur les réservations en attente.
+reset role;
 select pg_temp.en('10000000-0000-4000-8000-000000000002');
 select throws_ok($$select public.preparer_invitation('a0000000-0000-4000-8000-000000000001', 'nouveau.sa@atlasafricagroup.com',
                    'Nouveau SA', null, 'super_admin', null)$$, '42501', null, 'gérant : invitation super_admin refusée');
@@ -93,6 +93,7 @@ select throws_ok($$select public.preparer_invitation('a0000000-0000-4000-8000-00
                    'Agent externe', null, 'client', null)$$, '23514', null, 'invitation interne hors domaine refusée');
 
 -- Réinitialisation forcée par un administrateur
+set local role authenticated;
 select lives_ok($$select public.forcer_reinitialisation('10000000-0000-4000-8000-000000000004')$$, 'gérant : force la réinitialisation');
 select ok((select doit_changer_mot_de_passe from public.profiles where id = '10000000-0000-4000-8000-000000000004'),
           'réinitialisation : changement de mot de passe exigé');

@@ -31,11 +31,11 @@ select is((select count(*) from public.dossier_status_history),0::bigint,'Client
 select is((select count(*) from public.factures),0::bigint,'Client : aucune facture interne');
 select is((select count(*) from public.audit_log),0::bigint,'Client : journal fermé');
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000013","role":"authenticated","aal":"aal2"}', true);
-select ok(public.has_role('a0000000-0000-4000-8000-000000000001',array['client']::public.app_role[]),'le compte mixte conserve le portail');
+select ok(atlas_regles.has_role('a0000000-0000-4000-8000-000000000001',array['client']::public.app_role[]),'le compte mixte conserve le portail');
 select ok(exists(select from public.dossiers where department_id='d0000000-0000-4000-8000-00000000000b'),'le compte mixte lit son département');
 select is((select count(*) from public.dossiers where department_id<>'d0000000-0000-4000-8000-00000000000b'),0::bigint,'le rôle Client ne donne aucun autre département');
-select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'les rôles cumulés ne donnent pas les comptes');
-select ok(not public.has_permission('a0000000-0000-4000-8000-000000000001','paiements.write'),'les rôles cumulés ne donnent pas la finance');
+select ok(not atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','admin.users'),'les rôles cumulés ne donnent pas les comptes');
+select ok(not atlas_regles.has_permission('a0000000-0000-4000-8000-000000000001','paiements.write'),'les rôles cumulés ne donnent pas la finance');
 select is((select count(*) from public.clients where id='c7000000-0000-4000-8000-0000000000a1'),0::bigint,'le client du département AFF est hors périmètre SUP');
 
 -- Département, direction, client
