@@ -35,6 +35,7 @@ export default async function NouveauDossier() {
             demandeId={crypto.randomUUID()}
             clients={clients ?? []}
             departements={departementsAutorises}
+            tousDepartements={departements}
             responsables={membres}
             userId={ctx.userId}
             devise={organisation.devise}

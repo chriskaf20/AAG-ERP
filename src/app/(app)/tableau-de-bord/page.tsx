@@ -68,7 +68,7 @@ export default async function TableauDeBord() {
   const lit = aUne(p, ...LECTURE_DOSSIERS)
   type Cli = { raison_sociale: string } | null
   const acc = (brut ?? {}) as unknown as {
-    dossiers: { id: string; numero: string; statut: DossierStatut; service: string; date_reception: string; responsable_id: string | null; clients: Cli }[] | null
+    dossiers: { id: string; numero: string; statut: DossierStatut; service: string; date_reception: string; responsable_id: string | null; coresponsable: boolean; clients: Cli }[] | null
     verifs: { id: string; decision: "accepte" | "complement_requis" | "refuse"; dossiers: { id: string; numero: string; clients: Cli } }[] | null
     devis_a_valider: { id: string; numero: string; version: number; total_ttc_usd: number; dossier_id: string; dossiers: { numero: string; clients: Cli } }[] | null
     devis_a_envoyer: { id: string; numero: string; version: number; statut: string; depasse_seuil: boolean; total_ttc: number; devise: string; dossier_id: string; dossiers: { numero: string; clients: Cli } }[] | null
@@ -188,7 +188,7 @@ export default async function TableauDeBord() {
     reserves: "reception",
   }
   const mesDossiers = a(p, "dossiers.verify")
-    ? liste.filter((d) => d.responsable_id === ctx.userId && PROCHAINE_ACTION[d.statut])
+    ? liste.filter((d) => (d.responsable_id === ctx.userId || d.coresponsable) && PROCHAINE_ACTION[d.statut])
     : []
   const repartition = STATUTS.filter((s) => nb(s) > 0)
   const max = Math.max(1, ...repartition.map(nb))

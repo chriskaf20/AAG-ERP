@@ -18,6 +18,7 @@ import { membresOrganisation } from "@/lib/membres"
 import { aRoleDeGestion, LECTURE_DOSSIERS, transitionsManuelles, type DroitsDossier } from "@/lib/permissions"
 import { ActionsStatut } from "./actions-statut"
 import { Affectations } from "./affectations"
+import { ModifierEquipe } from "../responsables"
 import { VerificationF02 } from "./verification-f02"
 import { Contrats, PvLancement } from "./contrats-pv"
 import { chargerFinanceDossier } from "./finance-donnees"
@@ -58,6 +59,7 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
     { data: piecesClient },
     { data: historique },
     { data: affectations },
+    coresponsables,
     membres,
     partagesPortail,
   ] = await Promise.all([
@@ -79,11 +81,15 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
       .eq("dossier_id", id)
       .order("created_at", { ascending: false }),
     supabase.from("dossier_affectations").select("id, user_id").eq("dossier_id", id),
+    toutesLesLignes((de, a) => supabase.from("dossier_coresponsables").select("user_id")
+      .eq("organization_id", organisation.id).eq("dossier_id", id).order("user_id").range(de, a)),
     membresOrganisation(ctx),
     aRoleDeGestion(ctx.roles, "gerant") ? toutesLesLignes((de, a) => supabase.from("portail_partages").select("document_id")
       .eq("organization_id", organisation.id).eq("client_id", d.client_id).order("id").range(de, a)) : null,
   ])
   if (partagesPortail?.error) throw partagesPortail.error
+  if (coresponsables.error) throw coresponsables.error
+  const autres = coresponsables.data.map(c => c.user_id)
 
   const [execution, reception] = droits.suivi_read ? await Promise.all([
     Promise.all([
@@ -201,7 +207,8 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
                   <CardContent>
                     <dl className="divide-y">
                       {ligne("Département", d.departments ? `${d.departments.code} — ${d.departments.nom}` : null)}
-                      {ligne("Responsable", d.profiles?.nom_complet)}
+                      {ligne("Responsable principal", d.profiles?.nom_complet)}
+                      {autres.length > 0 && ligne("Coresponsables", autres.map(nom).join(" · "))}
                       {ligne(
                         "Pièces reçues",
                         d.pieces_recues.length ? (
@@ -218,6 +225,10 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
                       {ligne("Accusé de réception", d.accuse_reception_envoye ? "Envoyé" : "Non envoyé")}
                       {ligne("Créé le", formatDateHeure(d.created_at))}
                     </dl>
+                    {pilote && <ModifierEquipe key={[d.responsable_id, ...autres].join(",")}
+                      dossier={d.id} principal={d.responsable_id} autres={autres}
+                      membres={membres} userId={ctx.userId} departement={d.department_id}
+                      departements={ctx.departementsOrg} />}
                   </CardContent>
                 </Card>
                 <Card>

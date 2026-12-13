@@ -23,6 +23,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import type { Membre } from "@/lib/membres"
 import { creerDossier } from "../actions"
+import { ChoixResponsables } from "../responsables"
 
 type Contact = { id: string; nom: string; fonction: string | null; telephone: string | null; email: string | null }
 type Client = {
@@ -47,6 +48,7 @@ export function FormulaireF01({
   clients,
   departements,
   responsables,
+  tousDepartements = departements,
   userId,
   devise,
 }: {
@@ -54,6 +56,7 @@ export function FormulaireF01({
   clients: Client[]
   departements: { id: string; code: string; nom: string }[]
   responsables: Membre[]
+  tousDepartements?: { id: string; code: string }[]
   userId: string
   devise: "USD" | "CDF"
 }) {
@@ -69,9 +72,6 @@ export function FormulaireF01({
 
   const [departement, setDepartement] = React.useState(departements.length === 1 ? departements[0]!.id : "")
   const codeDepartement = departements.find(d => d.id === departement)?.code
-  const disponibles = responsables.filter((m) =>
-    m.roles.includes("super_admin") || m.departementsOperations.includes(departement)
-  )
   const client = clients.find((c) => c.id === clientId)
   const contact = client?.contacts.find((c) => c.id === contactId)
   const nouveauContact = nouveauClient || !contactId
@@ -311,26 +311,11 @@ export function FormulaireF01({
                 <FieldError>{e("type_site_web")}</FieldError>
               </Field>
             )}
-            <Field>
-              <FieldLabel htmlFor="responsable_id">Responsable de dossier</FieldLabel>
-              <NativeSelect
-                id="responsable_id"
-                name="responsable_id"
-                className="w-full"
-                key={departement}
-                disabled={!departement}
-                defaultValue=""
-              >
-                <NativeSelectOption value="">{departement ? "À désigner" : "Choisir un département d’abord"}</NativeSelectOption>
-                {disponibles.map((m) => (
-                  <NativeSelectOption key={m.id} value={m.id}>
-                    {m.nom}
-                    {m.id === userId ? " (moi)" : ""}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-              <FieldError>{e("responsable_id")}</FieldError>
-            </Field>
+            <div className="grid gap-1">
+              <ChoixResponsables key={departement} membres={responsables} userId={userId}
+                departement={departement} departements={tousDepartements} />
+              <FieldError>{e("responsable_id") ?? e("coresponsables")}</FieldError>
+            </div>
           </FieldGroup>
         </CardContent>
       </Card>

@@ -41,6 +41,7 @@ export async function creerDossier(_: EtatAction, fd: FormData): Promise<EtatAct
     ...Object.fromEntries(CHAMPS_F01.map((k) => [k, fd.get(k) ?? undefined])),
     nouveau_client: fd.get("nouveau_client") === "1",
     pieces_recues: fd.getAll("pieces_recues"),
+    coresponsables: fd.getAll("coresponsables"),
     accuse_reception_envoye: fd.get("accuse_reception_envoye") === "on",
   })
   if (!parsed.success) {
@@ -136,6 +137,24 @@ export async function validerVerification(
   revalidatePath("/dossiers")
   revalidatePath(`/dossiers/${dossierId}`)
   return { ok: true, message: "F-02 validée, décision appliquée au dossier" }
+}
+
+export async function modifierResponsables(dossierId: string, attendus: string[], fd: FormData): Promise<EtatAction> {
+  const garde = await autoriser("dossiers.verify")
+  if (garde.refus) return garde.refus
+  const params = z.object({
+    p_dossier: z.uuid(), p_principal: z.uuid(), p_autres: z.array(z.uuid()), p_attendus: z.array(z.uuid()),
+  }).safeParse({
+    p_dossier: dossierId, p_principal: fd.get("responsable_id"),
+    p_autres: fd.getAll("coresponsables"), p_attendus: attendus,
+  })
+  if (!params.success) return { message: "Vérifiez le responsable principal et les coresponsables." }
+  const { error } = await garde.ctx.supabase.rpc("definir_responsables", params.data)
+  if (error) return { message: messageErreur(error) }
+  for (const chemin of ["/dossiers", `/dossiers/${dossierId}`, "/tableau-de-bord", "/f03", `/f03/${dossierId}`]) {
+    revalidatePath(chemin)
+  }
+  return { ok: true }
 }
 
 export async function affecter(dossierId: string, userId: string): Promise<EtatAction> {

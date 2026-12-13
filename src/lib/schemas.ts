@@ -76,11 +76,18 @@ export const dossierSchema = z
     budget_devise: z.enum(["USD", "CDF"]),
     department_id: z.uuid("Département requis"),
     responsable_id: optionnel.pipe(z.uuid("Responsable invalide").nullable()),
+    coresponsables: z.array(z.uuid("Coresponsable invalide")).default([]),
     pieces_recues: z.array(z.enum(["rccm", "id_nat", "nif", "piece_identite", "autre"])),
     pieces_autres: optionnel,
     accuse_reception_envoye: z.boolean(),
   })
   .superRefine((d, ctx) => {
+    if (d.coresponsables.length && !d.responsable_id) {
+      ctx.addIssue({ code: "custom", path: ["responsable_id"], message: "Choisissez le responsable principal." })
+    }
+    if (new Set([d.responsable_id, ...d.coresponsables]).size !== d.coresponsables.length + 1) {
+      ctx.addIssue({ code: "custom", path: ["coresponsables"], message: "Chaque responsable doit être distinct." })
+    }
     if (d.nouveau_client && !d.client_raison_sociale) {
       ctx.addIssue({ code: "custom", path: ["client_raison_sociale"], message: "Raison sociale ou nom requis" })
     }

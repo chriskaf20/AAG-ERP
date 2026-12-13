@@ -1276,6 +1276,59 @@ export type Database = {
           },
         ]
       }
+      dossier_coresponsables: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dossier_id: string
+          id: string
+          organization_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dossier_id: string
+          id?: string
+          organization_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dossier_id?: string
+          id?: string
+          organization_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dossier_coresponsables_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dossier_coresponsables_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dossier_coresponsables_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dossier_counters: {
         Row: {
           annee: number
@@ -4396,6 +4449,15 @@ export type Database = {
           p_org: string
           p_valide: boolean
           p_version: number
+        }
+        Returns: undefined
+      }
+      definir_responsables: {
+        Args: {
+          p_attendus: string[]
+          p_autres: string[]
+          p_dossier: string
+          p_principal: string
         }
         Returns: undefined
       }

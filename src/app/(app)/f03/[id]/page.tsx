@@ -82,13 +82,13 @@ export default async function FicheF03({ params }: PageProps<"/f03/[id]">) {
           <CardHeader>
             <CardTitle>{courante ? `Version courante · v${courante.version}` : `Cahier des charges · v${version}`}</CardTitle>
             <CardDescription>{dossier.obligatoire
-              ? `Avant le démarrage, le département ${validation} doit valider la version courante et le responsable du dossier doit consigner l’accord du client.`
+              ? `Avant le démarrage, le département ${validation} doit valider la version courante et l’un des responsables du dossier doit consigner l’accord du client.`
               : "Ce dossier a été ouvert avant la généralisation du F-03. Le cahier des charges est facultatif."}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-5">
             {derniere && !courante && <p className="text-sm">Le modèle a changé. Préparez une nouvelle version pour le département actuel.</p>}
             {courante && (!brouillon || !dossier.peut_rediger) && <VersionF03 fiche={courante} />}
-            {!courante && !dossier.peut_rediger && <p className="text-sm text-muted-foreground">Le responsable du dossier doit préparer cette version.</p>}
+            {!courante && !dossier.peut_rediger && <p className="text-sm text-muted-foreground">Un responsable du dossier doit préparer cette version.</p>}
             {dossier.peut_rediger && (!courante || brouillon) &&
               <EditeurF03 modele={dossier.modele} key={courante?.updated_at ?? "nouveau"} dossier={id} version={version}
                 modifieLe={courante?.updated_at ?? null} contenu={(courante?.contenu ?? {}) as ContenuF03} />}

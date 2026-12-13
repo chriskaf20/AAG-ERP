@@ -79,8 +79,8 @@ export function DossiersView({
         }),
         col.accessor("departement", { header: "Dépt." }),
         col.accessor("responsable", {
-          header: "Responsable",
-          cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue()}</span>,
+          header: "Responsables",
+          cell: ({ getValue }) => <span className="block max-w-64 whitespace-normal">{getValue()}</span>,
         }),
         col.accessor("date_reception", {
           header: "Reçu le",

@@ -1,5 +1,15 @@
 # Recette finale de l’ERP Atlas
 
+## Responsables de dossier du 13 décembre 2026
+
+Les migrations `20261213082803` et `20261213082929` conservent le responsable principal et les affectations d’agents existantes.
+
+- Dans le F-01, choisir le principal du département pilote ou un administrateur, puis cocher les coresponsables. Ils peuvent venir de plusieurs départements de la même organisation. Un dossier peut toujours être ouvert sans équipe.
+- Pour une fiche existante, ouvrir **Résumé → Pilotage → Modifier les responsables**. Après modification, enregistrer. La liste, le filtre « Mes dossiers » et les tâches du tableau de bord tiennent compte de la nouvelle équipe.
+- Les responsables ont les mêmes droits de suivi sur le dossier confié, dans la limite de leurs permissions. Ils peuvent rédiger le F-03, consigner l’accord client et valider les rapports internes. La désignation ne transfère ni la validation départementale du F-03 ni la signature client. Retirer une personne ne supprime pas les droits issus de ses autres rôles.
+
+Vérifications isolées réussies avec 36 suites SQL, dont 32 contrôles de coresponsabilité, et 43 tests unitaires. L’interface simulée a permis d’ajouter SUP et DIG à un dossier AFF puis de retirer SUP. L’analyse Supabase après correction ne signale aucune nouvelle alerte de sécurité.
+
 ## Cahiers des charges F-03 du 13 décembre 2026
 
 La migration `20261213080402` s’applique à tous les dossiers ouverts depuis sa mise en service. Le responsable du dossier prépare le F-03 et consigne la date et la référence de l’accord client. Un responsable du département concerné ou le super-administrateur valide la fiche. Le passage à « En cours » exige les deux confirmations sur la version courante. Un changement de modèle impose une nouvelle version et conserve les précédentes.
