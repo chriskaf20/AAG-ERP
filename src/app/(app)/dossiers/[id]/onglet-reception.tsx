@@ -131,7 +131,9 @@ export function OngletReception({ dossier, pvs, lignes, reserves, avis, receptio
             {!p.signature_atlas_id && <SaisieSignature label="Signer pour Atlas" envoyer={signerPvReception.bind(null, dossier.id, p.id, "atlas")} />}
             {!p.signature_client_id && <SaisieSignature label="Faire signer le client sur cet appareil" envoyer={signerPvReception.bind(null, dossier.id, p.id, "client")} />}
             {!!p.signature_atlas_id && !p.signature_client_id && <Button size="sm" variant="outline" className="justify-self-start" disabled={enCours} onClick={() =>
-              run(() => lienReception(p.id), r => { if (r.data) setLien(`${window.location.origin}/signer/${r.data}`) })}>
+              run(() => lienReception(p.id), r => {
+                if (r.data) setLien(new URL(`/signer/${r.data}`, process.env.NEXT_PUBLIC_SITE_URL?.trim() || window.location.origin).href)
+              })}>
               Créer un lien de signature client
             </Button>}
             <details><summary className="cursor-pointer font-medium">Consigner un refus du client</summary><div className="pt-2">

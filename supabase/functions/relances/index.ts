@@ -21,7 +21,7 @@ type Relance = {
   simulation: boolean
 }
 
-const APP_URL = Deno.env.get("APP_URL") ?? "https://aag-erp.vercel.app"
+const APP_URL = new URL(Deno.env.get("NEXT_PUBLIC_SITE_URL")!.trim()).origin
 const FROM = Deno.env.get("RESEND_FROM") ?? "facturation@atlasafricagroup.com"
 
 const echap = (s: string) =>

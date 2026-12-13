@@ -24,10 +24,12 @@ function rafraichir(dossierId?: string | null) {
 }
 
 async function origine() {
+  const site = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (site) return new URL(site).origin
   const h = await headers()
   const proto = h.get("x-forwarded-proto") ?? "https"
   const host = h.get("x-forwarded-host") ?? h.get("host")
-  return process.env.NEXT_PUBLIC_APP_URL ?? `${proto}://${host}`
+  return `${proto}://${host}`
 }
 
 async function rpc<T>(nom: string, args: Record<string, unknown>, dossierId?: string): Promise<Resultat<T>> {

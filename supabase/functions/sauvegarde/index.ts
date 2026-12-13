@@ -9,7 +9,7 @@ import postgres from "npm:postgres@3.4.5"
 
 const CONSERVER = 12
 const FROM = Deno.env.get("RESEND_FROM") ?? "facturation@atlasafricagroup.com"
-const APP_URL = Deno.env.get("APP_URL") ?? "https://aag-erp.vercel.app"
+const APP_URL = new URL(Deno.env.get("NEXT_PUBLIC_SITE_URL")!.trim()).origin
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get("CRON_SECRET")
