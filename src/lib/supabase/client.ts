@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr"
 
-import type { Database } from "@/lib/database.types"
+import type { Database } from "@/lib/database"
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env"
 
 export function createClient() {

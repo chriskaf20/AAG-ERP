@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import type { Tables } from "@/lib/database.types"
 import { enregistrerFournisseur } from "./actions"
 
-type Fournisseur = Tables<"fournisseurs">
+type Fournisseur = Pick<Tables<"fournisseurs">, "id" | "nom" | "categorie" | "contact" | "telephone" | "email" | "nif" | "rccm" | "evaluation" | "actif">
 
 function Formulaire({ fournisseur: f }: { fournisseur?: Fournisseur }) {
   return <FormulaireOperation bouton="Enregistrer le fournisseur" enregistrer={enregistrerFournisseur.bind(null, f?.id ?? null)}

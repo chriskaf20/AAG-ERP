@@ -12,7 +12,7 @@ export async function GET(_: Request, { params }: RouteContext<"/signer/[jeton]/
   if (!/^[0-9a-f]{64}$/.test(jeton)) return new NextResponse("Lien invalide", { status: 404 })
   const admin = createAdminClient()
   const { data } = await admin.rpc("lien_signature_info", { p_token: jeton })
-  const info = data as { valide: boolean; objet_type: string; objet_id: string } | null
+  const info = data
   if (!info?.valide || info.objet_type !== "devis") return new NextResponse("Lien invalide", { status: 404 })
   const d = await donneesDevis(admin, info.objet_id)
   if (!d) return new NextResponse("Devis introuvable", { status: 404 })

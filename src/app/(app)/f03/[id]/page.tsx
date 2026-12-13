@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { exiger } from "@/lib/contexte"
 import { LECTURE_DOSSIERS } from "@/lib/permissions"
-import type { Tables } from "@/lib/database.types"
-import { champsF03, estDateF03, type ContenuF03 } from "@/lib/f03"
+import type { Tables } from "@/lib/database"
+import { champsF03, estDateF03 } from "@/lib/f03"
 import { formatDate, formatDateHeure, FUSEAU_HORAIRE } from "@/lib/format"
 
 import { ConsignationAccord, DecisionDepartement, EditeurF03 } from "./formulaires"
@@ -23,7 +23,7 @@ const ETATS: Record<string, string> = {
 const dateLocale = new Intl.DateTimeFormat("sv-SE", { timeZone: FUSEAU_HORAIRE })
 
 function VersionF03({ fiche }: { fiche: Tables<"f03_versions"> }) {
-  const contenu = fiche.contenu as ContenuF03
+  const contenu = fiche.contenu
   return <div className="grid gap-4">
     <div className="flex flex-wrap gap-2">
       <Badge variant="outline">{ETATS[fiche.etat]}</Badge>
@@ -91,7 +91,7 @@ export default async function FicheF03({ params }: PageProps<"/f03/[id]">) {
             {!courante && !dossier.peut_rediger && <p className="text-sm text-muted-foreground">Un responsable du dossier doit préparer cette version.</p>}
             {dossier.peut_rediger && (!courante || brouillon) &&
               <EditeurF03 modele={dossier.modele} key={courante?.updated_at ?? "nouveau"} dossier={id} version={version}
-                modifieLe={courante?.updated_at ?? null} contenu={(courante?.contenu ?? {}) as ContenuF03} />}
+                modifieLe={courante?.updated_at ?? null} contenu={courante?.contenu ?? {}} />}
             {dossier.peut_valider && courante?.etat === "soumis" && <DecisionDepartement dossier={id} version={courante.version} />}
             {dossier.peut_rediger && attendAccord && <ConsignationAccord dossier={id} version={courante.version}
               aujourdHui={dateLocale.format(new Date())} />}
@@ -99,7 +99,7 @@ export default async function FicheF03({ params }: PageProps<"/f03/[id]">) {
               <summary className="cursor-pointer font-medium">Préparer la version {courante.version + 1}</summary>
               <div className="mt-3 grid gap-3">
                 <p className="text-sm text-muted-foreground">Dès son enregistrement, cette version devient courante et doit être approuvée à son tour.</p>
-                <EditeurF03 modele={dossier.modele} dossier={id} version={courante.version + 1} modifieLe={null} contenu={courante.contenu as ContenuF03} />
+                <EditeurF03 modele={dossier.modele} dossier={id} version={courante.version + 1} modifieLe={null} contenu={courante.contenu} />
               </div>
             </details>}
           </CardContent>

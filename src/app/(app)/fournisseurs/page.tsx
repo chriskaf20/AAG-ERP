@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Fournisseurs" }
 
 export default async function Fournisseurs() {
   const { supabase, organisation, permissions } = await exiger(...LECTURE_FOURNISSEURS)
-  const { data, error } = await supabase.from("fournisseurs").select("*").eq("organization_id", organisation.id).order("nom")
+  const { data, error } = await supabase.from("fournisseurs").select("id, nom, categorie, contact, telephone, email, nif, rccm, evaluation, actif").eq("organization_id", organisation.id).order("nom")
   if (error) throw error
   return <>
     <SiteHeader titre="Fournisseurs" />

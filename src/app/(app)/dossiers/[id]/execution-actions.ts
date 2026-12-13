@@ -89,7 +89,7 @@ export async function consignerPoint(dossier: string, fd: FormData) {
   if (!visible) return { message: "Dossier introuvable dans l’organisation active." }
   const { data, error } = await supabase.rpc("enregistrer_point_avancement", { p_dossier: dossier, p_texte: contenu })
   if (error) return resultat(dossier, error, "")
-  const point = data as { id: string; email_statut: string; destinataire: string | null; dossier: string; client: string; organisation: string }
+  const point = data
   if (point.email_statut !== "en_attente") {
     const messages: Record<string, string> = {
       consigne: "Point consigné",

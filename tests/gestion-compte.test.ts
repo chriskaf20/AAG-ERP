@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { test } from "node:test"
 import { createClient } from "@supabase/supabase-js"
-import type { Database } from "../src/lib/database.types"
+import type { Database } from "../src/lib/database"
 import { emailAtlas, gererCompte, motDePasseTemporaire } from "../src/lib/gestion-compte"
 
 const org = randomUUID(), cible = randomUUID(), reservation = randomUUID()

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { z } from "zod"
 import { messageErreur, type EtatAction } from "./actions"
-import type { Database } from "./database.types"
+import type { Database } from "./database"
 
 type Client = SupabaseClient<Database>
 export const motDePasseTemporaire = z.string().min(12, "12 caractères minimum").refine(

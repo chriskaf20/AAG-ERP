@@ -3,7 +3,7 @@
 import { Champ, FormulaireOperation } from "@/components/formulaire-operation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { NativeSelect } from "@/components/ui/native-select"
-import type { Database } from "@/lib/database.types"
+import type { Database } from "@/lib/database"
 
 import { rattacherCompte, retirerCompte } from "@/app/(app)/documents/actions-portail"
 

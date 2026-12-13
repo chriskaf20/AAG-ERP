@@ -23,10 +23,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { dateFacturation, trancheImpaye } from "@/lib/anciennete-factures"
 import { getContexte, getOrgId, getSupabase } from "@/lib/contexte"
 import { formatDate, formatDateHeure, formatMontant } from "@/lib/format"
-import type { Indicateurs } from "@/lib/indicateurs"
 import { cartesIndicateurs } from "@/lib/indicateurs-cartes"
 import { accueil } from "@/lib/navigation"
-import type { MissionResume } from "@/lib/missions"
 import { a, aUne, LECTURE_DOSSIERS, STATUTS, STATUTS_TERMINAUX, type DossierStatut } from "@/lib/permissions"
 
 export const metadata: Metadata = { title: "Tableau de bord" }
@@ -66,19 +64,7 @@ export default async function TableauDeBord() {
   if (bonsAValider?.error || archive?.error) throw bonsAValider?.error ?? archive?.error
   const sauvegarde = archive?.data?.[0] ?? null
   const lit = aUne(p, ...LECTURE_DOSSIERS)
-  type Cli = { raison_sociale: string } | null
-  const acc = (brut ?? {}) as unknown as {
-    dossiers: { id: string; numero: string; statut: DossierStatut; service: string; date_reception: string; responsable_id: string | null; coresponsable: boolean; clients: Cli }[] | null
-    verifs: { id: string; decision: "accepte" | "complement_requis" | "refuse"; dossiers: { id: string; numero: string; clients: Cli } }[] | null
-    devis_a_valider: { id: string; numero: string; version: number; total_ttc_usd: number; dossier_id: string; dossiers: { numero: string; clients: Cli } }[] | null
-    devis_a_envoyer: { id: string; numero: string; version: number; statut: string; depasse_seuil: boolean; total_ttc: number; devise: string; dossier_id: string; dossiers: { numero: string; clients: Cli } }[] | null
-    factures: { id: string; type: string; statut: string; solde_du: number | null; devise: string; taux_cdf: number; echeance: string | null }[] | null
-    notifications: { id: string; titre: string; message: string | null; lien: string | null }[]
-    indicateurs: Indicateurs | null
-    missions_jour: MissionResume[] | null
-    reserves_echeance: { id: string; description: string; date_limite: string; dossier_id: string; numero: string }[] | null
-    points_retard: { id: string; numero: string; client: string | null; dernier_point: string | null; depuis: string }[] | null
-  }
+  const acc = brut
   const dossiers = acc.dossiers
   const verifs = acc.verifs
   const devisAValider = acc.devis_a_valider

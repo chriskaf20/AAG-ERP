@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server"
-import type { Database } from "@/lib/database.types"
+import type { Database } from "@/lib/database"
 import { formatDate } from "@/lib/format"
 
 type Piece = Database["public"]["Functions"]["portail_documents"]["Returns"][number]

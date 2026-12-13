@@ -1,3 +1,4 @@
+import { COLONNES_BON, COLONNES_LIGNE_BON, COLONNES_LIGNE_RECEPTION, COLONNES_RECEPTION } from "@/lib/achats"
 import { aRoleDeGestion } from "@/lib/permissions"
 import type { Metadata } from "next"
 import { ButtonLink } from "@/components/button-link"
@@ -15,13 +16,13 @@ export default async function Achats() {
   const gestion = permissions.includes("achats.write")
   const porteeGlobale = aRoleDeGestion(roles, "gerant")
   const [commandes, lignes, receptions, quantites, fournisseurs, dossiers, acheteur, articles, emplacements] = await Promise.all([
-    toutesLesLignes((de, a) => supabase.from("bons_commande").select("*").eq("organization_id", organisation.id)
+    toutesLesLignes((de, a) => supabase.from("bons_commande").select(COLONNES_BON).eq("organization_id", organisation.id)
       .order("created_at", { ascending: false }).order("id").range(de, a)),
-    toutesLesLignes((de, a) => supabase.from("bon_commande_lignes").select("*").eq("organization_id", organisation.id)
+    toutesLesLignes((de, a) => supabase.from("bon_commande_lignes").select(COLONNES_LIGNE_BON).eq("organization_id", organisation.id)
       .order("ordre").order("id").range(de, a)),
-    toutesLesLignes((de, a) => supabase.from("receptions_achat").select("*").eq("organization_id", organisation.id)
+    toutesLesLignes((de, a) => supabase.from("receptions_achat").select(COLONNES_RECEPTION).eq("organization_id", organisation.id)
       .order("created_at").order("id").range(de, a)),
-    toutesLesLignes((de, a) => supabase.from("reception_achat_lignes").select("*").eq("organization_id", organisation.id)
+    toutesLesLignes((de, a) => supabase.from("reception_achat_lignes").select(COLONNES_LIGNE_RECEPTION).eq("organization_id", organisation.id)
       .order("id").range(de, a)),
     supabase.from("fournisseurs").select("id, nom, actif").eq("organization_id", organisation.id).order("nom"),
     supabase.from("dossiers").select("id, numero, department_id").eq("organization_id", organisation.id).order("numero"),

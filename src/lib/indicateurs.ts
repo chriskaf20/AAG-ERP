@@ -17,5 +17,5 @@ export type Indicateurs = {
 /** Indicateurs agrégés de l'organisation (permission reports.read, contrôlée en base). */
 export async function indicateurs(ctx: Contexte): Promise<Indicateurs | null> {
   const { data, error } = await ctx.supabase.rpc("rapport_indicateurs", { p_org: ctx.organisation.id })
-  return error ? null : (data as unknown as Indicateurs)
+  return error ? null : data
 }

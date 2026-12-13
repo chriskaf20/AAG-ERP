@@ -15,7 +15,7 @@ import { exiger } from "@/lib/contexte"
 import { toutesLesLignes } from "@/lib/pagination"
 import { formatDate, formatDateHeure, formatMontant } from "@/lib/format"
 import { membresOrganisation } from "@/lib/membres"
-import { aRoleDeGestion, LECTURE_DOSSIERS, transitionsManuelles, type DroitsDossier } from "@/lib/permissions"
+import { aRoleDeGestion, LECTURE_DOSSIERS, transitionsManuelles } from "@/lib/permissions"
 import { ActionsStatut } from "./actions-statut"
 import { Affectations } from "./affectations"
 import { ModifierEquipe } from "../responsables"
@@ -38,7 +38,7 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
   const { supabase, organisation } = ctx
   const t = await getTranslations()
 
-  const [{ data: droitsBruts }, { data: d }] = await Promise.all([
+  const [{ data: droits }, { data: d }] = await Promise.all([
     supabase.rpc("droits_dossier", { p_dossier: id }),
     supabase
     .from("dossiers")
@@ -50,7 +50,6 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
     .maybeSingle(),
   ])
   if (!d) notFound()
-  const droits = droitsBruts as unknown as DroitsDossier
   if (!droits?.voir) notFound()
 
   const [

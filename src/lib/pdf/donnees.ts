@@ -2,8 +2,8 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import type { Database, Tables } from "@/lib/database.types"
-import type { FicheMission } from "@/lib/missions"
+import type { Database } from "@/lib/database"
+import type { Tables } from "@/lib/database.types"
 import type { ClientPdf, CommandePdfProps, InterventionPdfProps, ReceptionPdfProps, DevisPdfProps, FacturePdfProps, OrgPdf, RecuPdfProps, TotauxPdf } from "./documents"
 
 type Db = SupabaseClient<Database>
@@ -137,7 +137,7 @@ export async function donneesIntervention(db: Db, id: string, orgId: string): Pr
   ])
   if (ficheRpc.error) throw ficheRpc.error
   if (organisation.error) throw organisation.error
-  const fiche = ficheRpc.data as unknown as FicheMission | null
+  const fiche = ficheRpc.data
   if (!fiche || fiche.mission.organization_id !== orgId || !organisation.data) return null
   const rapport = fiche.rapports.find(r => r.id === id)
   if (!rapport) return null

@@ -32,18 +32,18 @@ export default async function PageStock({ searchParams }: { searchParams: Promis
   const offset = (Number.isSafeInteger(historique) ? historique - 1 : 0) * 50
   const [articles, emplacements, quantites, mouvements] = await Promise.all([
     toutesLesLignes(apres => {
-      const q = supabase.from("stock_articles").select("*").eq("organization_id", organisation.id).order("id").limit(500)
+      const q = supabase.from("stock_articles").select("id, code, nom, unite").eq("organization_id", organisation.id).order("id").limit(500)
       return apres ? q.gt("id", apres) : q
     }),
     toutesLesLignes(apres => {
-      const q = supabase.from("stock_emplacements").select("*").eq("organization_id", organisation.id).order("id").limit(500)
+      const q = supabase.from("stock_emplacements").select("id, nom, par_defaut").eq("organization_id", organisation.id).order("id").limit(500)
       return apres ? q.gt("id", apres) : q
     }),
     toutesLesLignes(apres => {
-      const q = supabase.from("stock_quantites").select("*").eq("organization_id", organisation.id).order("id").limit(500)
+      const q = supabase.from("stock_quantites").select("id, article_id, emplacement_id, quantite").eq("organization_id", organisation.id).order("id").limit(500)
       return apres ? q.gt("id", apres) : q
     }),
-    supabase.from("stock_mouvements").select("*").eq("organization_id", organisation.id)
+    supabase.from("stock_mouvements").select("id, article_id, emplacement_id, type, quantite, motif, created_at").eq("organization_id", organisation.id)
       .order("created_at", { ascending: false }).order("id").range(offset, offset + 50),
   ])
   if (mouvements.error) throw mouvements.error

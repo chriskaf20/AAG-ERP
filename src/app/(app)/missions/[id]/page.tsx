@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { exiger } from "@/lib/contexte"
 import { formatDateHeure } from "@/lib/format"
-import { STATUT_MISSION, type FicheMission } from "@/lib/missions"
+import { STATUT_MISSION } from "@/lib/missions"
 import { LECTURE_MISSIONS } from "@/lib/permissions"
 import { RapportsMission } from "./rapports"
 
@@ -20,7 +20,7 @@ export default async function PageMission({ params }: { params: Promise<{ id: st
   const { supabase, organisation } = await exiger(...LECTURE_MISSIONS)
   const { data, error } = await supabase.rpc("mission_detail", { p_mission: id })
   if (error) throw error
-  const fiche = data as unknown as FicheMission | null
+  const fiche = data
   if (!fiche || fiche.mission.organization_id !== organisation.id) notFound()
   const { mission: m, client, dossier } = fiche
   const chemins = [...new Set(fiche.rapports.flatMap(r => r.photos.map(p => p.chemin)))]

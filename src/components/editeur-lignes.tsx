@@ -214,7 +214,7 @@ export function EditeurLignes({
                 <TableCell>
                   <label htmlFor={`${id}-qte`} className="mb-1.5 block text-xs font-medium text-muted-foreground">Qté</label>
                   <Input id={`${id}-qte`} form={`${id}-form`} type="number" min={0.01} step="0.01" className="w-20 text-right"
-                    value={String(nouvelle.quantite)} onChange={(e) => setNouvelle((n) => ({ ...n, quantite: e.target.value as unknown as number }))} />
+                    value={String(nouvelle.quantite)} onChange={(e) => setNouvelle((n) => ({ ...n, quantite: e.target.value }))} />
                 </TableCell>
                 <TableCell>
                   <label htmlFor={`${id}-unite`} className="mb-1.5 block text-xs font-medium text-muted-foreground">Unité</label>
@@ -228,12 +228,12 @@ export function EditeurLignes({
                 <TableCell>
                   <label htmlFor={`${id}-pu`} className="mb-1.5 block text-xs font-medium text-muted-foreground">P.U. HT ({devise})</label>
                   <Input id={`${id}-pu`} form={`${id}-form`} type="number" step="0.01" min={0} className="w-28 text-right"
-                    value={String(nouvelle.prix_unitaire)} onChange={(e) => setNouvelle((n) => ({ ...n, prix_unitaire: e.target.value as unknown as number }))} />
+                    value={String(nouvelle.prix_unitaire)} onChange={(e) => setNouvelle((n) => ({ ...n, prix_unitaire: e.target.value }))} />
                 </TableCell>
                 <TableCell>
                   <label htmlFor={`${id}-remise`} className="mb-1.5 block text-xs font-medium text-muted-foreground">Remise %</label>
                   <Input id={`${id}-remise`} form={`${id}-form`} type="number" min={0} max={100} step="0.01" className="w-20 text-right"
-                    value={String(nouvelle.remise_pct)} onChange={(e) => setNouvelle((n) => ({ ...n, remise_pct: e.target.value as unknown as number }))} />
+                    value={String(nouvelle.remise_pct)} onChange={(e) => setNouvelle((n) => ({ ...n, remise_pct: e.target.value }))} />
                 </TableCell>
                 <TableCell className="text-right">
                   <span className="mb-1.5 block text-xs font-medium text-muted-foreground">Montant HT</span>

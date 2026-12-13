@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { test } from "node:test"
 import { createClient } from "@supabase/supabase-js"
 import { creerCompteAvecMotDePasse } from "../src/lib/creation-compte"
-import type { Database } from "../src/lib/database.types"
+import type { Database } from "../src/lib/database"
 
 const demande: Database["public"]["Functions"]["preparer_compte_atlas"]["Args"] = {
   p_org: randomUUID(), p_email: "recette.agent@atlasafricagroup.com", p_nom: "Agent de test",

@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { forbidden, redirect } from "next/navigation"
 import { cache } from "react"
 
+import type { ContexteUtilisateur } from "@/lib/database"
 import type { Tables } from "@/lib/database.types"
 import { PERMISSIONS, ROLES, type AppRole, type Permission } from "@/lib/permissions"
 import { ORG_COOKIE } from "@/lib/supabase/env"
@@ -51,15 +52,9 @@ export const getContexte = cache(async (): Promise<Contexte> => {
   if (!orgId) redirect("/choisir-organisation")
 
   const { data } = await supabase.rpc("contexte_utilisateur", { p_org: orgId })
-  const c = (data ?? {}) as unknown as {
-    roles: { role: AppRole; department_id: string | null; organization_id: string; organizations: { id: string; nom: string; sigle: string | null } | null }[]
-    profil: Tables<"profiles"> | null
-    organisation: Tables<"organizations"> | null
-    permissions: string[] | null
-    departements: { id: string; code: string; nom: string }[]
-  }
+  const c: Partial<ContexteUtilisateur> = data ?? {}
   const roles = c.roles ?? []
-  const profil = c.profil
+  const profil = c.profil ?? null
   if (profil?.doit_changer_mot_de_passe) redirect("/changer-mot-de-passe")
   const organisation = c.organisation
   const perms = c.permissions

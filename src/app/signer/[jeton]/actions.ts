@@ -37,12 +37,12 @@ export async function signer(entree: z.input<typeof schema>): Promise<EtatSignat
     p_token: parsed.data.jeton,
     p_nom: parsed.data.nom,
     p_image: parsed.data.image,
-    p_ip: ip as unknown as string,
+    p_ip: ip,
     p_user_agent: ua ?? "",
   })
   if (error) return { message: error.message }
 
-  const res = data as { objet_type: string; objet_id: string }
+  const res = data
   if (res.objet_type === "devis") {
     try {
       await archiverDevisSigne(res.objet_id)

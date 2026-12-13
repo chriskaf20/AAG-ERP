@@ -4,6 +4,7 @@ import { FileTextIcon } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import type { LienSignatureInfo } from "@/lib/database"
 import { formatDate, formatMontant } from "@/lib/format"
 import { DECISIONS_PV, RESULTATS_PV } from "@/lib/reception"
 import { donneesDevis } from "@/lib/pdf/donnees"
@@ -11,14 +12,6 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { FormulaireSignature } from "./formulaire-signature"
 
 export const metadata: Metadata = { title: "Signature", robots: { index: false, follow: false } }
-
-type Info = {
-  valide: boolean
-  raison: string | null
-  objet_type: "devis" | "pv_lancement" | "pv_reception"
-  objet_id: string
-  dossier_id: string
-}
 
 const POINTS_PV = [
   ["perimetre_confirme", "Périmètre des prestations confirmé"],
@@ -32,10 +25,9 @@ const POINTS_PV = [
 export default async function PageSignature({ params }: PageProps<"/signer/[jeton]">) {
   const { jeton } = await params
   const admin = createAdminClient()
-  const { data } = /^[0-9a-f]{64}$/.test(jeton)
-    ? await admin.rpc("lien_signature_info", { p_token: jeton })
-    : { data: { valide: false, raison: "Lien invalide" } }
-  const info = data as Info
+  const info: LienSignatureInfo | null = /^[0-9a-f]{64}$/.test(jeton)
+    ? (await admin.rpc("lien_signature_info", { p_token: jeton })).data
+    : { valide: false, raison: "Lien invalide" }
 
   let contenu: React.ReactNode
   if (!info?.valide) {
@@ -120,7 +112,9 @@ export default async function PageSignature({ params }: PageProps<"/signer/[jeto
     }
   } else if (info.objet_type === "pv_reception") {
     const [{ data: pv }, { data: lignes }, { data: reserves }] = await Promise.all([
-      admin.from("pv_reception").select("*, dossiers(numero, organizations(nom))").eq("id", info.objet_id).maybeSingle(),
+      admin.from("pv_reception")
+        .select("type, version, date_reception, decision, lieu, observations, satisfaction, date_limite_reserves, dossiers(numero, organizations(nom))")
+        .eq("id", info.objet_id).maybeSingle(),
       admin.from("pv_reception_lignes").select("libelle, resultat, observation").eq("pv_id", info.objet_id).order("ordre").order("created_at"),
       admin.from("reserves").select("description, date_limite").eq("pv_id", info.objet_id).order("created_at"),
     ])
@@ -150,7 +144,7 @@ export default async function PageSignature({ params }: PageProps<"/signer/[jeto
   } else {
     const { data: pv } = await admin
       .from("pv_lancement")
-      .select("*, dossiers(numero, organizations(nom))")
+      .select("date_lancement, observations, perimetre_confirme, planning_confirme, interlocuteurs_confirmes, livrables_confirmes, acces_site_confirme, acompte_confirme, dossiers(numero, organizations(nom))")
       .eq("id", info.objet_id)
       .single()
     contenu = (

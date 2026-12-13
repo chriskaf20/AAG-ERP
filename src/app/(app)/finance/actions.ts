@@ -1,5 +1,6 @@
 "use server"
 
+import type { PostgrestSingleResponse } from "@supabase/supabase-js"
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
@@ -9,7 +10,6 @@ import { autoriser, getContexte } from "@/lib/contexte"
 import { archiverDevisSigne } from "@/lib/documents-figes"
 import { formatMontant } from "@/lib/format"
 import type { Enums } from "@/lib/database.types"
-import type { DroitsDossier } from "@/lib/permissions"
 
 export type Resultat<T = undefined> = EtatAction & { data?: T }
 
@@ -32,13 +32,12 @@ async function origine() {
   return `${proto}://${host}`
 }
 
-async function rpc<T>(nom: string, args: Record<string, unknown>, dossierId?: string): Promise<Resultat<T>> {
-  const { supabase } = await getContexte()
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)(nom, args)
+/** Attend une requête Supabase (fonction SQL métier) : erreur traduite, pages rafraîchies, résultat typé par la base. */
+async function executer<T>(requete: PromiseLike<PostgrestSingleResponse<T>>, dossierId?: string): Promise<Resultat<T>> {
+  const { data, error } = await requete
   if (error) return { message: messageErreur(error) }
   rafraichir(dossierId)
-  return { ok: true, data: data as T }
+  return { ok: true, data }
 }
 
 // ---------------------------------------------------------------------------
@@ -53,7 +52,7 @@ export async function reprendreArchiveDevis(devisId: string, dossierId: string):
       .eq("organization_id", ctx.organisation.id).eq("statut", "signe").maybeSingle(),
     ctx.supabase.rpc("droits_dossier", { p_dossier: dossierId }),
   ])
-  if (devis.error || droits.error || !devis.data || !(droits.data as unknown as DroitsDossier)?.devis_write) {
+  if (devis.error || droits.error || !devis.data || !droits.data?.devis_write) {
     return { message: "Archivage réservé aux responsables habilités pour ce devis signé." }
   }
   try {
@@ -162,22 +161,22 @@ export async function supprimerDevis(devisId: string, dossierId: string): Promis
 export async function validerDevis(devisId: string, dossierId: string) {
   const garde = await autoriser("devis.validate")
   if (garde.refus) return garde.refus
-  const r = await rpc("valider_devis", { p_devis: uuid.parse(devisId) }, dossierId)
-  return r.ok ? { ...r, message: "Devis validé" } : r
+  const r = await executer(garde.ctx.supabase.rpc("valider_devis", { p_devis: uuid.parse(devisId) }), dossierId)
+  return r.ok ? { ok: true, message: "Devis validé" } : r
 }
 
 export async function envoyerDevis(devisId: string, dossierId: string): Promise<Resultat<string>> {
   const garde = await autoriser("devis.send")
   if (garde.refus) return garde.refus
-  const r = await rpc<{ token: string }>("envoyer_devis", { p_devis: uuid.parse(devisId) }, dossierId)
-  if (!r.ok || !r.data) return r as Resultat<string>
+  const r = await executer(garde.ctx.supabase.rpc("envoyer_devis", { p_devis: uuid.parse(devisId) }), dossierId)
+  if (!r.data) return { message: r.message }
   return { ok: true, message: "Devis envoyé", data: `${await origine()}/signer/${r.data.token}` }
 }
 
 export async function regenererLienDevis(devisId: string, dossierId: string): Promise<Resultat<string>> {
   const garde = await autoriser("devis.send")
   if (garde.refus) return garde.refus
-  const r = await rpc<string>("regenerer_lien_devis", { p_devis: uuid.parse(devisId) }, dossierId)
+  const r = await executer(garde.ctx.supabase.rpc("regenerer_lien_devis", { p_devis: uuid.parse(devisId) }), dossierId)
   if (!r.ok || !r.data) return r
   return { ok: true, message: "Nouveau lien créé (l'ancien est désactivé)", data: `${await origine()}/signer/${r.data}` }
 }
@@ -185,15 +184,15 @@ export async function regenererLienDevis(devisId: string, dossierId: string): Pr
 export async function nouvelleVersionDevis(devisId: string, dossierId: string) {
   const garde = await autoriser("devis.write")
   if (garde.refus) return garde.refus
-  const r = await rpc<string>("nouvelle_version_devis", { p_devis: uuid.parse(devisId) }, dossierId)
+  const r = await executer(garde.ctx.supabase.rpc("nouvelle_version_devis", { p_devis: uuid.parse(devisId) }), dossierId)
   return r.ok ? { ...r, message: "Nouvelle version créée" } : r
 }
 
 export async function refuserDevis(devisId: string, dossierId: string, motif: string) {
   const garde = await autoriser("devis.write")
   if (garde.refus) return garde.refus
-  const r = await rpc("refuser_devis", { p_devis: uuid.parse(devisId), p_motif: motif }, dossierId)
-  return r.ok ? { ...r, message: "Devis marqué refusé" } : r
+  const r = await executer(garde.ctx.supabase.rpc("refuser_devis", { p_devis: uuid.parse(devisId), p_motif: motif }), dossierId)
+  return r.ok ? { ok: true, message: "Devis marqué refusé" } : r
 }
 
 // ---------------------------------------------------------------------------
@@ -290,14 +289,17 @@ export async function enregistrerPv(dossierId: string, pvId: string | null, vale
 export async function signerPv(pvId: string, dossierId: string, partie: "atlas" | "client", nom: string, image: string) {
   const garde = await autoriser("devis.write")
   if (garde.refus) return garde.refus
-  const r = await rpc("signer_pv", { p_pv: uuid.parse(pvId), p_partie: partie, p_nom: nom, p_image: image }, dossierId)
-  return r.ok ? { ...r, message: "Signature enregistrée" } : r
+  const r = await executer(
+    garde.ctx.supabase.rpc("signer_pv", { p_pv: uuid.parse(pvId), p_partie: partie, p_nom: nom, p_image: image }),
+    dossierId
+  )
+  return r.ok ? { ok: true, message: "Signature enregistrée" } : r
 }
 
 export async function lienPv(pvId: string, dossierId: string): Promise<Resultat<string>> {
   const garde = await autoriser("devis.write")
   if (garde.refus) return garde.refus
-  const r = await rpc<string>("creer_lien_pv", { p_pv: uuid.parse(pvId) }, dossierId)
+  const r = await executer(garde.ctx.supabase.rpc("creer_lien_pv", { p_pv: uuid.parse(pvId) }), dossierId)
   if (!r.ok || !r.data) return r
   return { ok: true, message: "Lien de signature créé", data: `${await origine()}/signer/${r.data}` }
 }
@@ -308,7 +310,10 @@ export async function lienPv(pvId: string, dossierId: string): Promise<Resultat<
 export async function creerFactureDepuisDevis(devisId: string, dossierId: string, type: "acompte" | "solde") {
   const garde = await autoriser("factures.write")
   if (garde.refus) return garde.refus
-  const r = await rpc<string>("creer_facture_depuis_devis", { p_devis: uuid.parse(devisId), p_type: type }, dossierId)
+  const r = await executer(
+    garde.ctx.supabase.rpc("creer_facture_depuis_devis", { p_devis: uuid.parse(devisId), p_type: type }),
+    dossierId
+  )
   return r.ok ? { ...r, message: "Facture brouillon créée" } : r
 }
 
@@ -389,23 +394,18 @@ export async function emettreFacture(factureId: string, dossierId: string, monta
   const garde = await autoriser("factures.write")
   if (garde.refus) return garde.refus
   if (!Number.isFinite(montantConfirme)) return { message: "Montant à confirmer invalide." }
-  const r = await rpc<{ numero: string }>(
-    "emettre_facture",
-    { p_facture: uuid.parse(factureId), p_montant_confirme: montantConfirme },
+  const r = await executer(
+    garde.ctx.supabase.rpc("emettre_facture", { p_facture: uuid.parse(factureId), p_montant_confirme: montantConfirme }),
     dossierId
   )
-  return r.ok ? { ...r, message: `Facture ${r.data?.numero} émise` } : r
+  return r.ok ? { ok: true, message: `Facture ${r.data?.numero} émise` } : r
 }
 
 /** Recalcule un brouillon de solde (avenants, avoirs ou factures intervenus depuis sa génération). */
 export async function actualiserSolde(factureId: string, dossierId: string) {
   const garde = await autoriser("factures.write")
   if (garde.refus) return garde.refus
-  const r = await rpc<{ total_ttc: number; devise: "USD" | "CDF" } | null>(
-    "actualiser_facture_solde",
-    { p_facture: uuid.parse(factureId) },
-    dossierId
-  )
+  const r = await executer(garde.ctx.supabase.rpc("actualiser_facture_solde", { p_facture: uuid.parse(factureId) }), dossierId)
   if (!r.ok) return r
   const f = r.data
   return {
@@ -423,12 +423,16 @@ export async function normaliserFacture(
 ) {
   const garde = await autoriser("normalisation.write")
   if (garde.refus) return garde.refus
-  const r = await rpc(
-    "normaliser_facture",
-    { p_facture: uuid.parse(factureId), p_numero_normalise: v.numero, p_code_def: v.code, p_qr_code: v.qr || null },
+  const r = await executer(
+    garde.ctx.supabase.rpc("normaliser_facture", {
+      p_facture: uuid.parse(factureId),
+      p_numero_normalise: v.numero,
+      p_code_def: v.code,
+      p_qr_code: v.qr || undefined, // vide : défaut SQL null
+    }),
     dossierId
   )
-  return r.ok ? { ...r, message: "Normalisation enregistrée" } : r
+  return r.ok ? { ok: true, message: "Normalisation enregistrée" } : r
 }
 
 export async function emettreAvoir(factureId: string, dossierId: string, montant: number, motif: string, nature: string) {
@@ -436,12 +440,11 @@ export async function emettreAvoir(factureId: string, dossierId: string, montant
   if (garde.refus) return garde.refus
   const n = z.enum(["geste_commercial", "correction"]).safeParse(nature)
   if (!n.success) return { message: "Choisissez la nature de l’avoir : geste commercial ou correction." }
-  const r = await rpc<{ numero: string }>(
-    "emettre_avoir",
-    { p_facture: uuid.parse(factureId), p_montant: montant, p_motif: motif, p_nature: n.data },
+  const r = await executer(
+    garde.ctx.supabase.rpc("emettre_avoir", { p_facture: uuid.parse(factureId), p_montant: montant, p_motif: motif, p_nature: n.data }),
     dossierId
   )
-  return r.ok ? { ...r, message: `Avoir ${r.data?.numero} émis` } : r
+  return r.ok ? { ok: true, message: `Avoir ${r.data?.numero} émis` } : r
 }
 
 const paiement = z.object({
@@ -478,14 +481,14 @@ export async function enregistrerPaiement(
 export async function marquerFactureRemise(factureId: string, dossierId: string) {
   const garde = await autoriser("factures.write")
   if (garde.refus) return garde.refus
-  const r = await rpc("marquer_facture_remise", { p_facture: uuid.parse(factureId) }, dossierId)
-  return r.ok ? { ...r, message: "Facture marquée remise au client" } : r
+  const r = await executer(garde.ctx.supabase.rpc("marquer_facture_remise", { p_facture: uuid.parse(factureId) }), dossierId)
+  return r.ok ? { ok: true, message: "Facture marquée remise au client" } : r
 }
 
 export async function soumettreDevis(devisId: string, dossierId: string) {
   const garde = await autoriser("devis.write")
   if (garde.refus) return garde.refus
-  const r = await rpc<number>("soumettre_devis", { p_devis: uuid.parse(devisId) }, dossierId)
+  const r = await executer(garde.ctx.supabase.rpc("soumettre_devis", { p_devis: uuid.parse(devisId) }), dossierId)
   return r.ok
     ? { ...r, message: r.data ? `Devis soumis : ${r.data} responsable(s) notifié(s)` : "Devis soumis (aucun responsable de département à notifier)" }
     : r

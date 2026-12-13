@@ -36,7 +36,7 @@ export default async function MesMissions() {
   ])
   if (resultat.error) throw resultat.error
   if (affectations?.error) throw affectations.error
-  const missions = resultat.data as unknown as MissionResume[]
+  const missions = resultat.data
   const { aujourdHui, autres } = missionsAujourdhui(missions)
   const dossiers = (affectations?.data ?? []).flatMap(a => a.dossiers && !missions.some(m => m.dossier_id === a.dossiers?.id) ? [a.dossiers] : [])
   return <>
