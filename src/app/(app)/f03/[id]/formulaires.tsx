@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useAction } from "@/hooks/use-action"
-import { CHAMPS_F03, type ContenuF03 } from "@/lib/f03"
+import { champsF03, estDateF03, type ContenuF03 } from "@/lib/f03"
 
 import { consignerAccordF03, deciderF03, enregistrerF03 } from "../actions"
 
-export function EditeurF03({ dossier, version, modifieLe, contenu }: {
+export function EditeurF03({ modele, dossier, version, modifieLe, contenu }: {
+  modele: string
   dossier: string
   version: number
   modifieLe: string | null
@@ -23,21 +24,21 @@ export function EditeurF03({ dossier, version, modifieLe, contenu }: {
       const soumettre = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "soumettre"
       run(() => enregistrerF03(dossier, version, modifieLe, soumettre, fd))
     }}>
-      {CHAMPS_F03.map(champ => <Champ key={champ.nom} nom={champ.libelle}>
-        {champ.nom === "date_mise_en_ligne"
+      {champsF03(modele).map(champ => <Champ key={champ.nom} nom={champ.libelle}>
+        {estDateF03(champ.nom)
           ? <Input type="date" name={champ.nom} defaultValue={contenu[champ.nom]} />
           : <Textarea name={champ.nom} defaultValue={contenu[champ.nom]} maxLength={4000} rows={2}
-            placeholder={"aide" in champ ? champ.aide : undefined} />}
+            placeholder={champ.aide} />}
       </Champ>)}
       <div className="flex flex-wrap gap-2 sm:col-span-2">
         <Button type="submit" variant="outline" disabled={enCours}>Enregistrer le brouillon</Button>
-        <Button type="submit" value="soumettre" disabled={enCours}>Soumettre à Digital</Button>
+        <Button type="submit" value="soumettre" disabled={enCours}>Soumettre pour validation</Button>
       </div>
     </form>
   )
 }
 
-export function DecisionDigital({ dossier, version }: { dossier: string; version: number }) {
+export function DecisionDepartement({ dossier, version }: { dossier: string; version: number }) {
   return <div className="grid gap-4 sm:grid-cols-2">
     <FormulaireOperation bouton="Valider cette version" enregistrer={fd => deciderF03(dossier, version, true, fd)} />
     <FormulaireOperation bouton="Demander des corrections" enregistrer={fd => deciderF03(dossier, version, false, fd)}>

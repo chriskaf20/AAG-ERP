@@ -68,6 +68,7 @@ export function FormulaireF01({
   const [idOuverture] = React.useState(demandeId)
 
   const [departement, setDepartement] = React.useState(departements.length === 1 ? departements[0]!.id : "")
+  const codeDepartement = departements.find(d => d.id === departement)?.code
   const disponibles = responsables.filter((m) =>
     m.roles.includes("super_admin") || m.departementsOperations.includes(departement)
   )
@@ -261,16 +262,6 @@ export function FormulaireF01({
               <Input id="service" name="service" aria-invalid={invalide("service")} />
               <FieldError>{e("service")}</FieldError>
             </Field>
-              <Field data-invalid={invalide("type_site_web")}>
-                <FieldLabel htmlFor="type_site_web">Type de projet web</FieldLabel>
-                <NativeSelect id="type_site_web" name="type_site_web" aria-invalid={invalide("type_site_web")}>
-                  <NativeSelectOption value="">Selon le service demandé</NativeSelectOption>
-                  <NativeSelectOption value="creation">Création de site web</NativeSelectOption>
-                  <NativeSelectOption value="refonte">Refonte de site web</NativeSelectOption>
-                </NativeSelect>
-                <FieldDescription>Choisissez le type si le libellé du service ne le précise pas.</FieldDescription>
-                <FieldError>{e("type_site_web")}</FieldError>
-              </Field>
             <Field className="sm:col-span-2" data-invalid={invalide("besoin")}>
               <FieldLabel htmlFor="besoin">Description du besoin</FieldLabel>
               <Textarea id="besoin" name="besoin" rows={4} aria-invalid={invalide("besoin")} />
@@ -303,8 +294,23 @@ export function FormulaireF01({
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
+              <FieldDescription>
+                {codeDepartement ? `F-03 · ${codeDepartement}` : "F-03"} — validation du département et accord client requis avant le démarrage.
+              </FieldDescription>
               <FieldError>{e("department_id")}</FieldError>
             </Field>
+            {codeDepartement === "DIG" && (
+              <Field data-invalid={invalide("type_site_web")}>
+                <FieldLabel htmlFor="type_site_web">Type de projet web</FieldLabel>
+                <NativeSelect id="type_site_web" name="type_site_web" aria-invalid={invalide("type_site_web")}>
+                  <NativeSelectOption value="">Selon le service demandé</NativeSelectOption>
+                  <NativeSelectOption value="creation">Création de site web</NativeSelectOption>
+                  <NativeSelectOption value="refonte">Refonte de site web</NativeSelectOption>
+                </NativeSelect>
+                <FieldDescription>Choisissez le type si le libellé du service ne le précise pas.</FieldDescription>
+                <FieldError>{e("type_site_web")}</FieldError>
+              </Field>
+            )}
             <Field>
               <FieldLabel htmlFor="responsable_id">Responsable de dossier</FieldLabel>
               <NativeSelect

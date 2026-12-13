@@ -1,5 +1,22 @@
 # Recette finale de l’ERP Atlas
 
+## Cahiers des charges F-03 du 13 décembre 2026
+
+La migration `20261213080402` s’applique à tous les dossiers ouverts depuis sa mise en service. Le responsable du dossier prépare le F-03 et consigne la date et la référence de l’accord client. Un responsable du département concerné ou le super-administrateur valide la fiche. Le passage à « En cours » exige les deux confirmations sur la version courante. Un changement de modèle impose une nouvelle version et conserve les précédentes.
+
+| Département | Rubriques spécifiques |
+|---|---|
+| AFF | Contexte, parties prenantes, livrables, jalons et contraintes |
+| SUP | Articles, quantités, qualité, livraison et transport |
+| PEF | Missions, effectifs, horaires, équipements et niveau de service |
+| DIG | Usages, fonctionnalités, intégrations, sécurité et déploiement. Le formulaire spécialisé reste disponible pour les créations et refontes de sites web. |
+
+Les dossiers déjà ouverts conservent leurs règles. Le F-03 reste facultatif pour les anciens dossiers hors création et refonte de sites web. Les anciens dossiers web gardent la validation Digital.
+
+Les 35 suites SQL ont réussi en local, dont 53 contrôles dans `35_f03_departements.test.sql`. Les tests couvrent les droits par département, la rédaction multi-département, les blocages avant démarrage et la conservation des versions lors d’un transfert. Le choix des quatre départements dans le F-01 a été vérifié en simulation. Aucun essai métier sur la base principale.
+
+L’onglet de connexion utilise le favicon Atlas. Vérifier l’icône dans un nouvel onglet si le navigateur conserve l’ancienne en cache.
+
 ## Sécurisation du 13 décembre 2026 après le diagnostic
 
 Les deux migrations `20261213064443` et `20261213064501` ont été appliquées. L’état initial figure dans [le diagnostic](./DIAGNOSTIC-SECURITE-2026-12-13.md). Les observations antérieures sur les 102 avertissements et l’absence de copie locale sont historiques.

@@ -31,10 +31,11 @@ insert into public.user_roles (organization_id, user_id, role, department_id)
 values ('a0300000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000009',
         'responsable_departement', 'd0300000-0000-4000-8000-000000000002');
 
-insert into public.dossiers (id, organization_id, canal, client_id, service, type_site_web, besoin, department_id, responsable_id, statut)
+-- Dossiers historiques antérieurs à la généralisation du F-03.
+insert into public.dossiers (id, organization_id, canal, client_id, service, type_site_web, besoin, department_id, responsable_id, statut, f03_departement)
 select x.id, pg_temp.org(), 'email', 'c0000000-0000-4000-8000-000000000001', x.service, x.type_web,
        'Demande de test', 'd0000000-0000-4000-8000-00000000000a',
-       '10000000-0000-4000-8000-000000000008', 'en_lancement'
+       '10000000-0000-4000-8000-000000000008', 'en_lancement', false
 from (values
   (pg_temp.web(), 'Création de site web', null::text),
   (pg_temp.refonte(), 'Refonte du site Internet', null::text),

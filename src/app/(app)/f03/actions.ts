@@ -5,7 +5,7 @@ import { z } from "zod"
 
 import { messageErreur, texte, type EtatAction } from "@/lib/actions"
 import { getContexte } from "@/lib/contexte"
-import { CHAMPS_F03 } from "@/lib/f03"
+import { champsF03 } from "@/lib/f03"
 
 const cible = z.object({ dossier: z.uuid(), version: z.number().int().positive() })
 
@@ -18,8 +18,15 @@ function rafraichir(dossier: string) {
 export async function enregistrerF03(dossier: string, version: number, modifieLe: string | null, soumettre: boolean, fd: FormData): Promise<EtatAction> {
   if (!cible.safeParse({ dossier, version }).success) return { message: "Version F-03 introuvable" }
   const ctx = await getContexte()
-  const contenu = Object.fromEntries(CHAMPS_F03.map(({ nom }) => [nom, texte(fd, nom) ?? ""]))
-  const champManquant = soumettre && CHAMPS_F03.find(({ nom }) => !contenu[nom])
+  const { data, error: lecture } = await ctx.supabase.rpc("dossiers_f03", {
+    p_org: ctx.organisation.id, p_dossier: dossier,
+  })
+  if (lecture) return { message: messageErreur(lecture) }
+  const fiche = data?.[0]
+  if (!fiche?.peut_rediger) return { message: "Rédaction non autorisée pour ce dossier" }
+  const champs = champsF03(fiche.modele)
+  const contenu = Object.fromEntries(champs.map(({ nom }) => [nom, texte(fd, nom) ?? ""]))
+  const champManquant = soumettre && champs.find(({ nom }) => !contenu[nom])
   if (champManquant) return { message: `Champ à renseigner avant la soumission · ${champManquant.libelle}` }
   const { error } = await ctx.supabase.rpc("enregistrer_f03", {
     p_org: ctx.organisation.id, p_dossier: dossier, p_version: version,
@@ -27,7 +34,7 @@ export async function enregistrerF03(dossier: string, version: number, modifieLe
   })
   if (error) return { message: messageErreur(error) }
   rafraichir(dossier)
-  return { ok: true, message: soumettre ? "Version soumise à Digital" : "Brouillon enregistré" }
+  return { ok: true, message: soumettre ? "Version soumise pour validation" : "Brouillon enregistré" }
 }
 
 export async function deciderF03(dossier: string, version: number, valide: boolean, fd: FormData): Promise<EtatAction> {
@@ -39,7 +46,7 @@ export async function deciderF03(dossier: string, version: number, valide: boole
   })
   if (error) return { message: messageErreur(error) }
   rafraichir(dossier)
-  return { ok: true, message: valide ? "Version validée par Digital" : "Corrections transmises" }
+  return { ok: true, message: valide ? "Version validée par le département" : "Corrections transmises" }
 }
 
 export async function consignerAccordF03(dossier: string, version: number, fd: FormData): Promise<EtatAction> {

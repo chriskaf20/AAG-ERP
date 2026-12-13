@@ -117,11 +117,11 @@ insert into public.contacts (id, organization_id, client_id, nom, fonction, tele
 -- ---------------------------------------------------------------------------
 insert into public.dossiers (id, organization_id, date_reception, canal, client_id, contact_id, service, besoin,
   delai_souhaite, budget_indicatif, department_id, responsable_id, pieces_recues, accuse_reception_envoye,
-  statut, statut_motif, statut_change_le, created_by)
+  statut, statut_motif, statut_change_le, created_by, f03_departement)
 select x.id::uuid, 'a0000000-0000-4000-8000-000000000001', x.date_rec::date, x.canal::public.canal_reception,
        x.client::uuid, x.contact::uuid, x.service, x.besoin, x.delai::date, x.budget,
        x.dept::uuid, x.resp::uuid, x.pieces::public.piece_type[], x.ar, x.statut::public.dossier_statut,
-       x.motif, x.change_le::timestamptz, '10000000-0000-4000-8000-000000000004'
+       x.motif, x.change_le::timestamptz, '10000000-0000-4000-8000-000000000004', false
 from (values
   ('f0000000-0000-4000-8000-000000000001', '2026-09-02', 'visite',   'c0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000001',
    'Maintenance industrielle', 'Révision de deux groupes électrogènes 500 kVA sur site.', '2026-12-15', 18000,

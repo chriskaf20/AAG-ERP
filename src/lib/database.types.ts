@@ -1378,6 +1378,7 @@ export type Database = {
           delai_souhaite: string | null
           department_id: string
           devis_reference_id: string | null
+          f03_departement: boolean
           garantie_fin: string | null
           id: string
           numero: string
@@ -1409,6 +1410,7 @@ export type Database = {
           delai_souhaite?: string | null
           department_id: string
           devis_reference_id?: string | null
+          f03_departement?: boolean
           garantie_fin?: string | null
           id?: string
           numero?: string
@@ -1440,6 +1442,7 @@ export type Database = {
           delai_souhaite?: string | null
           department_id?: string
           devis_reference_id?: string | null
+          f03_departement?: boolean
           garantie_fin?: string | null
           id?: string
           numero?: string
@@ -1727,6 +1730,7 @@ export type Database = {
           dossier_id: string
           etat: string
           id: string
+          modele: string
           motif: string | null
           organization_id: string
           soumis_le: string | null
@@ -1747,6 +1751,7 @@ export type Database = {
           dossier_id: string
           etat?: string
           id?: string
+          modele?: string
           motif?: string | null
           organization_id: string
           soumis_le?: string | null
@@ -1767,6 +1772,7 @@ export type Database = {
           dossier_id?: string
           etat?: string
           id?: string
+          modele?: string
           motif?: string | null
           organization_id?: string
           soumis_le?: string | null
@@ -4313,6 +4319,7 @@ export type Database = {
           delai_souhaite: string | null
           department_id: string
           devis_reference_id: string | null
+          f03_departement: boolean
           garantie_fin: string | null
           id: string
           numero: string
@@ -4516,6 +4523,7 @@ export type Database = {
           delai_souhaite: string | null
           department_id: string
           devis_reference_id: string | null
+          f03_departement: boolean
           garantie_fin: string | null
           id: string
           numero: string
@@ -4542,13 +4550,19 @@ export type Database = {
       dossiers_f03: {
         Args: { p_dossier?: string; p_org: string }
         Returns: {
+          accord: boolean
           client: string
+          departement: string
+          etat: string
           id: string
+          modele: string
           numero: string
+          obligatoire: boolean
           peut_rediger: boolean
           peut_valider: boolean
           service: string
           type_site_web: string
+          version: number
         }[]
       }
       droits_dossier: { Args: { p_dossier: string }; Returns: Json }
@@ -5184,6 +5198,7 @@ export type Database = {
           delai_souhaite: string | null
           department_id: string
           devis_reference_id: string | null
+          f03_departement: boolean
           garantie_fin: string | null
           id: string
           numero: string
@@ -5449,6 +5464,7 @@ export type Database = {
           delai_souhaite: string | null
           department_id: string
           devis_reference_id: string | null
+          f03_departement: boolean
           garantie_fin: string | null
           id: string
           numero: string
