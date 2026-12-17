@@ -1,0 +1,83 @@
+import { getTranslations } from "next-intl/server"
+
+import { PageBody, Section } from "@/components/page-body"
+import { Separator } from "@/components/ui/separator"
+import { SidebarTrigger } from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
+
+// Apparition différée : une page qui répond en moins de 150 ms s'affiche sans clignotement.
+const DIFFERE = "animate-in fade-in fill-mode-both delay-150 duration-300 motion-reduce:animate-none"
+
+/** Squelette de page (loading.tsx) : en-tête utilisable (menu), contenu en attente. */
+export async function PageEnChargement({ actions = false, children }: { actions?: boolean; children: React.ReactNode }) {
+  const t = await getTranslations("common")
+  return (
+    <>
+      <header className="sticky top-0 z-20 flex min-h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/95">
+        <div className="flex w-full items-center gap-1 px-4 py-2 lg:gap-2 lg:px-6">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mx-2 h-4 data-vertical:self-auto" />
+          <div className={`flex flex-1 flex-col gap-1.5 ${DIFFERE}`}>
+            <Skeleton className="h-4 w-44" />
+            <Skeleton className="h-3 w-64 max-w-full" />
+          </div>
+          {actions && <Skeleton className={`h-8 w-32 ${DIFFERE}`} />}
+        </div>
+      </header>
+      <PageBody>
+        <div role="status" aria-label={t("chargement")} className={`flex flex-col gap-4 md:gap-6 ${DIFFERE}`}>
+          {children}
+        </div>
+      </PageBody>
+    </>
+  )
+}
+
+export function SqueletteCartes({ nombre = 4 }: { nombre?: number }) {
+  return (
+    <Section className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+      {Array.from({ length: nombre }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+    </Section>
+  )
+}
+
+export function SqueletteTableau({ lignes = 6, filtres = true }: { lignes?: number; filtres?: boolean }) {
+  return (
+    <Section className="grid gap-2">
+      {filtres && (
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-9 w-full max-w-sm" />
+          <Skeleton className="h-9 w-28" />
+        </div>
+      )}
+      <div className="grid gap-px overflow-hidden rounded-lg border">
+        <Skeleton className="h-10 rounded-none" />
+        {Array.from({ length: lignes }, (_, i) => <Skeleton key={i} className="h-12 rounded-none opacity-60" />)}
+      </div>
+    </Section>
+  )
+}
+
+export function SqueletteOnglets({ nombre = 6 }: { nombre?: number }) {
+  return (
+    <Section className="flex gap-2 overflow-hidden">
+      {Array.from({ length: nombre }, (_, i) => <Skeleton key={i} className="h-8 w-24 shrink-0" />)}
+    </Section>
+  )
+}
+
+export function SqueletteFormulaire({ champs = 6 }: { champs?: number }) {
+  return (
+    <Section>
+      <div className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2 md:p-6">
+        {Array.from({ length: champs }, (_, i) => (
+          <div key={i} className="grid gap-2">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-9" />
+          </div>
+        ))}
+        <Skeleton className="h-9 w-32 sm:col-span-2" />
+      </div>
+    </Section>
+  )
+}

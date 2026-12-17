@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.234.239.85", "*.local"],
   experimental: {
     authInterrupts: true,
+    // Une page déjà vue se réaffiche aussitôt pendant 30 s ; toute action qui enregistre l’invalide.
+    staleTimes: { dynamic: 30 },
   },
   turbopack: {
     rules: {

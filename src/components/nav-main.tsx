@@ -1,6 +1,7 @@
 "use client"
 
-import Link from "next/link"
+import * as React from "react"
+import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
 import {
   BanknoteIcon,
@@ -16,6 +17,7 @@ import {
   FolderKanbanIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
+  LoaderCircleIcon,
   PackageIcon,
   ReceiptTextIcon,
   Settings2Icon,
@@ -60,15 +62,24 @@ const ICONES: Record<IconeNav, React.ComponentType> = {
   parametres: Settings2Icon,
 }
 
+/** Indicateur discret pendant que la page demandée se charge. */
+function EnCours() {
+  const { pending } = useLinkStatus()
+  return pending ? <LoaderCircleIcon aria-hidden className="ml-auto animate-spin text-sidebar-foreground/60" /> : null
+}
+
 export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
+  // Entrée cliquée : active tout de suite, sans attendre la nouvelle page
+  const [clic, setClic] = React.useState<{ url: string; depuis: string } | null>(null)
 
   // L'élément actif est celui dont l'URL est le préfixe le plus long du chemin courant
   const toutes = groupes.flatMap((g) => g.items.map((i) => i.url))
-  const active = toutes
+  const actuelle = toutes
     .filter((u) => pathname === u || pathname.startsWith(`${u}/`))
     .sort((a, b) => b.length - a.length)[0]
+  const active = clic?.depuis === pathname ? clic.url : actuelle
 
   return (
     <>
@@ -87,12 +98,16 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
                     <Link
                       href={item.url}
                       aria-current={item.url === active ? "page" : undefined}
-                      onClick={() => setOpenMobile(false)}
+                      onClick={() => {
+                        setOpenMobile(false)
+                        if (item.url !== actuelle) setClic({ url: item.url, depuis: pathname })
+                      }}
                     />
                   }
                 >
                   <Icone />
                   <span>{item.titre}</span>
+                  <EnCours />
                 </SidebarMenuButton>
               </SidebarMenuItem>
               )
