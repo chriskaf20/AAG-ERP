@@ -17,6 +17,7 @@ import { formatDate, formatDateHeure, formatMontant } from "@/lib/format"
 import { membresOrganisation } from "@/lib/membres"
 import { aRoleDeGestion, LECTURE_DOSSIERS, transitionsManuelles } from "@/lib/permissions"
 import { ActionsStatut } from "./actions-statut"
+import { SupprimerDossier } from "./supprimer-dossier"
 import { Affectations } from "./affectations"
 import { ModifierEquipe } from "../responsables"
 import { VerificationF02 } from "./verification-f02"
@@ -146,7 +147,12 @@ export default async function FicheDossier({ params, searchParams }: PageProps<"
           </span>
         }
         sousTitre={`${d.clients?.raison_sociale ?? ""} · ${d.service}`}
-        actions={<ActionsStatut dossierId={d.id} transitions={transitions} />}
+        actions={
+          <>
+            <ActionsStatut dossierId={d.id} transitions={transitions} />
+            {ctx.roles.includes("super_admin") && <SupprimerDossier dossierId={d.id} numero={d.numero} />}
+          </>
+        }
       />
       <PageBody>
         {d.statut_motif && ["complement_requis", "refuse", "classe_sans_suite"].includes(d.statut) && (

@@ -7,6 +7,7 @@ import { z } from "zod"
 import { messageErreur, type EtatAction } from "@/lib/actions"
 import { autoriser, getContexte } from "@/lib/contexte"
 import type { Enums } from "@/lib/database.types"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { dossierSchema, POINTS, verificationSchema } from "@/lib/schemas"
 
 const CHAMPS_F01 = [
@@ -37,9 +38,16 @@ const CHAMPS_F01 = [
 export async function creerDossier(_: EtatAction, fd: FormData): Promise<EtatAction> {
   const garde = await autoriser("dossiers.create")
   if (garde.refus) return garde.refus
+  const champs: Record<string, FormDataEntryValue | undefined> =
+    Object.fromEntries(CHAMPS_F01.map((k) => [k, fd.get(k) ?? undefined]))
+  const nouveauClient = fd.get("nouveau_client") === "1"
+  // Sans contact désigné ni saisi, le client lui-même est la personne de contact.
+  if (!champs.contact_id && !String(champs.contact_nom ?? "").trim()) {
+    champs.contact_nom = (nouveauClient ? champs.client_raison_sociale : fd.get("client_nom")) ?? undefined
+  }
   const parsed = dossierSchema.safeParse({
-    ...Object.fromEntries(CHAMPS_F01.map((k) => [k, fd.get(k) ?? undefined])),
-    nouveau_client: fd.get("nouveau_client") === "1",
+    ...champs,
+    nouveau_client: nouveauClient,
     pieces_recues: fd.getAll("pieces_recues"),
     coresponsables: fd.getAll("coresponsables"),
     accuse_reception_envoye: fd.get("accuse_reception_envoye") === "on",
@@ -67,6 +75,58 @@ export async function creerDossier(_: EtatAction, fd: FormData): Promise<EtatAct
   revalidatePath("/clients")
   revalidatePath("/dossiers")
   redirect("/dossiers/" + id)
+}
+
+const suppressionSchema = z.object({
+  numero: z.string().trim().min(1, "Retapez le numéro du dossier"),
+  motif: z.string().trim().min(5, "Motif obligatoire (5 caractères minimum)"),
+})
+
+/** Suppression définitive par l’administrateur ; les règles bloquantes sont dans supprimer_dossier(). */
+export async function supprimerDossier(dossierId: string, _: EtatAction, fd: FormData): Promise<EtatAction> {
+  const { supabase, roles } = await getContexte()
+  if (!roles.includes("super_admin")) return { message: "Suppression réservée à l’administrateur" }
+  const saisie = suppressionSchema.safeParse({ numero: fd.get("numero"), motif: fd.get("motif") })
+  if (!saisie.success) {
+    return { message: "Vérifiez les champs signalés", erreurs: z.flattenError(saisie.error).fieldErrors }
+  }
+  const { data, error } = await supabase.rpc("supprimer_dossier", {
+    p_dossier: z.uuid().parse(dossierId),
+    p_numero: saisie.data.numero,
+    p_motif: saisie.data.motif,
+  })
+  if (error || !data) return { message: messageErreur(error) }
+  await effacerFichiers(data.dossier_stockage)
+  revalidatePath("/dossiers")
+  revalidatePath("/tableau-de-bord")
+  redirect("/dossiers")
+}
+
+/** Fichiers du dossier supprimé : la RLS du stockage ne les rattache plus à rien, d’où le client d’administration. */
+async function effacerFichiers(prefixe: string) {
+  const stockage = createAdminClient().storage.from("dossiers")
+  const chemins: string[] = []
+  const parcourir = async (dossier: string): Promise<void> => {
+    for (let page = 0; ; page++) {
+      const { data, error } = await stockage.list(dossier, { limit: 1000, offset: page * 1000 })
+      if (error) throw error
+      for (const e of data) {
+        if (e.id) chemins.push(`${dossier}/${e.name}`)
+        else await parcourir(`${dossier}/${e.name}`)
+      }
+      if (data.length < 1000) return
+    }
+  }
+  try {
+    await parcourir(prefixe)
+    for (let i = 0; i < chemins.length; i += 1000) {
+      const { error } = await stockage.remove(chemins.slice(i, i + 1000))
+      if (error) throw error
+    }
+  } catch (cause) {
+    // Le dossier est déjà supprimé : on signale les fichiers restants sans bloquer.
+    console.error(`Fichiers du dossier ${prefixe} non effacés`, cause)
+  }
 }
 
 export async function changerStatut(

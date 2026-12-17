@@ -5,12 +5,13 @@ import { z } from "zod"
 
 import { messageErreur, type EtatAction } from "@/lib/actions"
 import { autoriser, getContexte } from "@/lib/contexte"
+import { UNITES } from "@/lib/unites"
 
 const schema = z.object({
   nom: z.string().trim().min(2, "Nom requis").max(150),
   description: z.string().trim().max(1000).nullable(),
   department_id: z.uuid().nullable(),
-  unite: z.enum(["forfait", "jour", "mois", "m2", "course"]),
+  unite: z.enum(UNITES),
   prix_base_usd: z.coerce.number().min(0, "Prix invalide"),
   actif: z.boolean(),
 })

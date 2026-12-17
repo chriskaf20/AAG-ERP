@@ -10,11 +10,12 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { LigneSaisie } from "@/app/(app)/finance/actions"
 import { formatMontant } from "@/lib/format"
+import { UNITES, type Unite } from "@/lib/unites"
 
 export type Ligne = {
   id: string
   description: string
-  unite: "forfait" | "jour" | "mois" | "m2" | "course"
+  unite: Unite
   quantite: number
   prix_unitaire: number
   remise_pct: number
@@ -29,8 +30,6 @@ export type Service = {
   unite: Ligne["unite"]
   prix_base_usd: number
 }
-
-const UNITES = ["forfait", "jour", "mois", "m2", "course"] as const
 
 const vide = (): LigneSaisie => ({
   service_id: null,
@@ -218,7 +217,7 @@ export function EditeurLignes({
                 </TableCell>
                 <TableCell>
                   <label htmlFor={`${id}-unite`} className="mb-1.5 block text-xs font-medium text-muted-foreground">Unité</label>
-                  <NativeSelect id={`${id}-unite`} form={`${id}-form`} value={nouvelle.unite}
+                  <NativeSelect id={`${id}-unite`} form={`${id}-form`} value={nouvelle.unite} className="min-w-28"
                     onChange={(e) => setNouvelle((n) => ({ ...n, unite: e.target.value as Ligne["unite"] }))}>
                     {UNITES.map((u) => (
                       <NativeSelectOption key={u} value={u}>{t(u)}</NativeSelectOption>

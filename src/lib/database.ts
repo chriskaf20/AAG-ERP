@@ -129,6 +129,8 @@ export type Database = MergeDeep<
           Args: { p_ip: string | null }
           Returns: { objet_type: ObjetSignable; objet_id: string; dossier_id: string; signature_id: string }
         }
+        // dossier_stockage : préfixe {organisation}/{numéro} du compartiment « dossiers »
+        supprimer_dossier: { Returns: { numero: string; dossier_stockage: string } }
       }
     }
   }

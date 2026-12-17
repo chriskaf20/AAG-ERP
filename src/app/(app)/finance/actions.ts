@@ -7,6 +7,7 @@ import { z } from "zod"
 
 import { messageErreur, type EtatAction } from "@/lib/actions"
 import { autoriser, getContexte } from "@/lib/contexte"
+import { UNITES } from "@/lib/unites"
 import { archiverDevisSigne } from "@/lib/documents-figes"
 import { formatMontant } from "@/lib/format"
 import type { Enums } from "@/lib/database.types"
@@ -106,7 +107,7 @@ export async function enregistrerEnteteDevis(
 const ligne = z.object({
   service_id: z.uuid().nullable(),
   description: z.string().trim().min(1, "Description requise").max(500),
-  unite: z.enum(["forfait", "jour", "mois", "m2", "course"]),
+  unite: z.enum(UNITES),
   quantite: z.coerce.number().positive("Quantité invalide"),
   prix_unitaire: z.coerce.number().min(0, "Prix invalide"),
   remise_pct: z.coerce.number().min(0).max(100),

@@ -5419,6 +5419,10 @@ export type Database = {
         }
         Returns: string
       }
+      supprimer_dossier: {
+        Args: { p_dossier: string; p_motif: string; p_numero: string }
+        Returns: Json
+      }
       taches_quotidiennes: { Args: never; Returns: Json }
       telecharger_sauvegarde: { Args: { p_jour: string }; Returns: string }
       transition_bon_commande: {
@@ -5710,7 +5714,17 @@ export type Database = {
         | "pv_lancement"
         | "pv_reception"
         | "rapport_intervention"
-      unite_service: "forfait" | "jour" | "mois" | "m2" | "course"
+      unite_service:
+        | "forfait"
+        | "jour"
+        | "mois"
+        | "m2"
+        | "course"
+        | "tonne"
+        | "voyage"
+        | "km"
+        | "heure"
+        | "unite"
       verification_decision: "accepte" | "complement_requis" | "refuse"
     }
     CompositeTypes: {
@@ -5995,7 +6009,18 @@ export const Constants = {
         "pv_reception",
         "rapport_intervention",
       ],
-      unite_service: ["forfait", "jour", "mois", "m2", "course"],
+      unite_service: [
+        "forfait",
+        "jour",
+        "mois",
+        "m2",
+        "course",
+        "tonne",
+        "voyage",
+        "km",
+        "heure",
+        "unite",
+      ],
       verification_decision: ["accepte", "complement_requis", "refuse"],
     },
   },

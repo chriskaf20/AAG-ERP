@@ -15,13 +15,14 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import { useAction } from "@/hooks/use-action"
 import { formatMontant } from "@/lib/format"
+import { UNITES, type Unite } from "@/lib/unites"
 import { enregistrerService } from "./actions"
 
 type Service = {
   id: string
   nom: string
   description: string | null
-  unite: "forfait" | "jour" | "mois" | "m2" | "course"
+  unite: Unite
   prix_base_usd: number
   actif: boolean
   department_id: string | null
@@ -29,7 +30,6 @@ type Service = {
 }
 
 const col = colonnes<Service>()
-const UNITES = ["forfait", "jour", "mois", "m2", "course"] as const
 
 export function CatalogueServices({
   services,

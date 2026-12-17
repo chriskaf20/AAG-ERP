@@ -17,12 +17,14 @@ type Equipe = {
   userId: string
   principal?: string | null
   autres?: string[]
+  /** Choix proposé à l’ouverture d’un dossier, s’il est éligible. */
+  defaut?: string
 }
 
-export function ChoixResponsables({ membres, departement, departements, userId, principal, autres = [] }: Equipe) {
+export function ChoixResponsables({ membres, departement, departements, userId, principal, autres = [], defaut }: Equipe) {
   const candidats = membres.filter(m => m.roles.includes("super_admin") || m.departementsOperations.length)
   const pilotes = candidats.filter(m => m.roles.includes("super_admin") || m.departementsOperations.includes(departement))
-  const [choix, setChoix] = useState(pilotes.find(m => m.id === principal)?.id ?? "")
+  const [choix, setChoix] = useState(pilotes.find(m => m.id === (principal ?? defaut))?.id ?? "")
   const [selection, setSelection] = useState(autres)
   const disponibles = candidats.filter(m => m.id !== choix)
   const libelle = (m: Membre) => {

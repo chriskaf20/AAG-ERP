@@ -161,7 +161,12 @@
     "jour": "Jour",
     "mois": "Mois",
     "m2": "m²",
-    "course": "Course"
+    "course": "Course",
+    "tonne": "Tonne",
+    "voyage": "Voyage",
+    "km": "Km",
+    "heure": "Heure",
+    "unite": "Unité"
   },
   "contratStatuts": {
     "brouillon": "Brouillon",

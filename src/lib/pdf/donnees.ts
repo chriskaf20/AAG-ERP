@@ -4,11 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 
 import type { Database } from "@/lib/database"
 import type { Tables } from "@/lib/database.types"
+import { UNITES_PDF } from "@/lib/unites"
 import type { ClientPdf, CommandePdfProps, InterventionPdfProps, ReceptionPdfProps, DevisPdfProps, FacturePdfProps, OrgPdf, RecuPdfProps, TotauxPdf } from "./documents"
 
 type Db = SupabaseClient<Database>
 
-const UNITES: Record<string, string> = { forfait: "forfait", jour: "j", mois: "mois", m2: "m²", course: "course" }
 const MODES: Record<string, string> = {
   banque: "Banque",
   mpesa: "M-Pesa",
@@ -60,7 +60,7 @@ export async function donneesDevis(db: Db, devisId: string): Promise<(DevisPdfPr
     ...ctx,
     devis: d,
     totaux: { ...d, devise: d.devise, taxes: taxes(d.taxes) },
-    lignes: lignes.data.map((l) => ({ ...l, montant_ht: l.montant_ht ?? 0, unite: UNITES[l.unite] ?? l.unite })),
+    lignes: lignes.data.map((l) => ({ ...l, montant_ht: l.montant_ht ?? 0, unite: UNITES_PDF[l.unite] })),
     signature: sig.data ? { nom: sig.data.nom_signataire, signe_le: sig.data.signe_le, image_png: sig.data.image_png, ip: sig.data.ip as string | null } : null,
   }
 }
@@ -76,7 +76,7 @@ export async function donneesFacture(db: Db, factureId: string): Promise<Facture
     ...ctx,
     facture: { ...f, solde_du: f.solde_du ?? 0, devis_numero: f.devis ? `${f.devis.numero} v${f.devis.version}` : null },
     totaux: { ...f, taxes: taxes(f.taxes) },
-    lignes: (lignes ?? []).map((l) => ({ ...l, montant_ht: l.montant_ht ?? 0, unite: UNITES[l.unite] ?? l.unite })),
+    lignes: (lignes ?? []).map((l) => ({ ...l, montant_ht: l.montant_ht ?? 0, unite: UNITES_PDF[l.unite] })),
   }
 }
 
