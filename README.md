@@ -20,6 +20,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint (règles Next.js) |
 | `npm run test:unit` | Tests unitaires (`tests/*.test.ts`) |
 | `npm run build` puis `npm run test:e2e` | Parcours Playwright sur le build de production, bureau et mobile |
+| `npm run test:db` | Migrations, jeu de démo et tests pgTAP sur une base en mémoire (PGlite), sans Docker ni réseau ; `npm run test:db -- 37` pour un seul fichier |
 | `supabase start` puis `supabase test db` | Migrations sur une base jetable et tests pgTAP (`supabase/tests`), Docker requis |
 
 La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance tout à chaque push, sur toute branche.
