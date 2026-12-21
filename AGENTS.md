@@ -13,3 +13,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Ne jamais modifier une migration déjà appliquée sur la base principale (washvttijowldzckfamu) : toujours en créer une nouvelle.
 - Jusqu'au jour J (7 décembre 2026), la recette peut se faire sur la base principale (données de démo uniquement). Après le jour J : plus aucun test sur la base principale ; recette sur une branche Supabase (offre Pro).
 - Règles du projet : voir CLAUDE.md.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
