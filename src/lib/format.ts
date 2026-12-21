@@ -18,6 +18,25 @@ export function formatDateHeure(d: string | null | undefined) {
   }).format(new Date(d))
 }
 
+const jourCivil = new Intl.DateTimeFormat("en-CA", { timeZone: FUSEAU_HORAIRE })
+const relatif = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" })
+
+/** Jour de la semaine et date, à Lubumbashi : « Lundi 21 décembre ». */
+export function formatJour(d = new Date()) {
+  const texte = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long", day: "numeric", month: "long", timeZone: FUSEAU_HORAIRE,
+  }).format(d)
+  return texte.charAt(0).toUpperCase() + texte.slice(1)
+}
+
+/** Ancienneté d’une date : « aujourd’hui », « hier », « il y a 3 jours » ; au-delà de 30 jours, la date. */
+export function formatDepuis(d: string | null | undefined, maintenant = new Date()) {
+  if (!d) return "—"
+  const civil = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : jourCivil.format(new Date(d))
+  const ecart = Math.round((Date.parse(civil) - Date.parse(jourCivil.format(maintenant))) / 86_400_000)
+  return ecart > 0 || ecart < -30 ? formatDate(d) : relatif.format(ecart, "day")
+}
+
 export function formatHeure(d: string) {
   return heure.format(new Date(d))
 }

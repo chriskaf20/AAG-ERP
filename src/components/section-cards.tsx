@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 export type StatCarte = {
@@ -9,43 +9,62 @@ export type StatCarte = {
   detail?: string
   icone?: React.ReactNode
   href?: string
+  /** Travail en attente : mis en avant (or) dès que la valeur n'est pas nulle. */
   accent?: boolean
+  /** Rien à signaler : valeur estompée. Par défaut, quand la valeur vaut 0. */
+  vide?: boolean
 }
 
-/** Cartes de statistiques (bloc dashboard-01 « section cards » adapté). */
-export function SectionCards({ cartes }: { cartes: StatCarte[] }) {
+/** Cartes de statistiques : pastille d'icône, libellé, valeur, précision. */
+export function SectionCards({ cartes, className }: { cartes: StatCarte[]; className?: string }) {
   return (
-    <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs sm:grid-cols-2 lg:px-6 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
+    <div className={cn("grid grid-cols-2 gap-3 px-4 lg:px-6 @3xl/main:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]", className)}>
       {cartes.map((c) => {
+        const vide = c.vide ?? c.valeur === 0
+        const enAvant = c.accent && !vide
         const contenu = (
           <Card
             className={cn(
-              "@container/card h-full transition-colors",
-              c.href && "hover:border-primary/40",
-              c.accent && "border-accent/60"
+              "@container/card h-full gap-0 shadow-xs transition-[box-shadow,background-color]",
+              c.href && "group-hover/stat:shadow-md group-hover/stat:ring-primary/25",
+              enAvant && "bg-accent/5 ring-accent/50"
             )}
           >
-            <CardHeader>
-              <CardDescription>{c.libelle}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                {c.valeur}
-              </CardTitle>
-              {c.icone && (
-                <CardAction className={cn("text-muted-foreground", c.accent && "text-accent")}>
-                  {c.icone}
-                </CardAction>
-              )}
+            <CardHeader className="gap-3 max-sm:px-3">
+              <div className="flex items-center gap-2.5 max-sm:flex-col max-sm:items-start max-sm:gap-2">
+                {c.icone && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary dark:bg-primary/25 dark:text-foreground [&_svg]:size-4",
+                      enAvant && "bg-accent/20 text-accent dark:text-accent",
+                      vide && "opacity-60"
+                    )}
+                  >
+                    {c.icone}
+                  </span>
+                )}
+                <CardDescription className="leading-tight">{c.libelle}</CardDescription>
+              </div>
+              <div className="grid gap-0.5">
+                <CardTitle
+                  className={cn(
+                    "text-2xl font-semibold tracking-tight tabular-nums @[250px]/card:text-[1.75rem]",
+                    vide && "text-muted-foreground"
+                  )}
+                >
+                  {c.valeur}
+                </CardTitle>
+                {c.detail && <p className="text-xs text-muted-foreground">{c.detail}</p>}
+              </div>
             </CardHeader>
-            {c.detail && (
-              <CardFooter className="text-sm text-muted-foreground">{c.detail}</CardFooter>
-            )}
           </Card>
         )
         return c.href ? (
           <Link
             key={c.libelle}
             href={c.href}
-            className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="group/stat rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {contenu}
           </Link>

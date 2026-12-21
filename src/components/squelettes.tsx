@@ -35,7 +35,7 @@ export async function PageEnChargement({ actions = false, children }: { actions?
 
 export function SqueletteCartes({ nombre = 4 }: { nombre?: number }) {
   return (
-    <Section className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+    <Section className="grid grid-cols-2 gap-3 @3xl/main:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
       {Array.from({ length: nombre }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
     </Section>
   )
@@ -54,6 +54,16 @@ export function SqueletteTableau({ lignes = 6, filtres = true }: { lignes?: numb
         <Skeleton className="h-10 rounded-none" />
         {Array.from({ length: lignes }, (_, i) => <Skeleton key={i} className="h-12 rounded-none opacity-60" />)}
       </div>
+    </Section>
+  )
+}
+
+/** Bloc plein (carte de synthèse) avec son titre de section. */
+export function SqueletteBloc({ hauteur = "h-44" }: { hauteur?: string }) {
+  return (
+    <Section className="grid gap-2.5">
+      <Skeleton className="h-3.5 w-32" />
+      <Skeleton className={`${hauteur} rounded-xl`} />
     </Section>
   )
 }

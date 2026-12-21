@@ -3,29 +3,42 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import {
+  ArchiveIcon,
+  ArrowRightIcon,
   BellIcon,
+  CircleCheckIcon,
   ClipboardCheckIcon,
+  FolderKanbanIcon,
   FolderOpenIcon,
-  HandCoinsIcon,
-  HourglassIcon,
+  IdCardIcon,
+  PlusIcon,
+  ReceiptTextIcon,
   SearchCheckIcon,
   SendIcon,
+  TriangleAlertIcon,
   UserCheckIcon,
+  UserRoundIcon,
+  UsersIcon,
+  WalletIcon,
 } from "lucide-react"
 
 import { ButtonLink } from "@/components/button-link"
-import { PageBody, Section } from "@/components/page-body"
+import { PageBody, Section, TitreSection } from "@/components/page-body"
 import { SectionCards, type StatCarte } from "@/components/section-cards"
 import { SiteHeader } from "@/components/site-header"
 import { StatutBadge } from "@/components/statut-badge"
+import { BlocFinances } from "@/components/tableau-de-bord/bloc-finances"
+import { CircuitDossiers } from "@/components/tableau-de-bord/circuit-dossiers"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { dateFacturation, trancheImpaye } from "@/lib/anciennete-factures"
 import { getContexte, getOrgId, getSupabase } from "@/lib/contexte"
-import { formatDate, formatDateHeure, formatMontant } from "@/lib/format"
-import { cartesIndicateurs } from "@/lib/indicateurs-cartes"
+import { formatDate, formatDateHeure, formatDepuis, formatJour, formatMontant } from "@/lib/format"
 import { accueil } from "@/lib/navigation"
-import { a, aUne, LECTURE_DOSSIERS, STATUTS, STATUTS_TERMINAUX, type DossierStatut } from "@/lib/permissions"
+import { a, aUne, LECTURE_DOSSIERS, STATUTS_TERMINAUX, type DossierStatut } from "@/lib/permissions"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Tableau de bord" }
 
@@ -101,7 +114,7 @@ export default async function TableauDeBord() {
       href: verifs?.length || devisAValider?.length ? "#a-traiter" : undefined,
       valeur: (verifs?.length ?? 0) + (devisAValider?.length ?? 0),
       detail: `${verifs?.length ?? 0} fiche(s) F-02, ${devisAValider?.length ?? 0} devis au-dessus du seuil`,
-      icone: <UserCheckIcon className="size-5" />,
+      icone: <UserCheckIcon />,
       accent: true,
     })
   }
@@ -111,58 +124,53 @@ export default async function TableauDeBord() {
       href: devisAEnvoyer?.length ? "#a-traiter" : "/devis",
       valeur: devisAEnvoyer?.length ?? 0,
       detail: "Soumis par les responsables de dossier",
-      icone: <SendIcon className="size-5" />,
+      icone: <SendIcon />,
       accent: true,
     })
   }
+  let acomptes: { montant: number; nb: number } | undefined
+  let echus: { montant: number; nb: number } | undefined
   if (a(p, "factures.write") && factures) {
     const ouvertes = factures.filter((f) => !["brouillon", "payee", "annulee"].includes(f.statut) && (f.solde_du ?? 0) > 0)
-    const acomptes = ouvertes.filter((f) => f.type === "acompte")
+    const somme = (liste: typeof ouvertes) => ({
+      montant: liste.reduce((s, f) => s + usd(f.solde_du ?? 0, f.devise, f.taux_cdf), 0),
+      nb: liste.length,
+    })
     const aujourdHui = dateFacturation()
-    const echus = ouvertes.filter((f) => trancheImpaye(f.echeance, aujourdHui) !== "non_echu")
-    cartes.push(
-      {
-        libelle: "Acomptes à encaisser",
-        valeur: formatMontant(acomptes.reduce((s, f) => s + usd(f.solde_du ?? 0, f.devise, f.taux_cdf), 0), "USD"),
-        detail: `${acomptes.length} facture(s)`,
-        icone: <HandCoinsIcon className="size-5" />,
-        href: "/finance",
-      },
-      {
-        libelle: "Factures en brouillon",
-        valeur: factures.filter((f) => f.statut === "brouillon").length,
-        detail: "À vérifier avant émission",
-        icone: <ClipboardCheckIcon className="size-5" />,
-        href: "/factures?statut=brouillon",
-      },
-      {
-        libelle: "Impayés échus",
-        valeur: formatMontant(echus.reduce((s, f) => s + usd(f.solde_du ?? 0, f.devise, f.taux_cdf), 0), "USD"),
-        detail: `${echus.length} facture(s)`,
-        icone: <HourglassIcon className="size-5" />,
-        href: "/finance",
-      }
-    )
+    acomptes = somme(ouvertes.filter((f) => f.type === "acompte"))
+    echus = somme(ouvertes.filter((f) => trancheImpaye(f.echeance, aujourdHui) !== "non_echu"))
+    cartes.push({
+      libelle: "Factures en brouillon",
+      valeur: factures.filter((f) => f.statut === "brouillon").length,
+      detail: "À vérifier avant émission",
+      icone: <ClipboardCheckIcon />,
+      href: "/factures?statut=brouillon",
+      accent: true,
+    })
   }
   if (lit) {
     const actifs = liste.filter((d) => !STATUTS_TERMINAUX.includes(d.statut))
     cartes.push(
       {
-        libelle: a(p, "dossiers.read_own") && !a(p, "dossiers.read_all") ? "Mes dossiers actifs" : "Dossiers actifs",
-        valeur: actifs.length,
-        detail: `${liste.length} visible(s)`,
-        icone: <FolderOpenIcon className="size-5" />,
-        href: "/dossiers?statut=actifs",
-      },
-      {
         libelle: t("statuts.en_verification"),
         valeur: nb("en_verification") + nb("complement_requis"),
         detail: "En vérification ou complément requis",
-        icone: <SearchCheckIcon className="size-5" />,
+        icone: <SearchCheckIcon />,
         href: "/dossiers?statut=a_verifier",
+        accent: true,
+      },
+      {
+        libelle: a(p, "dossiers.read_own") && !a(p, "dossiers.read_all") ? "Mes dossiers actifs" : "Dossiers actifs",
+        valeur: actifs.length,
+        detail: `${liste.length} dossier(s) visible(s)`,
+        icone: <FolderOpenIcon />,
+        href: "/dossiers?statut=actifs",
       }
     )
   }
+  // « Tout est à jour » : aucun compteur de travail en attente
+  const aJour = cartes.some((c) => c.accent) && cartes.every((c) => !c.accent || c.valeur === 0)
+  const prenom = ctx.profil?.nom_complet?.trim().split(/\s+/)[0] ?? ""
 
   const onglets: Partial<Record<DossierStatut, string>> = {
     en_verification: "verification",
@@ -176,58 +184,129 @@ export default async function TableauDeBord() {
   const mesDossiers = a(p, "dossiers.verify")
     ? liste.filter((d) => (d.responsable_id === ctx.userId || d.coresponsable) && PROCHAINE_ACTION[d.statut])
     : []
-  const repartition = STATUTS.filter((s) => nb(s) > 0)
-  const max = Math.max(1, ...repartition.map(nb))
+  const enRetardSauvegarde = !!sauvegarde && (sauvegarde.jours_sans_telechargement === null || sauvegarde.jours_sans_telechargement > 8)
+  const raccourcis = [
+    a(p, "admin.users") && { href: "/admin/utilisateurs", libelle: "Utilisateurs", icone: <UsersIcon /> },
+    a(p, "dossiers.decide") && { href: "/dossiers?statut=a_verifier", libelle: "Examiner les dossiers", icone: <SearchCheckIcon /> },
+    a(p, "execution.write") && { href: "/dossiers?responsable=moi&statut=actifs", libelle: "Mes dossiers actifs", icone: <FolderKanbanIcon /> },
+    a(p, "factures.write") && { href: "/dossiers?statut=receptionne_a_facturer", libelle: "À facturer", icone: <ReceiptTextIcon /> },
+    a(p, "paiements.write") && { href: "/paiements", libelle: "Paiements", icone: <WalletIcon /> },
+    a(p, "rh.personnel") && { href: "/rh", libelle: "Personnel", icone: <IdCardIcon /> },
+    ctx.roles.includes("client") && { href: "/portail", libelle: "Mon portail client", icone: <UserRoundIcon /> },
+  ].filter((x) => !!x)
 
   return (
     <>
       <SiteHeader
-        titre={`Bonjour ${ctx.profil?.nom_complet?.split(" ")[0] ?? ""}`.trim()}
-        sousTitre={ctx.roles.map((r) => t(`roles.${r}`)).join(" · ")}
+        titre={prenom ? `Bonjour ${prenom.charAt(0).toLocaleUpperCase("fr-FR")}${prenom.slice(1)}` : "Bonjour"}
+        sousTitre={[formatJour(), ...ctx.roles.map((r) => t(`roles.${r}`))].join(" · ")}
         actions={
           a(p, "dossiers.create") ? (
             <ButtonLink href="/dossiers/nouveau" size="sm">
+              <PlusIcon data-icon="inline-start" />
               Nouveau dossier
             </ButtonLink>
           ) : null
         }
       />
       <PageBody>
-        <Section className="flex flex-wrap gap-2">
-          {a(p, "admin.users") && <ButtonLink href="/admin/utilisateurs" variant="outline" size="sm">Gérer les utilisateurs</ButtonLink>}
-          {a(p, "dossiers.decide") && <ButtonLink href="/dossiers?statut=a_verifier" variant="outline" size="sm">Examiner les dossiers</ButtonLink>}
-          {a(p, "execution.write") && <ButtonLink href="/dossiers?responsable=moi&statut=actifs" variant="outline" size="sm">Mes dossiers actifs</ButtonLink>}
-          {a(p, "factures.write") && <ButtonLink href="/dossiers?statut=receptionne_a_facturer" variant="outline" size="sm">Dossiers à facturer</ButtonLink>}
-          {a(p, "paiements.write") && <ButtonLink href="/paiements" variant="outline" size="sm">Paiements</ButtonLink>}
-          {a(p, "rh.personnel") && <ButtonLink href="/rh" variant="outline" size="sm">Personnel</ButtonLink>}
-          {ctx.roles.includes("client") && <ButtonLink href="/portail" variant="outline" size="sm">Mon portail client</ButtonLink>}
-        </Section>
         {sauvegarde && (
           <Section>
-            <Card className={sauvegarde.jours_sans_telechargement === null || sauvegarde.jours_sans_telechargement > 8 ? "border-destructive/50" : undefined}>
-              <CardHeader>
-                <CardTitle>Sauvegarde hors site</CardTitle>
-                <CardDescription>
+            <Alert className={cn("items-center", enRetardSauvegarde && "border-warning/40 bg-warning/10")}>
+              {enRetardSauvegarde ? <TriangleAlertIcon className="text-warning" /> : <ArchiveIcon className="text-muted-foreground" />}
+              <AlertTitle>Sauvegarde hors site</AlertTitle>
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <span>
                   {sauvegarde.dernier_telechargement
-                    ? `Dernier téléchargement de l’archive : ${formatDateHeure(sauvegarde.dernier_telechargement)}`
+                    ? `Dernier téléchargement de l’archive : ${formatDateHeure(sauvegarde.dernier_telechargement)}.`
                     : "L’archive hebdomadaire n’a encore jamais été téléchargée."}
                   {(sauvegarde.jours_sans_telechargement ?? 0) > 8 && " Plus de 8 jours sans copie hors site : téléchargez-la et rangez-la dans le Drive."}
-                </CardDescription>
-              </CardHeader>
-              {sauvegarde.derniere_archive && (
-                <CardContent className="text-sm">
-                  <a className="underline" href={`/sauvegardes/${sauvegarde.derniere_archive}`}>
+                </span>
+                {sauvegarde.derniere_archive && (
+                  <a className={buttonVariants({ variant: "outline", size: "sm" })} href={`/sauvegardes/${sauvegarde.derniere_archive}`}>
                     Télécharger l’archive du {formatDate(sauvegarde.derniere_archive)}
                   </a>
-                </CardContent>
-              )}
+                )}
+              </AlertDescription>
+            </Alert>
+          </Section>
+        )}
+
+        {raccourcis.length > 0 && (
+          <Section>
+            <nav aria-label="Raccourcis" className="flex flex-wrap gap-2">
+              {raccourcis.map((r) => (
+                <ButtonLink key={r.href} href={r.href} variant="outline" size="sm" className="bg-card shadow-xs [&_svg]:text-primary dark:[&_svg]:text-accent">
+                  {r.icone}
+                  {r.libelle}
+                </ButtonLink>
+              ))}
+            </nav>
+          </Section>
+        )}
+
+        {cartes.length > 0 && (
+          <section>
+            <div className="px-4 lg:px-6">
+              <TitreSection aside={aJour && (
+                <span className="flex items-center gap-1.5 text-success">
+                  <CircleCheckIcon className="size-4" aria-hidden /> Tout est à jour
+                </span>
+              )}>
+                À traiter
+              </TitreSection>
+            </div>
+            <SectionCards cartes={cartes} />
+          </section>
+        )}
+
+        {((verifs?.length ?? 0) > 0 || (devisAValider?.length ?? 0) > 0 || (devisAEnvoyer?.length ?? 0) > 0) && (
+          <Section>
+            <Card className="shadow-xs ring-accent/50">
+              <CardHeader>
+                <CardTitle id="a-traiter" className="scroll-mt-24">Décisions et envois en attente</CardTitle>
+                <CardDescription>Ce qui vous revient, du plus ancien au plus récent</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col divide-y">
+                {(verifs ?? []).map((v) => (
+                  <Link key={v.id} href={`/dossiers/${v.dossiers.id}?onglet=verification`} className="flex flex-wrap justify-between gap-2 py-2.5 hover:text-primary">
+                    <span className="font-medium">F-02 — {v.dossiers.numero} · {v.dossiers.clients?.raison_sociale}</span>
+                    <span className="text-sm text-muted-foreground">Proposition : {v.decision ? t(`verification.decisions.${v.decision}`) : "—"}</span>
+                  </Link>
+                ))}
+                {(devisAValider ?? []).map((d) => (
+                  <Link key={d.id} href={`/dossiers/${d.dossier_id}?onglet=devis`} className="flex flex-wrap justify-between gap-2 py-2.5 hover:text-primary">
+                    <span className="font-medium">Valider le devis {d.numero} v{d.version} · {d.dossiers?.clients?.raison_sociale}</span>
+                    <span className="text-sm tabular-nums">{formatMontant(d.total_ttc_usd, "USD")}</span>
+                  </Link>
+                ))}
+                {(devisAEnvoyer ?? []).map((d) => (
+                  <Link key={d.id} href={`/dossiers/${d.dossier_id}?onglet=devis`} className="flex flex-wrap justify-between gap-2 py-2.5 hover:text-primary">
+                    <span className="font-medium">Envoyer le devis {d.numero} v{d.version} · {d.dossiers?.clients?.raison_sociale}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {d.depasse_seuil && d.statut !== "valide" ? "En attente de validation du gérant" : formatMontant(d.total_ttc, d.devise)}
+                    </span>
+                  </Link>
+                ))}
+              </CardContent>
             </Card>
           </Section>
         )}
-        {cartes.length > 0 && <SectionCards cartes={cartes.slice(0, 8)} />}
-        {ind && <SectionCards cartes={cartesIndicateurs(ind)} />}
 
-        {!!bonsAValider?.data?.length && <Section><Card>
+        {(ind || acomptes || echus) && (
+          <Section>
+            <TitreSection aside={
+              <Link href={ind ? "/rapports" : "/finance"} className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+                {ind ? "Rapports" : "Finance"} <ArrowRightIcon className="size-3.5" aria-hidden />
+              </Link>
+            }>
+              Finances {ind?.annee ?? new Date().getFullYear()}
+            </TitreSection>
+            <BlocFinances indicateurs={ind} acomptes={acomptes} echus={echus} />
+          </Section>
+        )}
+
+        {!!bonsAValider?.data?.length && <Section><Card className="shadow-xs">
           <CardHeader><CardTitle>Bons de commande à valider</CardTitle></CardHeader>
           <CardContent><ul className="grid gap-2 text-sm">
             {bonsAValider.data.map(bon => <li key={bon.id}>
@@ -238,7 +317,7 @@ export default async function TableauDeBord() {
         </Card></Section>}
 
         {alertes.length > 0 && <Section className="grid gap-4 lg:grid-cols-3">
-          {alertes.map(groupe => <Card key={groupe.titre}>
+          {alertes.map(groupe => <Card key={groupe.titre} className="shadow-xs">
             <CardHeader><CardTitle>{groupe.titre}</CardTitle></CardHeader>
             <CardContent><ul className="grid gap-3 text-sm">
               {groupe.elements.map(element => <li key={element.id}>
@@ -251,7 +330,7 @@ export default async function TableauDeBord() {
 
         {(notifs?.length ?? 0) > 0 && (
           <Section>
-            <Card>
+            <Card className="shadow-xs">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <BellIcon className="size-4" aria-hidden /> Notifications
@@ -269,31 +348,18 @@ export default async function TableauDeBord() {
           </Section>
         )}
 
-        {((verifs?.length ?? 0) > 0 || (devisAValider?.length ?? 0) > 0 || (devisAEnvoyer?.length ?? 0) > 0) && (
+        {mesDossiers.length > 0 && (
           <Section>
-            <Card className="border-accent/60">
-              <CardHeader>
-                <CardTitle id="a-traiter" className="scroll-mt-24">À traiter</CardTitle>
-                <CardDescription>Décisions et envois qui vous reviennent</CardDescription>
-              </CardHeader>
+            <TitreSection>Mes dossiers et prochaines actions</TitreSection>
+            <Card className="py-1 shadow-xs">
               <CardContent className="flex flex-col divide-y">
-                {(verifs ?? []).map((v) => (
-                  <Link key={v.id} href={`/dossiers/${v.dossiers.id}?onglet=verification`} className="flex flex-wrap justify-between gap-2 py-2 hover:text-primary">
-                    <span className="font-medium">F-02 — {v.dossiers.numero} · {v.dossiers.clients?.raison_sociale}</span>
-                    <span className="text-sm text-muted-foreground">Proposition : {v.decision ? t(`verification.decisions.${v.decision}`) : "—"}</span>
-                  </Link>
-                ))}
-                {(devisAValider ?? []).map((d) => (
-                  <Link key={d.id} href={`/dossiers/${d.dossier_id}?onglet=devis`} className="flex flex-wrap justify-between gap-2 py-2 hover:text-primary">
-                    <span className="font-medium">Valider le devis {d.numero} v{d.version} · {d.dossiers?.clients?.raison_sociale}</span>
-                    <span className="text-sm tabular-nums">{formatMontant(d.total_ttc_usd, "USD")}</span>
-                  </Link>
-                ))}
-                {(devisAEnvoyer ?? []).map((d) => (
-                  <Link key={d.id} href={`/dossiers/${d.dossier_id}?onglet=devis`} className="flex flex-wrap justify-between gap-2 py-2 hover:text-primary">
-                    <span className="font-medium">Envoyer le devis {d.numero} v{d.version} · {d.dossiers?.clients?.raison_sociale}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {d.depasse_seuil && d.statut !== "valide" ? "En attente de validation du gérant" : formatMontant(d.total_ttc, d.devise)}
+                {mesDossiers.map((d) => (
+                  <Link key={d.id} href={`/dossiers/${d.id}?onglet=${onglets[d.statut] ?? "resume"}`} className="flex flex-wrap items-center gap-2 py-3 hover:text-primary">
+                    <span className="font-medium">{d.numero}</span>
+                    <StatutBadge statut={d.statut} />
+                    <span className="flex-1 truncate text-sm text-muted-foreground">{d.clients?.raison_sociale}</span>
+                    <span className="flex w-full items-center gap-1 text-sm font-medium text-primary sm:w-auto dark:text-accent">
+                      {PROCHAINE_ACTION[d.statut]} <ArrowRightIcon className="size-3.5" aria-hidden />
                     </span>
                   </Link>
                 ))}
@@ -302,87 +368,67 @@ export default async function TableauDeBord() {
           </Section>
         )}
 
-        {mesDossiers.length > 0 && (
+        {lit && (
           <Section>
-            <Card>
-              <CardHeader>
-                <CardTitle>Mes dossiers et prochaines actions</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col divide-y">
-                {mesDossiers.map((d) => (
-                  <Link key={d.id} href={`/dossiers/${d.id}?onglet=${onglets[d.statut] ?? "resume"}`} className="flex flex-wrap items-center gap-2 py-3 hover:text-primary">
-                    <span className="font-medium">{d.numero}</span>
-                    <StatutBadge statut={d.statut} />
-                    <span className="flex-1 truncate text-sm text-muted-foreground">{d.clients?.raison_sociale}</span>
-                    <span className="w-full text-sm font-medium text-primary sm:w-auto">{PROCHAINE_ACTION[d.statut]} →</span>
-                  </Link>
-                ))}
-              </CardContent>
-            </Card>
+            <TitreSection>Circuit des dossiers</TitreSection>
+            <CircuitDossiers comptes={Object.fromEntries(parStatut)} />
           </Section>
         )}
 
         {lit && (
-          <Section className="grid gap-4 @4xl/main:grid-cols-3">
-            <Card>
-              <CardHeader>
-                <CardTitle>Répartition par statut</CardTitle>
-                <CardDescription>Dossiers visibles selon vos rôles</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                {repartition.length === 0 && <p className="text-sm text-muted-foreground">Aucun dossier.</p>}
-                {repartition.map((s) => (
-                  <Link key={s} href={`/dossiers?statut=${s}`} className="group flex flex-col gap-1">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="group-hover:text-primary">{t(`statuts.${s}`)}</span>
-                      <span className="font-medium tabular-nums">{nb(s)}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-muted" aria-hidden>
-                      <div className="h-2 rounded-full bg-primary" style={{ width: `${(nb(s) / max) * 100}%` }} />
-                    </div>
-                  </Link>
-                ))}
-              </CardContent>
-            </Card>
-            <Card className="@4xl/main:col-span-2">
-              <CardHeader>
-                <CardTitle>Derniers dossiers</CardTitle>
-              </CardHeader>
-              <CardContent className="overflow-x-auto">
+          <Section>
+            <TitreSection aside={liste.length > 0 && (
+              <Link href="/dossiers" className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+                Tous les dossiers <ArrowRightIcon className="size-3.5" aria-hidden />
+              </Link>
+            )}>
+              Derniers dossiers
+            </TitreSection>
+            <Card className="py-0 shadow-xs">
+              {liste.length === 0 ? (
+                <p className="p-4 text-sm text-muted-foreground">Aucun dossier pour l’instant.</p>
+              ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Numéro</TableHead>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-4">Dossier</TableHead>
                       <TableHead>Client</TableHead>
-                      <TableHead className="hidden sm:table-cell">Reçu le</TableHead>
-                      <TableHead>Statut</TableHead>
+                      <TableHead className="hidden sm:table-cell">Reçu</TableHead>
+                      <TableHead className="hidden pr-4 text-right sm:table-cell">Statut</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {liste.slice(0, 8).map((d) => (
-                      <TableRow key={d.id}>
-                        <TableCell>
-                          <Link href={`/dossiers/${d.id}`} className="font-medium text-primary hover:underline dark:text-foreground">
+                      <TableRow key={d.id} className="relative">
+                        <TableCell className="pl-4">
+                          {/* Le lien couvre toute la ligne */}
+                          <Link href={`/dossiers/${d.id}`} className="font-medium text-primary after:absolute after:inset-0 hover:underline dark:text-foreground">
                             {d.numero}
                           </Link>
                         </TableCell>
-                        <TableCell className="max-w-48 truncate">{d.clients?.raison_sociale}</TableCell>
-                        <TableCell className="hidden sm:table-cell">{formatDate(d.date_reception)}</TableCell>
-                        <TableCell>
+                        <TableCell className="max-w-56 max-sm:pr-4">
+                          <span className="block truncate">{d.clients?.raison_sociale}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{d.service}</span>
+                          <StatutBadge statut={d.statut} className="mt-1 sm:hidden" />
+                        </TableCell>
+                        <TableCell className="hidden text-muted-foreground sm:table-cell" title={formatDate(d.date_reception)}>
+                          {formatDepuis(d.date_reception)}
+                        </TableCell>
+                        <TableCell className="hidden pr-4 text-right sm:table-cell">
                           <StatutBadge statut={d.statut} />
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-              </CardContent>
+              )}
             </Card>
           </Section>
         )}
 
         {!lit && !ind && (
           <Section>
-            <Card>
+            <Card className="shadow-xs">
               <CardHeader>
                 <CardTitle>Administration</CardTitle>
                 <CardDescription>Votre rôle ne donne pas accès aux données métier.</CardDescription>
