@@ -2897,6 +2897,7 @@ export type Database = {
           id: string
           nom_complet: string
           organization_id: string | null
+          photo: string | null
           telephone: string | null
           updated_at: string
         }
@@ -2910,6 +2911,7 @@ export type Database = {
           id: string
           nom_complet?: string
           organization_id?: string | null
+          photo?: string | null
           telephone?: string | null
           updated_at?: string
         }
@@ -2923,6 +2925,7 @@ export type Database = {
           id?: string
           nom_complet?: string
           organization_id?: string | null
+          photo?: string | null
           telephone?: string | null
           updated_at?: string
         }
@@ -5176,6 +5179,7 @@ export type Database = {
         Returns: undefined
       }
       rapport_indicateurs: { Args: { p_org: string }; Returns: Json }
+      rapport_tendances: { Args: { p_org: string }; Returns: Json }
       rattacher_archive_devis_existante: {
         Args: { p_devis: string }
         Returns: string

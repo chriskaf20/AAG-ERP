@@ -1,15 +1,18 @@
 import { getTranslations } from "next-intl/server"
 
+import { OutilsEntete } from "@/components/outils-entete"
 import { PageBody, Section } from "@/components/page-body"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 
 // Apparition différée : une page qui répond en moins de 150 ms s'affiche sans clignotement.
 const DIFFERE = "animate-in fade-in fill-mode-both delay-150 duration-300 motion-reduce:animate-none"
 
 /** Squelette de page (loading.tsx) : en-tête utilisable (menu), contenu en attente. */
-export async function PageEnChargement({ actions = false, children }: { actions?: boolean; children: React.ReactNode }) {
+/** `fond` : fond gris du tableau de bord, pour que la page n'apparaisse pas en deux temps. */
+export async function PageEnChargement({ actions = false, fond = false, children }: { actions?: boolean; fond?: boolean; children: React.ReactNode }) {
   const t = await getTranslations("common")
   return (
     <>
@@ -22,13 +25,16 @@ export async function PageEnChargement({ actions = false, children }: { actions?
             <Skeleton className="h-3 w-64 max-w-full" />
           </div>
           {actions && <Skeleton className={`h-8 w-32 ${DIFFERE}`} />}
+          <OutilsEntete />
         </div>
       </header>
-      <PageBody>
-        <div role="status" aria-label={t("chargement")} className={`flex flex-col gap-4 md:gap-6 ${DIFFERE}`}>
-          {children}
-        </div>
-      </PageBody>
+      <div className={cn("flex flex-1 flex-col", fond && "bg-muted/60 md:rounded-b-xl dark:bg-transparent")}>
+        <PageBody>
+          <div role="status" aria-label={t("chargement")} className={`flex flex-col gap-4 md:gap-6 ${DIFFERE}`}>
+            {children}
+          </div>
+        </PageBody>
+      </div>
     </>
   )
 }

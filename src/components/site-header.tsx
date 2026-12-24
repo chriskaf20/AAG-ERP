@@ -1,3 +1,4 @@
+import { OutilsEntete } from "@/components/outils-entete"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 
@@ -21,6 +22,7 @@ export function SiteHeader({
           {sousTitre && <p className="truncate text-xs text-muted-foreground">{sousTitre}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        <OutilsEntete />
       </div>
     </header>
   )

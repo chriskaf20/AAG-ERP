@@ -7,6 +7,7 @@ import { KeyRoundIcon, PencilIcon, SearchIcon, Trash2Icon, UserCheckIcon, UserXI
 import Link from "next/link"
 
 import { colonnes, DataTable } from "@/components/data-table"
+import { AvatarCompte } from "@/components/nav-user"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -22,6 +23,7 @@ type Utilisateur = {
   telephone: string | null
   desactive: boolean
   roles: string[]
+  photo: string | null
 }
 
 const col = colonnes<Utilisateur>()
@@ -50,12 +52,15 @@ export function UtilisateursTable({ utilisateurs, moi }: { utilisateurs: Utilisa
         col.accessor("nom", {
           header: "Nom",
           cell: ({ row }) => (
-            <div>
-              <p className="font-medium">
-                {row.original.nom}
-                {row.original.desactive && <Badge variant="destructive" className="ml-2">Désactivé</Badge>}
-              </p>
-              <p className="text-xs text-muted-foreground">{row.original.email}</p>
+            <div className="flex items-center gap-3">
+              <AvatarCompte utilisateur={row.original} className="size-9" />
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {row.original.nom}
+                  {row.original.desactive && <Badge variant="destructive" className="ml-2">Désactivé</Badge>}
+                </p>
+                <p className="text-xs text-muted-foreground">{row.original.email}</p>
+              </div>
             </div>
           ),
         }),

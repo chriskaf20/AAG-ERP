@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
+import { NavUser, type CompteAffiche } from "@/components/nav-user"
 import { OrgSwitcher } from "@/components/org-switcher"
 import {
   Sidebar,
@@ -17,7 +17,7 @@ import type { NavGroupe } from "@/lib/navigation"
 export type AppSidebarProps = {
   organisation: { id: string; nom: string; sigle: string | null }
   organisations: { id: string; nom: string; sigle: string | null }[]
-  utilisateur: { nom: string; email: string; roles: string }
+  utilisateur: CompteAffiche
   groupes: NavGroupe[]
 } & React.ComponentProps<typeof Sidebar>
 

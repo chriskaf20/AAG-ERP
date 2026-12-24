@@ -98,7 +98,7 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
             <SidebarMenuButton
               tooltip={item.titre}
               isActive={item.url === active}
-              className="text-sidebar-foreground/85 [&_svg]:text-sidebar-foreground/55 hover:[&_svg]:text-sidebar-accent-foreground data-active:[&_svg]:text-sidebar-primary"
+              className="text-sidebar-foreground/85 [&_svg]:text-sidebar-foreground/55 hover:[&_svg]:text-sidebar-accent-foreground data-active:[&_svg]:text-sidebar-primary-foreground"
               render={
                 <Link
                   href={item.url}

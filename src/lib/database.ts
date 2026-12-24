@@ -2,7 +2,7 @@ import type { MergeDeep } from "type-fest"
 
 import type { Database as DatabaseGeneree, Tables as TablesGenerees } from "./database.types"
 import type { ContenuF03 } from "./f03"
-import type { Indicateurs } from "./indicateurs"
+import type { Indicateurs, Tendances } from "./indicateurs"
 import type { FicheMission, MissionResume } from "./missions"
 import type { AppRole, DossierStatut, DroitsDossier } from "./permissions"
 
@@ -124,6 +124,7 @@ export type Database = MergeDeep<
         mes_missions: { Returns: MissionResume[] }
         mission_detail: { Returns: FicheMission | null }
         rapport_indicateurs: { Returns: Indicateurs }
+        rapport_tendances: { Returns: Tendances }
         signer_par_lien: {
           // inet : PostgREST accepte l'adresse en texte ou null
           Args: { p_ip: string | null }

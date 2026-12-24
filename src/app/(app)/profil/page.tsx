@@ -7,15 +7,19 @@ import { SiteHeader } from "@/components/site-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getContexte } from "@/lib/contexte"
+import { liensPhotos } from "@/lib/photos"
 import { FormulaireProfil } from "./formulaire-profil"
+import { PhotoProfil } from "./photo-profil"
 
 export const metadata: Metadata = { title: "Mon profil" }
 
 export default async function MonProfil() {
   const ctx = await getContexte()
   const t = await getTranslations("roles")
-  const { data: fiche } = await ctx.supabase
-    .from("employes").select("id, matricule").eq("organization_id", ctx.organisation.id).eq("user_id", ctx.userId).maybeSingle()
+  const [{ data: fiche }, photos] = await Promise.all([
+    ctx.supabase.from("employes").select("id, matricule").eq("organization_id", ctx.organisation.id).eq("user_id", ctx.userId).maybeSingle(),
+    liensPhotos(ctx.supabase, [ctx.profil?.photo]),
+  ])
   return (
     <>
       <SiteHeader titre="Mon profil" sousTitre={ctx.email} />
@@ -26,6 +30,7 @@ export default async function MonProfil() {
               Ma fiche employé ({fiche.matricule}) : contrat et documents
             </Link>
           )}
+          <PhotoProfil nom={ctx.profil?.nom_complet || ctx.email} photo={ctx.profil?.photo ? photos.get(ctx.profil.photo) ?? null : null} />
           <Card>
             <CardHeader>
               <CardTitle>Rôles</CardTitle>

@@ -2,23 +2,26 @@ import { Section } from "@/components/page-body"
 import { PageEnChargement } from "@/components/squelettes"
 import { Skeleton } from "@/components/ui/skeleton"
 
+// Même disposition que la page : titre, quatre chiffres, courbe et anneau, trois cartes
 export default function Chargement() {
   return (
-    <PageEnChargement>
-      <Section>
-        <Skeleton className="h-60 rounded-2xl bg-sidebar/15" />
+    <PageEnChargement fond>
+      <Section className="flex flex-wrap items-end justify-between gap-3">
+        <div className="grid gap-2">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+        <Skeleton className="h-9 w-40 rounded-lg" />
       </Section>
-      <Section className="grid items-start gap-4 md:gap-6 @4xl/main:grid-cols-[minmax(0,1fr)_20rem] @6xl/main:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="grid gap-4 md:gap-6">
-          <div className="grid grid-cols-2 gap-3 @7xl/main:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
-          </div>
-          <Skeleton className="h-72 rounded-xl" />
-        </div>
-        <div className="grid gap-4 md:gap-6">
-          <Skeleton className="h-52 rounded-xl" />
-          <Skeleton className="h-64 rounded-xl" />
-        </div>
+      <Section className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 @5xl/main:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className={i === 0 ? "h-40 rounded-xl bg-sidebar/20" : "h-40 rounded-xl"} />)}
+      </Section>
+      <Section className="grid gap-4 @5xl/main:grid-cols-3">
+        <Skeleton className="h-80 rounded-xl @5xl/main:col-span-2" />
+        <Skeleton className="h-80 rounded-xl" />
+      </Section>
+      <Section className="grid gap-4 @3xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+        {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-72 rounded-xl" />)}
       </Section>
     </PageEnChargement>
   )
