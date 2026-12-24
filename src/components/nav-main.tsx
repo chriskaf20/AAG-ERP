@@ -9,6 +9,7 @@ import {
   CalendarDaysIcon,
   ClipboardListIcon,
   BugIcon,
+  ChevronRightIcon,
   IdCardIcon,
   HistoryIcon,
   Building2Icon,
@@ -26,6 +27,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -36,6 +38,9 @@ import {
 } from "@/components/ui/sidebar"
 
 import type { IconeNav, NavGroupe } from "@/lib/navigation"
+import { cn } from "@/lib/utils"
+
+const LIBELLE = "h-7 text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase"
 
 const ICONES: Record<IconeNav, React.ComponentType> = {
   tableau: LayoutDashboardIcon,
@@ -70,7 +75,10 @@ function EnCours() {
 
 export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
   const pathname = usePathname()
-  const { setOpenMobile } = useSidebar()
+  const { setOpenMobile, state, isMobile } = useSidebar()
+  const iconesSeules = state === "collapsed" && !isMobile
+  // Groupes repliables ouverts ou fermés à la main ; sinon, ouverts s’ils contiennent la page active
+  const [ouverts, setOuverts] = React.useState<Record<string, boolean>>({})
   // Entrée cliquée : active tout de suite, sans attendre la nouvelle page
   const [clic, setClic] = React.useState<{ url: string; depuis: string } | null>(null)
 
@@ -81,40 +89,68 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
     .sort((a, b) => b.length - a.length)[0]
   const active = clic?.depuis === pathname ? clic.url : actuelle
 
+  const menu = (groupe: NavGroupe) => (
+    <SidebarMenu>
+      {groupe.items.map((item) => {
+        const Icone = ICONES[item.icone]
+        return (
+          <SidebarMenuItem key={item.url}>
+            <SidebarMenuButton
+              tooltip={item.titre}
+              isActive={item.url === active}
+              className="text-sidebar-foreground/85 [&_svg]:text-sidebar-foreground/55 hover:[&_svg]:text-sidebar-accent-foreground data-active:[&_svg]:text-sidebar-primary"
+              render={
+                <Link
+                  href={item.url}
+                  aria-current={item.url === active ? "page" : undefined}
+                  onClick={() => {
+                    setOpenMobile(false)
+                    if (item.url !== actuelle) setClic({ url: item.url, depuis: pathname })
+                  }}
+                />
+              }
+            >
+              <Icone />
+              <span>{item.titre}</span>
+              <EnCours />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )
+      })}
+    </SidebarMenu>
+  )
+
   return (
     <>
-      {groupes.map((groupe) => (
-        <SidebarGroup key={groupe.titre}>
-          <SidebarGroupLabel>{groupe.titre}</SidebarGroupLabel>
-          <SidebarMenu>
-            {groupe.items.map((item) => {
-              const Icone = ICONES[item.icone]
-              return (
-              <SidebarMenuItem key={item.url}>
-                <SidebarMenuButton
-                  tooltip={item.titre}
-                  isActive={item.url === active}
-                  render={
-                    <Link
-                      href={item.url}
-                      aria-current={item.url === active ? "page" : undefined}
-                      onClick={() => {
-                        setOpenMobile(false)
-                        if (item.url !== actuelle) setClic({ url: item.url, depuis: pathname })
-                      }}
-                    />
-                  }
-                >
-                  <Icone />
-                  <span>{item.titre}</span>
-                  <EnCours />
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              )
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
-      ))}
+      {groupes.map((groupe) => {
+        if (!groupe.repliable) {
+          return (
+            <SidebarGroup key={groupe.titre} className="py-1">
+              <SidebarGroupLabel className={LIBELLE}>{groupe.titre}</SidebarGroupLabel>
+              {menu(groupe)}
+            </SidebarGroup>
+          )
+        }
+        // Groupe secondaire : replié sauf s’il contient la page ouverte ; toujours déplié en mode icônes
+        const contientActive = groupe.items.some((i) => i.url === active)
+        const ouvert = iconesSeules || (ouverts[groupe.titre] ?? contientActive)
+        return (
+          <SidebarGroup key={groupe.titre} className="py-1">
+            <Collapsible open={ouvert} onOpenChange={(o) => setOuverts((e) => ({ ...e, [groupe.titre]: o }))}>
+              <SidebarGroupLabel
+                render={<CollapsibleTrigger />}
+                className={cn(LIBELLE, "group/libelle w-full cursor-pointer transition-colors hover:text-sidebar-foreground")}
+              >
+                {groupe.titre}
+                <ChevronRightIcon aria-hidden className="ml-auto transition-transform duration-200 group-data-panel-open/libelle:rotate-90" />
+              </SidebarGroupLabel>
+              <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
+                {menu(groupe)}
+              </CollapsibleContent>
+            </Collapsible>
+          </SidebarGroup>
+        )
+      })}
     </>
   )
 }

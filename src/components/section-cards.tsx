@@ -13,6 +13,16 @@ export type StatCarte = {
   accent?: boolean
   /** Rien à signaler : valeur estompée. Par défaut, quand la valeur vaut 0. */
   vide?: boolean
+  /** Couleur de la pastille d’icône. */
+  ton?: keyof typeof TONS
+}
+
+const TONS = {
+  marine: "bg-primary/8 text-primary dark:bg-primary/25 dark:text-foreground",
+  or: "bg-accent/15 text-accent",
+  vert: "bg-success/12 text-success",
+  orange: "bg-warning/12 text-warning",
+  bleu: "bg-chart-3/12 text-chart-3 dark:text-chart-1",
 }
 
 /** Cartes de statistiques : pastille d'icône, libellé, valeur, précision. */
@@ -27,7 +37,7 @@ export function SectionCards({ cartes, className }: { cartes: StatCarte[]; class
             className={cn(
               "@container/card h-full gap-0 shadow-xs transition-[box-shadow,background-color]",
               c.href && "group-hover/stat:shadow-md group-hover/stat:ring-primary/25",
-              enAvant && "bg-accent/5 ring-accent/50"
+              enAvant && "ring-accent/60"
             )}
           >
             <CardHeader className="gap-3 max-sm:px-3">
@@ -36,8 +46,8 @@ export function SectionCards({ cartes, className }: { cartes: StatCarte[]; class
                   <span
                     aria-hidden
                     className={cn(
-                      "flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary dark:bg-primary/25 dark:text-foreground [&_svg]:size-4",
-                      enAvant && "bg-accent/20 text-accent dark:text-accent",
+                      "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
+                      TONS[c.ton ?? (enAvant ? "or" : "marine")],
                       vide && "opacity-60"
                     )}
                   >

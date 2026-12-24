@@ -29,7 +29,8 @@ export type IconeNav =
   | "employes"
 
 export type NavItem = { titre: string; url: string; icone: IconeNav }
-export type NavGroupe = { titre: string; items: NavItem[] }
+/** repliable : groupe secondaire, replié tant qu’aucune de ses pages n’est ouverte. */
+export type NavGroupe = { titre: string; items: NavItem[]; repliable?: boolean }
 
 type Entree = NavItem & { permis: Permission[] | "tous" }
 
@@ -44,7 +45,7 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
   const t = await getTranslations("nav")
   const general = perms.some((p) => !["dossiers.read_assigned", "missions.read_assigned", "missions.report"].includes(p))
 
-  const groupes: { titre: string; items: Entree[] }[] = [
+  const groupes: { titre: string; items: Entree[]; repliable?: boolean }[] = [
     {
       titre: "Activité",
       items: [
@@ -53,7 +54,6 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
         { titre: t("planning"), url: "/planning", icone: "planning", permis: LECTURE_MISSIONS },
         { titre: t("dossiers"), url: "/dossiers", icone: "dossiers", permis: LECTURE_DOSSIERS },
         { titre: "Cahiers des charges F-03", url: "/f03", icone: "dossiers", permis: LECTURE_DOSSIERS },
-        { titre: t("nouveauDossier"), url: "/dossiers/nouveau", icone: "nouveau", permis: ["dossiers.create"] },
         { titre: t("clients"), url: "/clients", icone: "clients", permis: ["clients.read"] },
         ...(portail ? [{ titre: "Portail client", url: "/portail", icone: "portail" as const, permis: "tous" as const }] : []),
       ],
@@ -71,6 +71,7 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
     },
     {
       titre: t("achats"),
+      repliable: true,
       items: [
         { titre: t("bonsCommande"), url: "/achats", icone: "bons-commande", permis: ["achats.read"] },
         { titre: t("fournisseurs"), url: "/fournisseurs", icone: "fournisseurs", permis: LECTURE_FOURNISSEURS },
@@ -79,10 +80,12 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
     },
     {
       titre: "Personnel",
+      repliable: true,
       items: [{ titre: "Employés", url: "/rh", icone: "employes", permis: ["rh.read", "rh.personnel"] }],
     },
     {
       titre: t("administration"),
+      repliable: true,
       items: [
         { titre: t("utilisateurs"), url: "/admin/utilisateurs", icone: "utilisateurs", permis: ["admin.users"] },
         { titre: t("roles"), url: "/admin/roles", icone: "roles", permis: ["admin.users"] },
@@ -96,6 +99,7 @@ export async function menuNavigation(perms: readonly Permission[], portail = fal
   return groupes
     .map((g) => ({
       titre: g.titre,
+      repliable: g.repliable,
       items: g.items
         .filter((i) => i.permis === "tous" || aUne(perms, ...i.permis))
         .map(({ titre, url, icone }) => ({ titre, url, icone })),

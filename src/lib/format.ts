@@ -50,6 +50,12 @@ export function formatMontant(montant: number | null | undefined, devise = "USD"
   }).format(montant)
 }
 
+/** Montant arrondi à l’unité, pour les chiffres clés : « 48 500 $US ». */
+export function formatMontantCourt(montant: number | null | undefined, devise = "USD") {
+  if (montant == null) return "—"
+  return new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise, maximumFractionDigits: 0 }).format(montant)
+}
+
 export function formatTaille(octets: number | null | undefined) {
   if (octets == null) return "—"
   if (octets < 1024) return `${octets} o`

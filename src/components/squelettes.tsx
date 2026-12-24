@@ -58,16 +58,6 @@ export function SqueletteTableau({ lignes = 6, filtres = true }: { lignes?: numb
   )
 }
 
-/** Bloc plein (carte de synthèse) avec son titre de section. */
-export function SqueletteBloc({ hauteur = "h-44" }: { hauteur?: string }) {
-  return (
-    <Section className="grid gap-2.5">
-      <Skeleton className="h-3.5 w-32" />
-      <Skeleton className={`${hauteur} rounded-xl`} />
-    </Section>
-  )
-}
-
 export function SqueletteOnglets({ nombre = 6 }: { nombre?: number }) {
   return (
     <Section className="flex gap-2 overflow-hidden">
