@@ -2,14 +2,15 @@
 
 import * as React from "react"
 
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 export type PointMensuel = { mois: string; facture: number; encaisse: number; signe: number }
 
 const SERIES = {
-  facture: { libelle: "Facturé (HT)", couleur: "var(--viz-3)" },
-  encaisse: { libelle: "Encaissé", couleur: "var(--viz-2)" },
+  facture: { libelle: "Facturé (HT)", couleur: "var(--viz-3)", court: "Facturé" },
+  encaisse: { libelle: "Encaissé", couleur: "var(--viz-2)", court: "Encaissé" },
+  signe: { libelle: "Signé (HT)", couleur: "var(--viz-1)", court: "Signé" },
 } as const
 type Serie = keyof typeof SERIES
 
@@ -118,13 +119,15 @@ export function CourbeChiffreAffaires({ points }: { points: PointMensuel[] }) {
 
   return (
     <Card className="h-full shadow-xs">
-      <CardHeader>
-        <CardTitle>Évolution du chiffre d’affaires</CardTitle>
+      <CardHeader className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 basis-full space-y-1 sm:min-w-48 sm:flex-1 sm:basis-0">
+          <CardTitle>Évolution du chiffre d’affaires</CardTitle>
         <CardDescription>
           12 derniers mois, en USD · {libelle} : <span className="font-medium text-foreground">{montant.format(total)}</span>
         </CardDescription>
-        <CardAction>
-          <div role="group" aria-label="Série affichée" className="flex rounded-full bg-muted p-0.5 text-xs font-medium">
+        </div>
+        <div className="w-fit shrink-0">
+          <div role="group" aria-label="Série affichée" className="flex rounded-lg border border-border bg-muted p-0.5 text-xs font-medium">
             {(Object.keys(SERIES) as Serie[]).map((s) => (
               <button
                 key={s}
@@ -132,15 +135,15 @@ export function CourbeChiffreAffaires({ points }: { points: PointMensuel[] }) {
                 aria-pressed={serie === s}
                 onClick={() => setSerie(s)}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
                   serie === s && "bg-sidebar text-sidebar-accent-foreground hover:text-sidebar-accent-foreground"
                 )}
               >
-                {s === "facture" ? "Facturé" : "Encaissé"}
+                {SERIES[s].court}
               </button>
             ))}
           </div>
-        </CardAction>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
         {/* Le tracé est en position absolue : il suit la hauteur du cadre sans la pousser */}
@@ -214,14 +217,10 @@ export function CourbeChiffreAffaires({ points }: { points: PointMensuel[] }) {
                   <span className="text-xs text-muted-foreground">{SERIES[s].libelle}</span>
                 </p>
               ))}
-              <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                <span aria-hidden className="w-3" />
-                Signé : <span className="font-medium text-foreground tabular-nums">{montant.format(point.signe)}</span>
-              </p>
             </div>
           )}
         </div>
-        <table className="sr-only">
+        <div className="sr-only"><table>
           <caption>Chiffre d’affaires par mois, en USD</caption>
           <thead>
             <tr><th scope="col">Mois</th><th scope="col">Signé (HT)</th><th scope="col">Facturé (HT)</th><th scope="col">Encaissé</th></tr>
@@ -236,7 +235,7 @@ export function CourbeChiffreAffaires({ points }: { points: PointMensuel[] }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </CardContent>
     </Card>
   )

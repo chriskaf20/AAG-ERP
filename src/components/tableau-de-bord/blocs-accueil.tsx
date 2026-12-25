@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 function LienCarte({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <Link href={href} className="flex items-center gap-1 rounded-md text-xs font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring/50 hover:text-accent dark:text-accent">
       {children} <ArrowRightIcon className="size-3.5" aria-hidden />
     </Link>
   )
@@ -31,7 +31,7 @@ export function ATraiter({ compteurs, taches }: { compteurs: Compteur[]; taches:
               <CircleCheckIcon className="size-4" aria-hidden /> Tout est à jour
             </span>
           ) : (
-            "Ce qui vous revient, du plus ancien au plus récent"
+            "Actions, validations et échéances qui vous reviennent"
           )}
         </CardDescription>
       </CardHeader>
@@ -49,7 +49,7 @@ export function ATraiter({ compteurs, taches }: { compteurs: Compteur[]; taches:
                 </span>
               </>
             )
-            const classe = cn("flex items-center gap-2.5 rounded-lg bg-muted/60 p-2.5", c.valeur > 0 && "ring-1 ring-accent/40")
+            const classe = cn("flex items-center gap-2.5 rounded-lg border border-border bg-background p-2.5", c.valeur > 0 && "ring-1 ring-accent/40")
             return c.href ? (
               <Link key={c.libelle} href={c.href} className={cn(classe, "transition-colors hover:bg-muted")}>{contenu}</Link>
             ) : (
@@ -93,7 +93,7 @@ export function DerniersDossiers({ dossiers }: { dossiers: DossierRecent[] }) {
         <ul className="divide-y">
           {dossiers.map((d) => (
             <li key={d.id}>
-              <Link href={`/dossiers/${d.id}`} className="flex items-center gap-3 px-(--card-spacing) py-2.5 transition-colors hover:bg-muted/50">
+              <Link href={`/dossiers/${d.id}`} className="flex flex-wrap items-center gap-3 px-(--card-spacing) py-3 transition-colors hover:bg-muted/50">
                 <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-semibold text-primary dark:text-accent">
                   {initiales(d.client ?? d.numero)}
                 </span>
@@ -135,11 +135,11 @@ export function ServicesVendus({ annee, services, total }: {
             return (
               <li key={s.nom} className="grid gap-1.5">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-medium">{s.nom}</span>
+                  <span className="min-w-0 truncate font-medium" title={s.nom}>{s.nom}</span>
                   <span className="shrink-0 font-semibold tabular-nums">{formatMontantCourt(s.ca_ht_usd)}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
                     <div className="h-full rounded-full bg-viz-3" style={{ width: `${part}%` }} />
                   </div>
                   <span className="w-24 shrink-0 text-right text-xs text-muted-foreground tabular-nums">

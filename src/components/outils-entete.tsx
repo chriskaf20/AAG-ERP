@@ -15,16 +15,16 @@ import { formatDepuis } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** Recherche rapide : ouvre la liste des dossiers filtrée (numéro, client, service). */
-export function RechercheEntete({ className }: { className?: string }) {
+export function RechercheEntete({ className, onSubmit }: { className?: string; onSubmit?: () => void }) {
   return (
-    <Form action="/dossiers" role="search" className={cn("relative w-full max-w-xs", className)}>
+    <Form action="/dossiers" role="search" onSubmit={onSubmit} className={cn("relative w-full max-w-xs", className)}>
       <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <input
         name="q"
         type="search"
         aria-label="Rechercher un dossier ou un client"
-        placeholder="Rechercher un dossier ou un client…"
-        className="h-9 w-full rounded-full border-0 bg-muted/70 pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring/50"
+        placeholder="Rechercher un dossier…"
+        className="h-10 w-full rounded-lg border border-border bg-background pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring/50"
       />
     </Form>
   )
@@ -38,7 +38,7 @@ function Notifications({ notifications, nonLues }: Pick<CompteCourant, "notifica
     <Popover>
       <PopoverTrigger
         render={
-          <Button variant="ghost" size="icon" className="relative size-9 rounded-full [&_svg]:size-5" aria-label={nonLues ? `Notifications, ${nonLues} non lue(s)` : "Notifications"} />
+          <Button variant="ghost" size="icon" className="relative size-10 rounded-lg border border-border bg-card [&_svg]:size-5" aria-label={nonLues ? `Notifications, ${nonLues} non lue(s)` : "Notifications"} />
         }
       >
         <BellIcon />
@@ -48,7 +48,7 @@ function Notifications({ notifications, nonLues }: Pick<CompteCourant, "notifica
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 gap-0 p-0">
+      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-1.5rem))] gap-0 p-0">
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
           <PopoverTitle>Notifications</PopoverTitle>
           {nonLues > 0 && (
@@ -94,16 +94,26 @@ function Notifications({ notifications, nonLues }: Pick<CompteCourant, "notifica
 /** Partie droite de la barre du haut : recherche, notifications, compte. */
 export function OutilsEntete() {
   const compte = useCompteCourant()
+  const [rechercheOuverte, setRechercheOuverte] = React.useState(false)
   if (!compte) return null
   const { utilisateur } = compte
 
   return (
     <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-      {compte.recherche && <RechercheEntete className="hidden w-64 lg:block xl:w-80" />}
+      {compte.recherche && <>
+        <RechercheEntete className="hidden w-56 xl:block 2xl:w-80" />
+        <Popover open={rechercheOuverte} onOpenChange={setRechercheOuverte}>
+          <PopoverTrigger render={<Button size="icon" variant="ghost" className="size-10 rounded-lg border border-border bg-card xl:hidden" aria-label="Rechercher" />}><SearchIcon className="size-5" aria-hidden /></PopoverTrigger>
+          <PopoverContent align="end" className="w-[min(22rem,calc(100vw-1.5rem))] xl:hidden">
+            <PopoverTitle>Rechercher un dossier</PopoverTitle>
+            <RechercheEntete className="max-w-none" onSubmit={() => setRechercheOuverte(false)} />
+          </PopoverContent>
+        </Popover>
+      </>}
       <Notifications notifications={compte.notifications} nonLues={compte.nonLues} />
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<button type="button" className="flex items-center gap-2 rounded-full p-0.5 pr-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-muted sm:pr-2" />}
+          render={<button type="button" className="flex h-10 items-center gap-2 rounded-lg border border-border bg-card p-1 pr-1.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-muted sm:pr-2" />}
           aria-label="Mon compte"
         >
           <AvatarCompte utilisateur={utilisateur} className="size-8" />

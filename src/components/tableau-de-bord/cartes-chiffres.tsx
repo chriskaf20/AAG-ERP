@@ -73,53 +73,34 @@ function LigneEvolution({ evolution }: { evolution: Evolution }) {
 }
 
 /** Quatre cartes chiffres : icône, libellé, valeur, évolution, tendance sur douze mois. */
-export function CartesChiffres({ chiffres }: { chiffres: ChiffreCle[] }) {
+export function CartesChiffres({ chiffres, compact = false }: { chiffres: ChiffreCle[]; compact?: boolean }) {
   return (
-    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 @5xl/main:grid-cols-4">
+    <div className={cn("grid min-w-0 grid-cols-1 gap-3 sm:gap-4", compact ? "min-[360px]:grid-cols-3" : "min-[360px]:grid-cols-2 @5xl/main:grid-cols-4")}>
       {chiffres.map((c) => {
         const contenu = (
-          <Card
-            className={cn(
-              "h-full gap-3 px-4 shadow-xs transition-shadow",
-              c.href && "group-hover/chiffre:shadow-md group-hover/chiffre:ring-primary/25",
-              // Carte pleine : les jetons du thème sombre s'appliquent à son contenu
-              c.plein && "dark bg-sidebar text-foreground ring-sidebar-border group-hover/chiffre:ring-sidebar-primary/50 dark:ring-sidebar-primary/40"
-            )}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <span
-                aria-hidden
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4.5",
-                  c.plein ? "bg-sidebar-primary text-sidebar-primary-foreground" : "bg-accent/15 text-primary dark:text-accent"
-                )}
-              >
-                {c.icone}
-              </span>
-              {c.serie && c.serie.some((v) => v > 0) && <Tendance serie={c.serie} />}
+          <Card className={cn(
+            "relative h-full min-w-0 transition-[box-shadow,transform] duration-200",
+            compact ? "gap-1.5 px-2.5 py-3 sm:gap-2.5 sm:px-5 sm:py-4" : "min-h-36 gap-2 px-3 py-3.5 sm:min-h-40 sm:gap-2.5 sm:px-5 sm:py-4",
+            c.href && "group-hover/chiffre:-translate-y-0.5 group-hover/chiffre:shadow-md group-hover/chiffre:ring-ring/50 motion-reduce:transform-none",
+            c.plein && "atlas-kpi-featured bg-sidebar text-sidebar-foreground ring-sidebar-border"
+          )}>
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg border sm:size-9 [&_svg]:size-[18px]",
+                c.plein ? "border-sidebar-primary/30 bg-sidebar-primary/15 text-sidebar-primary" : "border-border bg-muted text-primary dark:text-accent")}>{c.icone}</span>
+              {c.serie && c.serie.some(v => v > 0) && <span className="hidden overflow-hidden sm:block"><Tendance serie={c.serie} /></span>}
+              {c.href && (!c.serie || !c.serie.some(v => v > 0)) && <ArrowUpRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground/70 group-hover/chiffre:text-accent" />}
             </div>
-            <div className="grid gap-1.5">
-              <p className="text-sm text-muted-foreground">{c.libelle}</p>
-              <p className={cn("text-[1.75rem] leading-none font-semibold tracking-tight whitespace-nowrap", c.vide && "text-muted-foreground")}>
-                {c.valeur}
-              </p>
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-medium leading-snug text-muted-foreground sm:text-[13px]">{c.libelle}</p>
+              <p className={cn("break-words font-semibold leading-tight tracking-[-0.04em] tabular-nums", compact ? "text-xl sm:text-2xl" : "text-[1.3rem] sm:text-[clamp(1.45rem,2.2vw,1.9rem)]", c.vide && "text-muted-foreground")}>{c.valeur}</p>
             </div>
-            <p className="text-xs">
-              {c.evolution ? <LigneEvolution evolution={c.evolution} /> : <span className="text-muted-foreground">{c.detail}</span>}
-            </p>
+            {(c.detail || c.evolution) && <div className="mt-auto grid gap-1 text-[11px] leading-snug sm:text-xs">
+              {c.detail && <p className="text-muted-foreground">{c.detail}</p>}
+              {c.evolution && <p><LigneEvolution evolution={c.evolution} /></p>}
+            </div>}
           </Card>
         )
-        return c.href ? (
-          <Link
-            key={c.libelle}
-            href={c.href}
-            className="group/chiffre rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {contenu}
-          </Link>
-        ) : (
-          <div key={c.libelle}>{contenu}</div>
-        )
+        return c.href ? <Link key={c.libelle} href={c.href} className="group/chiffre min-w-0 rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{contenu}</Link> : <div key={c.libelle} className="min-w-0">{contenu}</div>
       })}
     </div>
   )

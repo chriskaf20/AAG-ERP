@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import {
   ArchiveIcon,
+  CalendarDaysIcon,
   ClipboardCheckIcon,
   FolderOpenIcon,
   HandCoinsIcon,
@@ -223,21 +224,20 @@ export default async function TableauDeBord() {
   return (
     <>
       <SiteHeader titre="Tableau de bord" />
-      <div className="flex flex-1 flex-col bg-muted/60 md:rounded-b-xl dark:bg-transparent">
+      <div className="flex flex-1 flex-col bg-background md:rounded-b-2xl">
         <PageBody>
-          <Section className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            <div className="min-w-0">
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {prenom ? `Bonjour ${prenom.charAt(0).toLocaleUpperCase("fr-FR")}${prenom.slice(1)}` : "Bonjour"}
-              </h2>
-              <p className="text-sm text-muted-foreground">{formatJour()} · l’activité de {ctx.organisation.nom} en un coup d’œil</p>
+          <Section>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="min-w-0 space-y-2">
+                <p className="atlas-eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent" aria-hidden /> Vue d’ensemble</p>
+                <h2 className="text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-[2.2rem]">{prenom ? `Bonjour ${prenom.charAt(0).toLocaleUpperCase("fr-FR")}${prenom.slice(1)}` : "Bonjour"}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground">Voici l’activité de {ctx.organisation.nom}, en un coup d’œil.</p>
+              </div>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <span className="flex h-10 min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-medium text-muted-foreground"><CalendarDaysIcon className="size-4 shrink-0 text-primary dark:text-accent" aria-hidden />{formatJour()}</span>
+                {a(p, "dossiers.create") && <ButtonLink href="/dossiers/nouveau" className="h-10 grow bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 sm:grow-0"><PlusIcon data-icon="inline-start" className="text-sidebar-primary" /> Nouveau dossier</ButtonLink>}
+              </div>
             </div>
-            {a(p, "dossiers.create") && (
-              <ButtonLink href="/dossiers/nouveau" className="bg-accent text-accent-foreground shadow-xs hover:bg-accent/90">
-                <PlusIcon data-icon="inline-start" />
-                Nouveau dossier
-              </ButtonLink>
-            )}
           </Section>
 
           {sauvegarde && (
@@ -279,6 +279,13 @@ export default async function TableauDeBord() {
                 />
               </div>
               {blocAnneau ?? blocServices}
+            </Section>
+          )}
+
+          {chiffres.length > 4 && (
+            <Section className="space-y-3">
+              <div className="atlas-eyebrow">Suivi opérationnel</div>
+              <CartesChiffres chiffres={chiffres.slice(4)} compact />
             </Section>
           )}
 

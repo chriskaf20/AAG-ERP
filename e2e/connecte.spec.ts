@@ -10,7 +10,7 @@ const COMPTE = { email: "recette.resp.sup@atlasafricagroup.com", motDePasse: "At
 async function seConnecter(page: Page) {
   await page.goto("/connexion")
   await page.getByLabel("Email").fill(COMPTE.email)
-  await page.getByLabel("Mot de passe").fill(COMPTE.motDePasse)
+  await page.getByLabel("Mot de passe", { exact: true }).fill(COMPTE.motDePasse)
   await page.getByRole("button", { name: "Se connecter" }).click()
   await expect(page).toHaveURL(/\/tableau-de-bord$/)
 }

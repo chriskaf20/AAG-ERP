@@ -18,9 +18,9 @@ const PHASES: { titre: string; couleur: string; pastille: string; statuts: Dossi
 ]
 const SORTIES: DossierStatut[] = ["refuse", "classe_sans_suite"]
 
-const COTE = 168
-const RAYON = 64
-const EPAISSEUR = 20
+const COTE = 144
+const RAYON = 56
+const EPAISSEUR = 17
 const ECART = 2
 
 /** Répartition des dossiers du circuit par phase, en anneau, avec la légende chiffrée. */
@@ -48,14 +48,14 @@ export function AnneauPhases({ comptes }: { comptes: Partial<Record<DossierStatu
     <Card className="@container/anneau shadow-xs">
       <CardHeader>
         <CardTitle>Dossiers par phase</CardTitle>
-        <CardDescription>Dossiers en cours dans le circuit</CardDescription>
+        <CardDescription>Répartition des dossiers par étape</CardDescription>
         <CardAction>
           <Link href="/dossiers" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             Dossiers <ArrowRightIcon className="size-3.5" aria-hidden />
           </Link>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col items-center justify-center gap-5 @[22rem]/anneau:flex-row">
+      <CardContent className="flex flex-1 flex-col items-center justify-center gap-3 @[22rem]/anneau:flex-row">
         <div className="relative shrink-0" style={{ width: COTE, height: COTE }}>
           <svg width={COTE} height={COTE} viewBox={`0 0 ${COTE} ${COTE}`} aria-hidden className="-rotate-90">
             <circle cx={COTE / 2} cy={COTE / 2} r={RAYON} fill="none" strokeWidth={EPAISSEUR} className="stroke-muted" />
@@ -79,11 +79,11 @@ export function AnneauPhases({ comptes }: { comptes: Partial<Record<DossierStatu
             )}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-3xl font-semibold tracking-tight">{enAvant.valeur}</span>
+            <span className="text-3xl font-semibold tracking-tight tabular-nums">{enAvant.valeur}</span>
             <span className="text-xs text-muted-foreground">{enAvant.titre}</span>
           </div>
         </div>
-        <ul className="grid w-full gap-1 text-sm">
+        <ul className="grid w-full min-w-0 flex-1 gap-1 text-xs sm:text-[13px]">
           {PHASES.map((p, i) => (
             <li key={p.titre}>
               <button
@@ -94,14 +94,14 @@ export function AnneauPhases({ comptes }: { comptes: Partial<Record<DossierStatu
                 onBlur={() => setActif(null)}
                 title={p.statuts.map((s) => `${t(s)} : ${nb(s)}`).join(" · ")}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "flex w-full items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
                   actif === i && "bg-muted/60"
                 )}
               >
                 <span aria-hidden className={cn("size-2.5 shrink-0 rounded-sm", p.pastille)} />
-                <span className="flex-1">{p.titre}</span>
+                <span className="min-w-0 flex-1">{p.titre}</span>
                 <span className="font-semibold tabular-nums">{totaux[i]}</span>
-                <span className="w-10 text-right text-muted-foreground tabular-nums">{part(totaux[i])} %</span>
+                <span className="w-9 shrink-0 text-right text-muted-foreground tabular-nums">{part(totaux[i])} %</span>
               </button>
             </li>
           ))}

@@ -125,9 +125,9 @@ export function DataTable<T extends RowData>({
           ))}
         </select>
       )}
-      <div className="overflow-x-auto rounded-lg border transition-opacity" style={{ opacity: serveur?.enCours ? 0.55 : 1 }}>
+      <div className="overflow-hidden rounded-xl border bg-card shadow-xs transition-opacity" style={{ opacity: serveur?.enCours ? 0.55 : 1 }}>
         <Table>
-          <TableHeader className={serveur ? "hidden bg-muted md:table-header-group" : "bg-muted"}>
+          <TableHeader className={serveur ? "hidden bg-muted/70 md:table-header-group" : "bg-muted/70"}>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
@@ -168,9 +168,9 @@ export function DataTable<T extends RowData>({
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className={serveur ? "max-md:grid max-md:gap-1 max-md:p-3" : undefined}>
+                <TableRow key={row.id} className={serveur ? "max-md:grid max-md:gap-1 max-md:p-3.5" : undefined}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={serveur ? "max-md:flex max-md:items-center max-md:justify-between max-md:gap-2 max-md:whitespace-normal max-md:p-1" : undefined}>
+                    <TableCell key={cell.id} className={serveur ? "max-md:flex max-md:items-center max-md:justify-between max-md:gap-3 max-md:whitespace-normal max-md:p-1" : undefined}>
                       {serveur && <span className="text-xs text-muted-foreground md:hidden">{String(cell.column.columnDef.header)}</span>}
                       <FlexRender cell={cell} />
                     </TableCell>
@@ -188,7 +188,7 @@ export function DataTable<T extends RowData>({
         </Table>
       </div>
       {total > 1 && (
-        <div className="flex items-center justify-between gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-0.5 text-sm">
           <span className="text-muted-foreground">
             {debut + 1}–{Math.min(debut + taillePage, nombre)} sur {nombre}
           </span>
