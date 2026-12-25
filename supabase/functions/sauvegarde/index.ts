@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     if (errArchive) throw new Error(`${archive} : ${errArchive.message}`)
     const { error: errRegistre } = await db.rpc("enregistrer_sauvegarde", { p_jour: jour, p_chemin: archive, p_taille: gz.byteLength })
     if (errRegistre) throw new Error(`registre : ${errRegistre.message}`)
-    const envoi = await envoyerLien(db, sql, archive, gz.byteLength)
+    const envoi = await envoyerLien(sql, archive, gz.byteLength)
 
     // Rotation : on garde les CONSERVER sauvegardes les plus récentes.
     const { data: dossiers } = await db.storage.from("sauvegardes").list("", { limit: 1000, sortBy: { column: "name", order: "desc" } })
@@ -78,14 +78,14 @@ Deno.serve(async (req) => {
   }
 })
 
-async function deposer(db: ReturnType<typeof createClient>, chemin: string, contenu: unknown) {
+async function deposer(db: Pick<ReturnType<typeof createClient>, "storage">, chemin: string, contenu: unknown) {
   const { error } = await db.storage
     .from("sauvegardes")
     .upload(chemin, new Blob([JSON.stringify(contenu)], { type: "application/json" }), { upsert: true })
   if (error) throw new Error(`${chemin} : ${error.message}`)
 }
 
-async function vider(db: ReturnType<typeof createClient>, dossier: string) {
+async function vider(db: Pick<ReturnType<typeof createClient>, "storage">, dossier: string) {
   const { data } = await db.storage.from("sauvegardes").list(dossier, { limit: 1000 })
   for (const e of data ?? []) {
     const chemin = `${dossier}/${e.name}`
@@ -95,7 +95,7 @@ async function vider(db: ReturnType<typeof createClient>, dossier: string) {
 }
 
 /** Lien vers l'ERP (connexion + 2FA, téléchargement enregistré) envoyé aux administrateurs actifs. */
-async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType<typeof postgres>, archive: string, taille: number) {
+async function envoyerLien(sql: ReturnType<typeof postgres>, archive: string, taille: number) {
   const lien = { signedUrl: `${APP_URL}/sauvegardes/${archive.slice(0, 10)}` }
   const administrateurs = await sql<{ email: string }[]>`
     select distinct u.email from public.user_roles r join auth.users u on u.id = r.user_id
