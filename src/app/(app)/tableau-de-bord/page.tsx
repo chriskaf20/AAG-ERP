@@ -28,6 +28,7 @@ import { dateFacturation, trancheImpaye } from "@/lib/anciennete-factures"
 import { getContexte, getOrgId, getSupabase } from "@/lib/contexte"
 import { formatDate, formatDateHeure, formatJour, formatMontant, formatMontantCourt } from "@/lib/format"
 import { accueil } from "@/lib/navigation"
+import { comparaisonMensuelle } from "@/lib/periodes-indicateurs"
 import { a, aUne, LECTURE_DOSSIERS, STATUTS_TERMINAUX, type DossierStatut } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 
@@ -55,8 +56,6 @@ const ONGLETS: Partial<Record<DossierStatut, string>> = {
   livre: "reception",
   reserves: "reception",
 }
-
-const moisLong = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" })
 
 /** Accueil : blocs affichés selon l'union des permissions de l'utilisateur. */
 export default async function TableauDeBord() {
@@ -110,9 +109,8 @@ export default async function TableauDeBord() {
   }
 
   // Évolution du mois en cours face à la même période du mois précédent
-  const maintenant = new Date()
-  const moisPrecedent = moisLong.format(new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth() - 1, 15)))
-  const evolution = (cle: "signe_ht_usd" | "encaisse_usd" | "dossiers", hausseBonne = true): Evolution | undefined => {
+  const periode = comparaisonMensuelle()
+  const evolution = (cle: "signe_ht_usd" | "encaisse_usd", hausseBonne = true): Evolution | undefined => {
     if (!tend) return undefined
     const courant = tend.courant[cle]
     const precedent = tend.precedent[cle]
@@ -120,10 +118,10 @@ export default async function TableauDeBord() {
       pct: variation(courant, precedent),
       hausseBonne,
       texte: courant > 0 ? "Nouveau ce mois-ci" : "Aucun mouvement ce mois-ci",
-      titre: `${cle === "dossiers" ? "Dossiers reçus du" : "Du"} 1er au ${maintenant.getUTCDate()} de ce mois, comparé à la même période de ${moisPrecedent}`,
+      titre: `Du 1er au ${periode.jour} ${periode.mois}, comparé au 1er–${periode.jourPrecedent} ${periode.moisPrecedent} (Lubumbashi)`,
     }
   }
-  const serie = (cle: "signe_ht_usd" | "encaisse_usd" | "dossiers") => tend?.mois.map((m) => m[cle])
+  const serie = (cle: "signe_ht_usd" | "encaisse_usd") => tend?.mois.map((m) => m[cle])
 
   const chiffres: ChiffreCle[] = []
   if (ind) {
@@ -152,7 +150,7 @@ export default async function TableauDeBord() {
       {
         libelle: a(p, "dossiers.read_own") && !a(p, "dossiers.read_all") ? "Mes dossiers actifs" : "Dossiers actifs",
         valeur: String(actifs), icone: <FolderOpenIcon />, href: "/dossiers?statut=actifs", plein: chiffres.length === 0,
-        detail: `${liste.length} dossier(s) visible(s)`, evolution: evolution("dossiers"), serie: serie("dossiers"),
+        detail: `${liste.length} dossier(s) visible(s)`,
       },
       compte("en_cours", "Prestations en cours", <ClipboardCheckIcon />),
       compte("livre", "À réceptionner", <SendIcon />),
@@ -252,15 +250,15 @@ export default async function TableauDeBord() {
                   ? <TriangleAlertIcon className="size-4 shrink-0 text-warning" aria-hidden />
                   : <ArchiveIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
                 <p className="min-w-0 flex-[1_1_16rem]">
-                  <span className="font-medium">Sauvegarde hors site : </span>
+                  <span className="font-medium">Archive hebdomadaire (JSON) : </span>
                   {sauvegarde.dernier_telechargement
                     ? `dernier téléchargement le ${formatDateHeure(sauvegarde.dernier_telechargement)}.`
                     : "l’archive n’a encore jamais été téléchargée."}
-                  {(sauvegarde.jours_sans_telechargement ?? 0) > 8 && " Rangez-la dans le Drive."}
+                  {(sauvegarde.jours_sans_telechargement ?? 0) > 8 && " Vérifiez la copie chiffrée hors site avec les pièces."}
                 </p>
                 {sauvegarde.derniere_archive && (
                   <a className={buttonVariants({ variant: "outline", size: "sm" })} href={`/sauvegardes/${sauvegarde.derniere_archive}`}>
-                    Télécharger l’archive du {formatDate(sauvegarde.derniere_archive)}
+                    Télécharger le JSON du {formatDate(sauvegarde.derniere_archive)}
                   </a>
                 )}
               </div>

@@ -25,7 +25,8 @@ export async function seConnecter(_: EtatAction, fd: FormData): Promise<EtatActi
     { cle: `connexion:ip:${ip}`, max: 20, fenetreSecondes: 900 },
     { cle: `connexion:email:${email}`, max: 5, fenetreSecondes: 900 },
   ])
-  if (!autorise) {
+  if (autorise === "indisponible") return { message: "Service temporairement indisponible. Réessayez dans un instant." }
+  if (autorise === "limite") {
     return { message: "Trop d’essais de connexion. Réessayez dans 15 minutes." }
   }
   const supabase = await createClient()

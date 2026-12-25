@@ -16,7 +16,7 @@ npm run dev                  # http://localhost:3000
 
 | Commande | Contrôle |
 | --- | --- |
-| `npm run typecheck` | Types TypeScript (strict) |
+| `npm run typecheck` | Génère les types de routes Next.js, puis contrôle TypeScript strict |
 | `npm run lint` | ESLint (règles Next.js) |
 | `npm run test:unit` | Tests unitaires (`tests/*.test.ts`) |
 | `npm run build` puis `npm run test:e2e` | Parcours Playwright sur le build de production, bureau et mobile |

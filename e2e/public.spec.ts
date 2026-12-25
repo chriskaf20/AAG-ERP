@@ -32,3 +32,13 @@ test("un lien de signature mal formé est refusé", async ({ page }) => {
   await expect(page.getByText("Signature indisponible")).toBeVisible()
   await expect(page.getByText("Lien invalide")).toBeVisible()
 })
+
+
+test("les pages publiques protègent les références et le contenu", async ({ page }) => {
+  const reponse = await page.goto("/signer/lien-invalide")
+  const enTetes = reponse?.headers()
+  expect(enTetes?.["referrer-policy"]).toBe("no-referrer")
+  expect(enTetes?.["x-content-type-options"]).toBe("nosniff")
+  expect(enTetes?.["x-frame-options"]).toBe("SAMEORIGIN")
+  expect(enTetes?.["content-security-policy"]).toContain("frame-ancestors 'self'")
+})

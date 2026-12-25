@@ -64,7 +64,7 @@ export function PhotoProfil({ nom, photo }: { nom: string; photo: string | null 
     <Card>
       <CardHeader>
         <CardTitle>Photo de profil</CardTitle>
-        <CardDescription>Visible par les personnes de votre entreprise. Elle est recadrée en carré.</CardDescription>
+        <CardDescription>Visible par les collaborateurs internes de votre entreprise. Elle est recadrée en carré.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-4">
         <Avatar className="size-20 text-xl">

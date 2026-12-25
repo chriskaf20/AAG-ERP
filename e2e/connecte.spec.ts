@@ -20,7 +20,7 @@ test.describe("Responsable SUP (Opérations)", () => {
   test.beforeEach(async ({ page }) => seConnecter(page))
 
   test("arrive sur le tableau de bord puis ouvre les dossiers", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: "Bonjour Responsable" })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 2, name: "Bonjour Responsable" })).toBeVisible()
     await page.getByRole("link", { name: "Dossiers", exact: true }).first().click()
     await expect(page).toHaveURL(/\/dossiers(\?|$)/)
   })
