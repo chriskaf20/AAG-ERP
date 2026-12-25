@@ -5,6 +5,13 @@ import { defineConfig, devices } from "@playwright/test"
 const port = Number(process.env.E2E_PORT ?? 3100)
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`
 
+if (process.env.E2E_CONNECTE === "1") {
+  const local = (url: string | undefined) => !!url && ["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname)
+  if (!local(process.env.NEXT_PUBLIC_SUPABASE_URL) || !local(baseURL) || process.env.E2E_BASE_URL) {
+    throw new Error("E2E connectés : démarrer la copie locale depuis ce processus, avec Supabase local uniquement.")
+  }
+}
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -24,9 +31,9 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- --port ${port}`,
+        command: `npm run start -- --hostname 127.0.0.1 --port ${port}`,
         url: `${baseURL}/connexion`,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: !process.env.CI && process.env.E2E_CONNECTE !== "1",
         timeout: 120_000,
       },
 })

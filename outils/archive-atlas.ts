@@ -3,9 +3,10 @@ import { open, type FileHandle } from "node:fs/promises"
 import { gunzipSync } from "node:zlib"
 import { strict as assert } from "node:assert"
 
-export type Piece = { bucket_id: string; name: string; taille: string | number }
+export type Piece = { bucket_id: string; name: string; taille: string | number; etag?: string | null; version?: string | null; updated_at?: string | null }
 type Coffre = { proteger: (cle: Buffer) => Buffer; ouvrir: (bloc: Buffer) => Buffer }
-const signature = Buffer.from("ATLAS01\n")
+const signatureV1 = Buffer.from("ATLAS01\n")
+const signatureV2 = Buffer.from("ATLAS02\n")
 const limite = 512 * 1024 * 1024
 
 function entier(n: number) {
@@ -49,7 +50,9 @@ async function lire(f: FileHandle, n: number) {
 
 // Un seul fichier en mémoire à la fois. Les indices authentifiés imposent l'ordre
 // des pièces. Le bloc final confirme que le téléchargement est allé à son terme.
-export async function exporter(fichier: string, coffre: Coffre, gzip: Buffer, charger: (p: Piece) => Promise<Buffer>) {
+export async function exporter(fichier: string, coffre: Coffre, gzip: Buffer, charger: (p: Piece) => Promise<Buffer>, dump?: Buffer) {
+  if (dump) assert(dump.length > 5 && dump.subarray(0, 5).toString() === "PGDMP", "Dump PostgreSQL custom invalide")
+  const signature = dump ? signatureV2 : signatureV1
   const { pieces } = inventaire(gzip)
   const cle = randomBytes(32)
   const f = await open(fichier, "wx", 0o600)
@@ -72,6 +75,7 @@ export async function exporter(fichier: string, coffre: Coffre, gzip: Buffer, ch
       assert.equal(b.length, Number(p.taille))
       await ecrire(b)
     }
+    if (dump) await ecrire(dump)
     await ecrire(createHash("sha256").update(gzip).digest())
     await f.sync()
   } finally {
@@ -85,7 +89,9 @@ export async function relire(fichier: string, coffre: Pick<Coffre, "ouvrir">,
   const f = await open(fichier, "r")
   let cle: Buffer | undefined
   try {
-    assert((await lire(f, signature.length)).equals(signature))
+    const signature = await lire(f, signatureV1.length)
+    assert(signature.equals(signatureV1) || signature.equals(signatureV2), "Format d’archive inconnu")
+    const baseComplete = signature.equals(signatureV2)
     const longueur = (await lire(f, 4)).readUInt32BE()
     assert(longueur <= 8192)
     const key = cle = coffre.ouvrir(await lire(f, longueur))
@@ -109,9 +115,14 @@ export async function relire(fichier: string, coffre: Pick<Coffre, "ouvrir">,
       // Nom généré localement. La correspondance est dans storage.inventaire.
       await traiter?.("piece-" + i, b)
     }
+    if (baseComplete) {
+      const dump = await dechiffrer()
+      assert(dump.length > 5 && dump.subarray(0, 5).toString() === "PGDMP", "Dump PostgreSQL custom invalide")
+      await traiter?.("base.dump", dump)
+    }
     assert((await dechiffrer()).equals(createHash("sha256").update(gzip).digest()))
     assert.equal((await f.read(Buffer.alloc(1))).bytesRead, 0)
-    return { date, tables, pieces: pieces.length }
+    return { date, tables, pieces: pieces.length, dumpInclus: baseComplete }
   } finally {
     cle?.fill(0)
     await f.close()

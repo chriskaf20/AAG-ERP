@@ -1,8 +1,8 @@
 // Sauvegarde hebdomadaire (cron) : export JSON de toutes les tables du schéma public,
 // des comptes (id, email, rôles techniques) et de l'inventaire Storage, dans le bucket privé
 // « sauvegardes » (dossier AAAA-MM-JJ). Conserve les 12 dernières sauvegardes.
-// Copie hors site : un fichier unique atlas-AAAA-MM-JJ.json.gz, dont le lien (page de l'ERP réservée au
-// administrateur, téléchargement enregistré) est envoyé par email aux administrateurs, à ranger dans le Drive de l'entreprise.
+// Le lien du JSON est envoyé aux administrateurs. La copie hors site complète et chiffrée
+// est effectuée avec l’outil portable, dans un dossier externe approuvé.
 // Appelée par pg_cron (pg_net) avec l'en-tête x-cron-secret.
 import { createClient } from "jsr:@supabase/supabase-js@2"
 import postgres from "npm:postgres@3.4.5"
@@ -24,27 +24,34 @@ Deno.serve(async (req) => {
   const bilan: Record<string, number> = {}
   const complet: Record<string, unknown> = {}
   try {
-    const tables = await sql<{ tablename: string }[]>`
-      select tablename from pg_tables where schemaname = 'public' order by tablename`
-    for (const { tablename } of tables) {
-      const lignes = await sql`select * from ${sql("public." + tablename)}`
-      bilan[tablename] = lignes.length
-      complet[`public.${tablename}`] = lignes
-      await deposer(db, `${jour}/public/${tablename}.json`, lignes)
-    }
-    const comptes = await sql`
-      select id, email, created_at, last_sign_in_at, banned_until, raw_user_meta_data from auth.users order by created_at`
-    await deposer(db, `${jour}/auth/users.json`, comptes)
-    const fichiers = await sql`
-      select bucket_id, name, metadata->>'size' as taille, created_at from storage.objects
-       where bucket_id <> 'sauvegardes' order by bucket_id, name`
-    await deposer(db, `${jour}/storage/inventaire.json`, fichiers)
-    await deposer(db, `${jour}/bilan.json`, { date: new Date().toISOString(), lignes: bilan })
+    // Toutes les lignes et l’inventaire proviennent du même instant SQL, sans écriture ni verrou long de Storage.
+    const snapshot = await sql.begin("isolation level repeatable read read only", async (tx) => {
+      const tables = await tx<{ tablename: string }[]>`
+        select tablename from pg_tables where schemaname = 'public' order by tablename`
+      for (const { tablename } of tables) {
+        const lignes = await tx`select * from ${tx("public." + tablename)}`
+        bilan[tablename] = lignes.length
+        complet[`public.${tablename}`] = lignes
+      }
+      const comptes = await tx`
+        select id, email, created_at, last_sign_in_at, banned_until, raw_user_meta_data from auth.users order by created_at`
+      const fichiers = await tx`
+        select bucket_id, name, metadata->>'size' as taille, metadata->>'eTag' as etag,
+               version, created_at, updated_at from storage.objects
+         where bucket_id <> 'sauvegardes' order by bucket_id, name`
+      const [{ date }] = await tx`select transaction_timestamp() as date`
+      return { comptes, fichiers, date: new Date(date).toISOString() }
+    })
+    for (const tablename of Object.keys(bilan)) await deposer(db, `${jour}/public/${tablename}.json`, complet[`public.${tablename}`])
+    await deposer(db, `${jour}/auth/users.json`, snapshot.comptes)
+    await deposer(db, `${jour}/storage/inventaire.json`, snapshot.fichiers)
+    const meta = { date: snapshot.date, lignes: bilan }
+    await deposer(db, `${jour}/bilan.json`, meta)
 
-    // Fichier unique compressé pour la copie hors site
-    complet["auth.users"] = comptes
-    complet["storage.inventaire"] = fichiers
-    complet["_bilan"] = { date: new Date().toISOString(), lignes: bilan }
+    // Fichier unique compressé pour la copie hors site (références/version des pièces).
+    complet["auth.users"] = snapshot.comptes
+    complet["storage.inventaire"] = snapshot.fichiers
+    complet["_bilan"] = meta
     const gz = await new Response(
       new Blob([JSON.stringify(complet)]).stream().pipeThrough(new CompressionStream("gzip"))
     ).arrayBuffer()
@@ -99,7 +106,7 @@ async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType
          select from public.user_roles a where a.user_id=u.id and a.organization_id=o.id and a.role='super_admin'))`
   const cle = Deno.env.get("RESEND_API_KEY")
   if (!cle || administrateurs.length === 0) {
-    console.log("Sauvegarde : email non envoyé (clé Resend ou administrateur absent)")
+    console.error("Sauvegarde : copie hors site non notifiée (clé Resend ou administrateur absent)")
     return "non envoyé"
   }
   const mo = (taille / 1048576).toFixed(1)
@@ -112,9 +119,9 @@ async function envoyerLien(_db: ReturnType<typeof createClient>, sql: ReturnType
       subject: `Sauvegarde hebdomadaire de l'ERP — ${archive.slice(0, 10)}`,
       html: `<p>La sauvegarde hebdomadaire de l'ERP est prête (${mo} Mo).</p>
 <p><a href="${lien.signedUrl}">Télécharger la sauvegarde</a> (connexion à l'ERP et code de double authentification demandés).</p>
-<p>Enregistrez le fichier dans le dossier « Sauvegardes ERP » du Google Drive de l'entreprise.
-Il contient des données confidentielles : ne le transférez pas.</p>`,
+<p>Utilisez l’outil d’export chiffré Atlas pour créer une copie portable avec les pièces, dans le dossier sécurisé « Sauvegardes ERP ». Conservez la clé séparément et vérifiez l’archive. Le JSON seul ne constitue pas une sauvegarde complète.</p>`,
     }),
   })
+  if (!res.ok) console.error(`Sauvegarde : notification hors site refusée par Resend (${res.status})`)
   return res.ok ? `envoyé à ${administrateurs.length} administrateur(s)` : `Resend ${res.status}`
 }

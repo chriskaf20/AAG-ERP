@@ -27,6 +27,8 @@
 # Exports Atlas (hors dépôt)
 *.atlas
 *.atlas.partiel
+*.atlas-key
+*.dump
 
 # misc
 .DS_Store
