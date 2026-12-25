@@ -26,3 +26,9 @@ Vérifier bureau, mobile étroit et thème sombre ; confirmer l'absence de débo
 - Vérification visuelle locale (Chromium), vues synthétiques clair/sombre et largeurs 320, 360, 390, 768, 1024 et 1440 px : aucun débordement horizontal global après correction du tableau accessible du graphique.
 - Recherche et menu mobiles, affichage/masquage du mot de passe et validation d’adresse non Atlas contrôlés dans le navigateur. La maquette temporaire a été retirée, la règle proxy n'a pas été modifiée dans la branche finale.
 - 12/12 tests Playwright publics (bureau et mobile), 53/53 tests unitaires, 949/949 vérifications SQL PGlite, TypeScript, ESLint et build réussis. Les tests connectés sur Supabase isolé et la validation CI distante restent requis avant production.
+
+### Connexion — direction artistique affinée
+
+Portail de connexion immersif marine et or : logo Atlas original en filigrane grand format (composition CSS, fichier d'origine inchangé), fond architectural discret, titre éditorial Playfair Display et interface Manrope. Polices variables auto-hébergées, limitées à l'espace d'authentification ; fichiers OFL 1.1 provenant de Fontsource (`@fontsource-variable/manrope` 5.3.2 et `@fontsource-variable/playfair-display` 5.3.1), licences incluses. Champs avec icônes, action principale dorée, adaptation clair/sombre et mobile. Aucun changement aux actions Auth.
+
+Recette de l'écran de connexion affiné : rendu vérifié en navigateur sur six dimensions et les thèmes clair/sombre, aucune erreur JavaScript ni débordement horizontal ; polices auto-hébergées chargées, CTA doré observé, validation d'adresse et visibilité du mot de passe vérifiées. Build de production et 12/12 tests Playwright publics (bureau/mobile) réussis sur environnement isolé.

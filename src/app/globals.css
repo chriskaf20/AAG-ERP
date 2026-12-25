@@ -157,7 +157,62 @@
 @layer components {
   .atlas-workspace { min-width: 0; background: var(--background); }
   .atlas-eyebrow { font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); }
-  .atlas-auth-pattern { background-image: linear-gradient(to right, color-mix(in srgb, var(--sidebar-foreground) 5%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--sidebar-foreground) 5%, transparent) 1px, transparent 1px); background-size: 48px 48px; }
+  .atlas-auth-shell {
+    --card: #fdfcf9;
+    --card-foreground: #132747;
+    --background: #f4f5f7;
+    --foreground: #132747;
+    --muted: #e9eef5;
+    --muted-foreground: #52627a;
+    --border: #d8deea;
+    --input: #cdd5e3;
+    --primary: #0b1f4b;
+    --primary-foreground: #fff;
+    background: radial-gradient(ellipse at 19% 43%, #193764 0%, #0b1f4b 45%, #07162f 100%);
+    font-family: var(--atlas-auth-sans), sans-serif;
+    font-optical-sizing: auto;
+    color: var(--foreground);
+  }
+  .dark .atlas-auth-shell {
+    --card: #152845;
+    --card-foreground: #f3f6fd;
+    --background: #10203a;
+    --foreground: #f3f6fd;
+    --muted: #203553;
+    --muted-foreground: #b8c6dc;
+    --border: #354966;
+    --input: #405573;
+    --primary: #C9A13B;
+    --primary-foreground: #0b1f4b;
+  }
+  .atlas-auth-display { font-family: var(--atlas-auth-display), Georgia, serif; }
+  .atlas-auth-watermark {
+    width: clamp(34rem, 61vw, 62rem);
+    aspect-ratio: 1;
+    left: -6vw;
+    top: 50%;
+    transform: translateY(-58%);
+    background: url('/logo.png') center / contain no-repeat;
+    filter: grayscale(1) invert(1) brightness(1.22);
+    mix-blend-mode: screen;
+    opacity: .22;
+    mask-image: linear-gradient(to bottom, black 0%, black 20%, rgb(0 0 0 / 72%) 65%, rgb(0 0 0 / 43%) 100%);
+  }
+  .atlas-auth-grid {
+    background-image: linear-gradient(to right, rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 4%) 1px, transparent 1px);
+    background-size: 70px 70px;
+    mask-image: linear-gradient(110deg, black, transparent 75%);
+  }
+  .atlas-auth-frame { inset: 1.4rem; border: 1px solid rgb(201 161 59 / 20%); border-radius: 1.6rem; }
+  .atlas-login-card { position: relative; overflow: hidden; border: 1px solid rgb(201 161 59 / 35%); background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 90px rgb(0 0 0 / 34%); }
+  .atlas-login-card::before { content: ""; position: absolute; height: 4px; top: 0; left: 0; right: 0; background: #C9A13B; }
+  .atlas-login-field { background: var(--background); color: var(--foreground); border-color: var(--input); }
+  .atlas-login-submit { color: #0B1F4B; background: #C9A13B; border: 1px solid #C9A13B; box-shadow: 0 7px 18px rgb(201 161 59 / 22%); }
+  .atlas-login-submit:hover { background: #D7B450; border-color: #D7B450; color: #0B1F4B; }
+  @media (max-width: 1023px) {
+    .atlas-auth-watermark { width: max(36rem, 104vw); left: 50%; top: 0; transform: translate(-50%, -20%); opacity: .19; }
+    .atlas-auth-frame { display: none; }
+  }
   .atlas-kpi-featured { --card: var(--sidebar); --card-foreground: var(--sidebar-foreground); --muted-foreground: #b8c6e3; --muted: var(--sidebar-accent); --success: #76d6a6; --destructive: #ff9a96; --border: var(--sidebar-border); }
 }
 @media (prefers-reduced-motion: reduce) {
