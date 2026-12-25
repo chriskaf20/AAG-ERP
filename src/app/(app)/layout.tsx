@@ -40,8 +40,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <SidebarProvider
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 64)",
-          "--header-height": "calc(var(--spacing) * 14)",
+          "--sidebar-width": "calc(var(--spacing) * 66)",
+          "--header-height": "calc(var(--spacing) * 16)",
         } as React.CSSProperties
       }
     >
@@ -56,7 +56,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         utilisateur={compte.utilisateur}
         groupes={groupes}
       />
-      <SidebarInset>
+      <SidebarInset className="atlas-workspace md:peer-data-[variant=inset]:rounded-2xl">
         <CompteCourantProvider valeur={compte}>{children}</CompteCourantProvider>
       </SidebarInset>
     </SidebarProvider>

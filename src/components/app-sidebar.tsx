@@ -24,13 +24,13 @@ export type AppSidebarProps = {
 export function AppSidebar({ organisation, organisations, utilisateur, groupes, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="border-b border-sidebar-border/80 px-3 py-4 group-data-[collapsible=icon]:p-2">
         <OrgSwitcher active={organisation} organisations={organisations} />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-2">
         <NavMain groupes={groupes} />
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="mt-auto border-t border-sidebar-border/80 px-3 py-3 group-data-[collapsible=icon]:p-2">
         <NavUser utilisateur={utilisateur} />
       </SidebarFooter>
       <SidebarRail />

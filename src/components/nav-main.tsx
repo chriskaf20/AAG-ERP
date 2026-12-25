@@ -40,7 +40,7 @@ import {
 import type { IconeNav, NavGroupe } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
-const LIBELLE = "h-7 text-[11px] font-semibold tracking-wider text-sidebar-foreground/50 uppercase"
+const LIBELLE = "h-8 text-[10px] font-semibold tracking-[0.13em] text-sidebar-foreground/65 uppercase"
 
 const ICONES: Record<IconeNav, React.ComponentType> = {
   tableau: LayoutDashboardIcon,
@@ -90,7 +90,7 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
   const active = clic?.depuis === pathname ? clic.url : actuelle
 
   const menu = (groupe: NavGroupe) => (
-    <SidebarMenu>
+    <SidebarMenu className="gap-0.5">
       {groupe.items.map((item) => {
         const Icone = ICONES[item.icone]
         return (
@@ -98,7 +98,7 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
             <SidebarMenuButton
               tooltip={item.titre}
               isActive={item.url === active}
-              className="text-sidebar-foreground/85 [&_svg]:text-sidebar-foreground/55 hover:[&_svg]:text-sidebar-accent-foreground data-active:[&_svg]:text-sidebar-primary-foreground"
+              className="h-9 rounded-lg px-2.5 text-[13px] font-medium text-sidebar-foreground/90 [&_svg]:text-sidebar-foreground/70 hover:[&_svg]:text-sidebar-accent-foreground data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:[&_svg]:text-sidebar-primary-foreground"
               render={
                 <Link
                   href={item.url}
@@ -125,7 +125,7 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
       {groupes.map((groupe) => {
         if (!groupe.repliable) {
           return (
-            <SidebarGroup key={groupe.titre} className="py-1">
+            <SidebarGroup key={groupe.titre} className="px-3 py-1.5 group-data-[collapsible=icon]:px-2">
               <SidebarGroupLabel className={LIBELLE}>{groupe.titre}</SidebarGroupLabel>
               {menu(groupe)}
             </SidebarGroup>
@@ -135,7 +135,7 @@ export function NavMain({ groupes }: { groupes: NavGroupe[] }) {
         const contientActive = groupe.items.some((i) => i.url === active)
         const ouvert = iconesSeules || (ouverts[groupe.titre] ?? contientActive)
         return (
-          <SidebarGroup key={groupe.titre} className="py-1">
+          <SidebarGroup key={groupe.titre} className="px-3 py-1.5 group-data-[collapsible=icon]:px-2">
             <Collapsible open={ouvert} onOpenChange={(o) => setOuverts((e) => ({ ...e, [groupe.titre]: o }))}>
               <SidebarGroupLabel
                 render={<CollapsibleTrigger />}

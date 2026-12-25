@@ -27,10 +27,10 @@ export function OrgSwitcher({ active, organisations }: { active: Org; organisati
 
   const entete = (
     <>
-      <Logo taille={32} className="rounded-md" />
+      <Logo taille={40} className="rounded-lg group-data-[collapsible=icon]:size-8" />
       <div className="grid flex-1 gap-0.5 text-left leading-tight">
-        <span className="line-clamp-2 text-[13px] font-semibold">{active.nom}</span>
-        <span className="truncate text-xs text-sidebar-primary">Atlas ERP</span>
+        <span className="line-clamp-2 text-[13px] font-semibold tracking-tight">{active.nom}</span>
+        <span className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-primary">Espace de gestion</span>
       </div>
     </>
   )
@@ -39,7 +39,7 @@ export function OrgSwitcher({ active, organisations }: { active: Org; organisati
     return (
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton size="lg" render={<div />} className="h-auto min-h-12 hover:bg-transparent">
+          <SidebarMenuButton size="lg" render={<div />} className="h-auto min-h-14 gap-3 px-1.5 hover:bg-transparent">
             {entete}
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -55,7 +55,7 @@ export function OrgSwitcher({ active, organisations }: { active: Org; organisati
             render={
               <SidebarMenuButton
                 size="lg"
-                className="h-auto min-h-12 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+                className="h-auto min-h-14 gap-3 px-1.5 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
               />
             }
           >

@@ -93,13 +93,13 @@ export function NavUser({ utilisateur }: { utilisateur: CompteAffiche }) {
             render={
               <SidebarMenuButton
                 size="lg"
-                className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+                className="gap-3 rounded-lg bg-sidebar-accent/40 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
               />
             }
           >
             <AvatarCompte utilisateur={utilisateur} />
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{utilisateur.nom}</span>
+              <span className="truncate text-[13px] font-medium">{utilisateur.nom}</span>
               <span className="truncate text-xs text-sidebar-foreground/70">
                 {utilisateur.roles}
               </span>

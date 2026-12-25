@@ -56,25 +56,25 @@
 
 /* Thème Atlas Africa Group : bleu marine #0B1F4B, or #C9A13B */
 :root {
-  --background: #ffffff;
-  --foreground: #0a1430;
+  --background: #f4f6fa;
+  --foreground: #15243e;
   --card: #ffffff;
-  --card-foreground: #0a1430;
+  --card-foreground: #15243e;
   --popover: #ffffff;
-  --popover-foreground: #0a1430;
+  --popover-foreground: #15243e;
   --primary: #0B1F4B;
   --primary-foreground: #ffffff;
-  --secondary: #f1f3f8;
+  --secondary: #e9eef5;
   --secondary-foreground: #0B1F4B;
-  --muted: #f1f3f8;
-  --muted-foreground: #5b6478;
+  --muted: #eef2f7;
+  --muted-foreground: #58677d;
   --accent: #C9A13B;
   --accent-foreground: #0B1F4B;
   --destructive: oklch(0.577 0.245 27.325);
   --success: #1f7a4d;
   --warning: #b7791f;
-  --border: #e2e6ee;
-  --input: #d5dbe6;
+  --border: #dce3ee;
+  --input: #cdd7e5;
   --ring: #C9A13B;
   --chart-1: #0B1F4B;
   --chart-2: #C9A13B;
@@ -86,37 +86,39 @@
   --viz-2: #C9A13B;
   --viz-3: #2f4d94;
   --viz-4: #2e9b6a;
-  --radius: 0.5rem;
+  --radius: 0.65rem;
+  --atlas-surface-shadow: 0 2px 5px rgb(11 31 75 / 3%), 0 10px 28px rgb(11 31 75 / 4%);
   --sidebar: #0B1F4B;
   --sidebar-foreground: #e8ecf5;
   --sidebar-primary: #C9A13B;
   --sidebar-primary-foreground: #0B1F4B;
-  --sidebar-accent: #16306a;
+  --sidebar-accent: #192f61;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1c3570;
+  --sidebar-border: #2b416f;
   --sidebar-ring: #C9A13B;
 }
 
 .dark {
-  --background: #070f24;
+  --background: #081226;
   --foreground: #e8ecf5;
-  --card: #0d1a3a;
+  --card: #101e38;
   --card-foreground: #e8ecf5;
-  --popover: #0d1a3a;
+  --popover: #13223e;
   --popover-foreground: #e8ecf5;
   /* marine éclairci pour garder le contraste sur fond sombre */
   --primary: #3b5ba9;
   --primary-foreground: #ffffff;
   --secondary: #15244a;
   --secondary-foreground: #e8ecf5;
-  --muted: #15244a;
-  --muted-foreground: #9aa6c2;
+  --muted: #192a46;
+  --muted-foreground: #b0bdd2;
   --accent: #C9A13B;
   --accent-foreground: #0B1F4B;
   --destructive: oklch(0.704 0.191 22.216);
   --success: #3fb67b;
   --warning: #e0a43a;
-  --border: rgb(255 255 255 / 10%);
+  --border: #293a56;
+  --atlas-surface-shadow: 0 2px 8px rgb(0 0 0 / 14%);
   --input: rgb(255 255 255 / 15%);
   --ring: #C9A13B;
   --chart-1: #6f8fd8;
@@ -133,9 +135,9 @@
   --sidebar-foreground: #e8ecf5;
   --sidebar-primary: #C9A13B;
   --sidebar-primary-foreground: #0B1F4B;
-  --sidebar-accent: #16306a;
+  --sidebar-accent: #192f61;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1c3570;
+  --sidebar-border: #2b416f;
   --sidebar-ring: #C9A13B;
 }
 
@@ -149,4 +151,70 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Atlas — surfaces et détails d’un outil de travail, sans effets décoratifs envahissants. */
+@layer components {
+  .atlas-workspace { min-width: 0; background: var(--background); }
+  .atlas-eyebrow { font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); }
+  .atlas-auth-shell {
+    --card: #fdfcf9;
+    --card-foreground: #132747;
+    --background: #f4f5f7;
+    --foreground: #132747;
+    --muted: #e9eef5;
+    --muted-foreground: #52627a;
+    --border: #d8deea;
+    --input: #cdd5e3;
+    --primary: #0b1f4b;
+    --primary-foreground: #fff;
+    background: radial-gradient(ellipse at 19% 43%, #193764 0%, #0b1f4b 45%, #07162f 100%);
+    font-family: var(--atlas-auth-sans), sans-serif;
+    font-optical-sizing: auto;
+    color: var(--foreground);
+  }
+  .dark .atlas-auth-shell {
+    --card: #152845;
+    --card-foreground: #f3f6fd;
+    --background: #10203a;
+    --foreground: #f3f6fd;
+    --muted: #203553;
+    --muted-foreground: #b8c6dc;
+    --border: #354966;
+    --input: #405573;
+    --primary: #C9A13B;
+    --primary-foreground: #0b1f4b;
+  }
+  .atlas-auth-display { font-family: var(--atlas-auth-display), Georgia, serif; }
+  .atlas-auth-watermark {
+    width: clamp(34rem, 61vw, 62rem);
+    aspect-ratio: 1;
+    left: -6vw;
+    top: 50%;
+    transform: translateY(-58%);
+    background: url('/logo.png') center / contain no-repeat;
+    filter: grayscale(1) invert(1) brightness(1.22);
+    mix-blend-mode: screen;
+    opacity: .22;
+    mask-image: linear-gradient(to bottom, black 0%, black 20%, rgb(0 0 0 / 72%) 65%, rgb(0 0 0 / 43%) 100%);
+  }
+  .atlas-auth-grid {
+    background-image: linear-gradient(to right, rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 4%) 1px, transparent 1px);
+    background-size: 70px 70px;
+    mask-image: linear-gradient(110deg, black, transparent 75%);
+  }
+  .atlas-auth-frame { inset: 1.4rem; border: 1px solid rgb(201 161 59 / 20%); border-radius: 1.6rem; }
+  .atlas-login-card { position: relative; overflow: hidden; border: 1px solid rgb(201 161 59 / 35%); background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 90px rgb(0 0 0 / 34%); }
+  .atlas-login-card::before { content: ""; position: absolute; height: 4px; top: 0; left: 0; right: 0; background: #C9A13B; }
+  .atlas-login-field { background: var(--background); color: var(--foreground); border-color: var(--input); }
+  .atlas-login-submit { color: #0B1F4B; background: #C9A13B; border: 1px solid #C9A13B; box-shadow: 0 7px 18px rgb(201 161 59 / 22%); }
+  .atlas-login-submit:hover { background: #D7B450; border-color: #D7B450; color: #0B1F4B; }
+  @media (max-width: 1023px) {
+    .atlas-auth-watermark { width: max(36rem, 104vw); left: 50%; top: 0; transform: translate(-50%, -20%); opacity: .19; }
+    .atlas-auth-frame { display: none; }
+  }
+  .atlas-kpi-featured { --card: var(--sidebar); --card-foreground: var(--sidebar-foreground); --muted-foreground: #b8c6e3; --muted: var(--sidebar-accent); --success: #76d6a6; --destructive: #ff9a96; --border: var(--sidebar-border); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

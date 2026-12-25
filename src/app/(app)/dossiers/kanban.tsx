@@ -100,7 +100,7 @@ export function Kanban({ dossiers }: { dossiers: DossierLigne[] }) {
           },
         }}
       >
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 lg:-mx-6 lg:px-6">
+        <div className="-mx-4 flex min-w-0 snap-x gap-4 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:px-6 xl:-mx-8 xl:px-8">
           {colonnesAffichees.map((s) => (
             <Colonne
               key={s}
@@ -166,7 +166,7 @@ function Colonne({
       ref={setNodeRef}
       aria-label={`${titre} : ${dossiers.length} dossier(s)`}
       className={cn(
-        "flex w-72 shrink-0 snap-start flex-col gap-2 rounded-xl border bg-muted/50 p-2 transition-colors",
+        "flex w-72 shrink-0 snap-start flex-col gap-3 rounded-xl border border-border bg-muted/70 p-2.5 transition-colors",
         isOver && "border-accent bg-accent/10"
       )}
     >
@@ -194,7 +194,7 @@ function Carte({ dossier }: { dossier: DossierLigne }) {
       ref={setNodeRef}
       style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
       className={cn(
-        "flex gap-1 rounded-lg border bg-card p-2 text-sm shadow-xs",
+        "flex gap-1 rounded-xl border border-border bg-card p-3 text-sm shadow-[var(--atlas-surface-shadow)]",
         isDragging && "z-10 opacity-80 shadow-md ring-2 ring-accent"
       )}
     >

@@ -7,14 +7,14 @@ test("une page protégée renvoie vers la connexion en gardant la destination", 
   await expect(page).toHaveURL(/\/connexion\?suivant=%2Fdossiers%3Fvue%3Dkanban$/)
   await expect(page).toHaveTitle("Connexion · Atlas ERP")
   await expect(page.getByLabel("Email")).toBeVisible()
-  await expect(page.getByLabel("Mot de passe")).toBeVisible()
+  await expect(page.getByLabel("Mot de passe", { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Se connecter" })).toBeEnabled()
 })
 
 test("la connexion refuse une adresse hors du domaine Atlas", async ({ page }) => {
   await page.goto("/connexion")
   await page.getByLabel("Email").fill("visiteur@example.com")
-  await page.getByLabel("Mot de passe").fill("mot-de-passe")
+  await page.getByLabel("Mot de passe", { exact: true }).fill("mot-de-passe")
   await page.getByRole("button", { name: "Se connecter" }).click()
   await expect(page.getByText("Utilisez une adresse @atlasafricagroup.com")).toBeVisible()
   await expect(page).toHaveURL(/\/connexion$/)
@@ -41,4 +41,16 @@ test("les pages publiques protègent les références et le contenu", async ({ p
   expect(enTetes?.["x-content-type-options"]).toBe("nosniff")
   expect(enTetes?.["x-frame-options"]).toBe("SAMEORIGIN")
   expect(enTetes?.["content-security-policy"]).toContain("frame-ancestors 'self'")
+})
+
+test("la connexion reste lisible et permet de contrôler la visibilité du mot de passe", async ({ page }) => {
+  await page.goto("/connexion")
+  await expect(page.getByRole("heading", { name: "Connexion", exact: true })).toBeVisible()
+  const motDePasse = page.getByLabel("Mot de passe", { exact: true })
+  await motDePasse.fill("exemple-fictif")
+  await page.getByRole("button", { name: "Afficher le mot de passe" }).click()
+  await expect(motDePasse).toHaveAttribute("type", "text")
+  await page.getByRole("button", { name: "Masquer le mot de passe" }).click()
+  await expect(motDePasse).toHaveAttribute("type", "password")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 })
